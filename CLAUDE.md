@@ -60,6 +60,7 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 - Banho: esponja, sabonete ou xampu; chuveiro; toalha. Tocar na pia do banheiro: escovar os dentes.
 - A medalha é desenhada sob medida (`medalha()` em `bicho.js`, pontos em `LOJA.MEDALHA`): a fita dá a volta no pescoço de cada dino. Dino novo precisa de uma linha lá.
 - Até 3 dinos: `m` (`dino.bicho`) é o da tela; os outros ficam em `dino.outros`, cada um com a sua `obra` (pintura: bicho, bicho2, bicho3) e `usa` (roupa). Quem espera não passa fome. Moedinhas, compras e casa são de todos. No teste do adulto não se cria dino.
+- Nada de setinhas ◀ ▶ em texto: o iPad troca por emoji azul; usar `SETA(-1)`, `SETA(1)`.
 - Comida que a espécie não come aparece cinza com NÃO COME.
 - As roupas usam a classe `roupa` (`peca` é do quebra-cabeça).
 - Teste: `loja:largura:altura:dino:parte` (a: comprar, vestir, comer, adoecer; b: brinquedos, quintal, cenário).

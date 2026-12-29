@@ -17,6 +17,7 @@ const COMIDAS = {
   peixe: ['peixe', PICS.peixe], folha: ['folhas', STICKERS.folha],
   fruta: ['fruta', st(pt('M100 66C60 40 18 66 26 118C34 170 74 192 100 178C126 192 166 170 174 118C182 66 140 40 100 66Z', '#ff4b4b') + pt('M100 66Q98 40 112 22', 'none') + pt('M110 42Q136 12 160 30Q144 58 110 42Z', '#6cc24a'))],
 };
+const SETA = l => `<svg class="seta" viewBox="0 0 20 20"><path d="${l < 0 ? 'M15 3V17L4 10Z' : 'M5 3V17L16 10Z'}" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`; // desenhada: o iPad troca o caractere da setinha por um emoji azul
 const figura = n => `<img alt="" draggable="false" src="img/loja-${n}.webp">`, ESPONJA = figura('esponja'), CHUVEIRO = figura('chuveiro');
 const BOLA = st(pt(el(100, 100, 78), '#ff4b4b') + pt('M100 22C62 62 62 138 100 178C138 138 138 62 100 22Z', '#fff') + pt(el(100, 100, 17), '#ffd23f'));
 const ESTRELINHA = st(pt('M100 20L122 78L180 100L122 122L100 180L78 122L20 100L78 78Z', '#ffd23f'));
@@ -52,7 +53,7 @@ const cartaz = () => { const s = $('[data-go=bicho] span'); s.innerHTML = foto ?
 /* ---------- 1: escolher   2: pintar   3: o ovo racha e o bebê nasce   4: nome ---------- */
 const escolhe = () => { // com m, é um amigo novo
   $('#b-nome').textContent = m ? 'Mais um dino!' : 'Escolha seu dino!'; $('#b-pinta').hidden = true; $('#b-moedas').hidden = true;
-  corpo.innerHTML = `${m ? '<button class="b-ok b-desiste" data-volta="1">◀ VOLTAR</button>' : ''}<div class="b-escolha">${ELES.map(d => `<button data-novo="${d.id}">${only(d)}${d.nome}</button>`).join('')}</div>`; speak(m ? 'Escolha mais um dinossauro!' : 'Escolha o seu dinossauro!');
+  corpo.innerHTML = `${m ? `<button class="b-ok b-desiste" data-volta="1">${SETA(-1)}VOLTAR</button>` : ''}<div class="b-escolha">${ELES.map(d => `<button data-novo="${d.id}">${only(d)}${d.nome}</button>`).join('')}</div>`; speak(m ? 'Escolha mais um dinossauro!' : 'Escolha o seu dinossauro!');
 };
 const nomeia = () => {
   $('#b-nome').textContent = 'Qual é o nome dele?'; $('#b-pinta').hidden = false; let n = m.nome || '';
@@ -121,7 +122,7 @@ const troca = async k => { // quem chega vem do descanso: não passou fome enqua
 };
 const casa = () => {
   $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = !!Dino.infinito; cofre(); modo = null; espuma = null; ocupado = false; pediu = null;
-  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${(K[L.cenario] || I[L.cenario]).fundo};background-position:${(K[L.cenario]?.pos || [50, 72]).join('% ')}%"><div id="toques">${Object.keys(K[L.cenario]?.toque || {}).map(t => `<button class="toque" data-toque="${t}" aria-label="${t}"></button>`).join('')}</div><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div>${turma()}<div class="b-tray"></div>${emCasa() ? `<div class="b-comodo"><button data-lado="-1" aria-label="Cômodo anterior">◀</button><b>${K[L.cenario].nome}</b><button data-lado="1" aria-label="Próximo cômodo">▶</button></div>` : ''}${emCasa() ? /sala|selva/.test(L.cenario) && L.tem.some(i => I[i]?.aba === 'cenario') ? '<button class="b-ok b-passeio" data-loja="cenario">PASSEAR ▶</button>' : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
+  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${(K[L.cenario] || I[L.cenario]).fundo};background-position:${(K[L.cenario]?.pos || [50, 72]).join('% ')}%"><div id="toques">${Object.keys(K[L.cenario]?.toque || {}).map(t => `<button class="toque" data-toque="${t}" aria-label="${t}"></button>`).join('')}</div><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div>${turma()}<div class="b-tray"></div>${emCasa() ? `<div class="b-comodo"><button data-lado="-1" aria-label="Cômodo anterior">${SETA(-1)}</button><b>${K[L.cenario].nome}</b><button data-lado="1" aria-label="Próximo cômodo">${SETA(1)}</button></div>` : ''}${emCasa() ? /sala|selva/.test(L.cenario) && L.tem.some(i => I[i]?.aba === 'cenario') ? `<button class="b-ok b-passeio" data-loja="cenario">PASSEAR${SETA(1)}</button>` : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
     <div id="cuidados">${Object.entries(CUIDA).map(([k, [n, f, c]]) => `<button data-c="${k}" aria-pressed="false" style="--c:${c}">${f}<span>${n}</span><i></i></button>`).join('')}<button data-loja="comida" style="--c:#ff4f93">${TENDA}<span>LOJA</span></button></div>`;
   tamanho(); passaTempo(); medidores(); humor(); if (m.dorme) deita(); else setTimeout(() => { if (modo === null && !m.dorme) pede() }, 1500);
 };
@@ -292,7 +293,7 @@ const vitrine = () => {
 };
 const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
   if (ocupado) return; snd.tap(); vez++; modo = null; espuma = null; mao = carinho = leva = null; aba = a; quer = null; $('#b-nome').textContent = 'LOJINHA'; $('#b-pinta').hidden = true;
-  corpo.innerHTML = `<div class="loja"><div class="provador cena"><div class="manequim"></div><button class="b-ok" data-volta="1">◀ VOLTAR</button></div><div class="balcao"><nav>${Object.entries(LOJA.ABAS).map(([k, n]) => `<button data-aba="${k}">${Object.values(I).find(i => i.aba === k).fig}<span>${n}</span></button>`).join('')}</nav><div class="prateleira"></div></div></div>`;
+  corpo.innerHTML = `<div class="loja"><div class="provador cena"><div class="manequim"></div><button class="b-ok" data-volta="1">${SETA(-1)}VOLTAR</button></div><div class="balcao"><nav>${Object.entries(LOJA.ABAS).map(([k, n]) => `<button data-aba="${k}">${Object.values(I).find(i => i.aba === k).fig}<span>${n}</span></button>`).join('')}</nav><div class="prateleira"></div></div></div>`;
   vitrine(); speak(fala);
 };
 const abreArmario = () => { if (!L.tem.some(i => I[i]?.usa)) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
