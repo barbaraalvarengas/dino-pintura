@@ -1,0 +1,31 @@
+"""Prepara um par de desenhos (linhas + pintado) para o jogo. Uso: python3 importa.py linhas.png pintado.png id
+Ajustes por desenho ficam em desenhos/ajustes.json, em coordenadas do papel de 1600x1200:
+  bicho: pontos dentro do dinossauro pintado | ceu / chao: pontos brancos a colorir no cartão | fecha: linhas extras [[x,y],[x,y]]"""
+import sys, json, os
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+W, H = 1600, 1200
+aqui = os.path.dirname(os.path.abspath(__file__))
+fl, fc, nome = sys.argv[1:4]
+aj = json.load(open(f'{aqui}/desenhos/ajustes.json')).get(nome, {})
+def papel(f):  # encaixa na largura e deixa a sobra em cima (vira céu)
+    im = Image.open(f).convert('RGB'); k = min(W / im.width, H / im.height); im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    p = Image.new('RGB', (W, H), 'white'); p.paste(im, ((W - im.width) // 2, H - im.height)); return p
+# linhas: branco limpo, poucos tons
+l = papel(fl).convert('L'); d = ImageDraw.Draw(l)
+for a in aj.get('fecha', []): d.line([tuple(p) for p in a], fill=0, width=15, joint='curve')
+g = np.clip((np.asarray(l).astype(float) - 30) * 255 / 205, 0, 255)
+Image.fromarray((np.round(g / 17) * 17).astype('uint8')).quantize(16).save(f'{aqui}/docs/img/{nome}-linha.png', optimize=True)
+# pintado: regiões separadas pelas linhas escuras
+c = np.asarray(papel(fc)).copy(); escuro = c.max(2) < 95; lab, n = nd.label(~escuro)
+def regioes(pts): return np.isin(lab, [lab[y, x] for x, y in pts if lab[y, x]])
+bicho = regioes(aj['bicho']); perto = nd.distance_transform_edt(~bicho) < aj.get('traco', 21)
+m = nd.binary_fill_holes(bicho | (escuro & perto)); m = nd.binary_opening(m, iterations=4)
+al = nd.gaussian_filter(m.astype(float), 1.2); al = (np.clip(al * 1.6 - .5, 0, 1) * 255).astype('uint8')
+so = Image.fromarray(np.dstack([c, al])); x0, y0, x1, y1 = Image.fromarray(al).getbbox(); so = so.crop((x0 - 8, y0 - 8, x1 + 8, y1 + 8)); so.thumbnail((720, 720), Image.LANCZOS)
+so.save(f'{aqui}/docs/img/{nome}-so.webp', quality=86, method=6)
+for k, cor in (('ceu', (189, 234, 242)), ('chao', (190, 226, 132))):
+    r = nd.binary_dilation(regioes(aj.get(k, [])), iterations=3); f = c.astype(float) / 255  # multiplica: preserva a borda suave da linha
+    c[r] = (f[r] * cor).astype('uint8')
+Image.fromarray(c).resize((800, 600), Image.LANCZOS).save(f'{aqui}/docs/img/{nome}-cor.webp', quality=86, method=6)

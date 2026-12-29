@@ -65,6 +65,7 @@ Object.assign(Dino, { ls, snd, speak, palm: e => palm(e) });
 let cur = null, tool = 'balde', color = COLORS[3], size = SIZES[1], stickers = [], sel = -1, undo = [], wall = null, dirty = false, timer, chain = Promise.resolve();
 const imgs = {};
 const toImg = svg => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
+const carrega = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src });
 const loadStickers = Promise.all(Object.entries(STICKERS).map(async ([k, v]) => { imgs[k] = await toImg(v) }));
 
 /* ---------- salvar ---------- */
@@ -253,7 +254,7 @@ $('#undo').addEventListener('click', doUndo);
 const open = async rec => {
   const d = [...PAGINAS, ...ANTIGOS].find(d => d.id === rec.dino); if (!d) return home();
   await loadStickers;
-  const art = await toImg(dinoSVG(d, false));
+  const art = await (d.foto ? carrega(`img/${d.id}-linha.png`) : toImg(dinoSVG(d, false)));
   lx.clearRect(0, 0, W, H); lx.drawImage(art, 0, 0, W, H);
   const im = lx.getImageData(0, 0, W, H), a = im.data; wall = new Uint8Array(W * H);
   for (let i = 0, j = 0; i < a.length; i += 4, j++) { const v = a[i + 3] ? clamp(Math.round((255 - a[i + 1]) * 255 / 221), 0, 255) : 0; a[i] = 43; a[i + 1] = 34; a[i + 2] = 48; a[i + 3] = v; wall[j] = v }
@@ -271,7 +272,7 @@ const gallery = async () => {
 };
 const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
 $('#casa').addEventListener('click', () => { snd.tap(); home() });
-$('#dinos').innerHTML = PAGINAS.map(d => `<button data-d="${d.id}">${dinoSVG(d, true)}<b>${d.nome}</b></button>`).join('');
+$('#dinos').innerHTML = PAGINAS.map(d => `<button data-d="${d.id}">${capa(d)}<b>${d.nome}</b></button>`).join('');
 $('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
 $('#obras').addEventListener('click', async e => { const b = e.target.closest('[data-id]'); if (!b) return; snd.tap(); const r = await store.get(b.dataset.id); if (r) { await open(r); ls.set('dino.aberta', r.id) } });
 let hold; const letGo = () => { clearTimeout(hold); document.querySelectorAll('.lixo.on').forEach(n => n.classList.remove('on')) };

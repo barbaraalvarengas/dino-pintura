@@ -1,5 +1,5 @@
 // Figuras das palavras (papel de 200x200) e lista de palavras por nível.
-const only = d => dinoSVG({ shapes: d.corpo }, true);
+const only = (d, estilo = '') => d.foto ? `<img class="bicho" alt="" src="img/${d.id}-so.webp" style="${estilo}">` : dinoSVG({ shapes: d.corpo }, true).replace('<svg ', `<svg style="${estilo}" `);
 const perto = (s, vb, w) => s.replace(/width="1600" height="1200" viewBox="[^"]*"/, `viewBox="${vb}"`).replace('stroke-width="13"', `stroke-width="${w}"`);
 const inner = s => s.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 const rabo = () => { // braquiossauro em branco, só com o rabo colorido

@@ -3,11 +3,21 @@ const $ = s => document.querySelector(s), { ls, snd, speak, palm, go } = Dino;
 const STEPS = 3, UP = 8, COLLECT = DINOS.length * 4; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
 if (ls.get('dino.versao') !== '2') { for (const k of ['colecao', 'racha', 'sobe', 'nivel']) ls.set('dino.' + k, null); ls.set('dino.versao', '2') } // recomeça do zero, uma vez só
 const num = (k, d) => { const n = parseInt(ls.get(k), 10); return Number.isFinite(n) ? n : d };
-let nivel = Math.min(3, Math.max(1, num('dino.nivel', 1))), sobe = num('dino.sobe', 0), ovos = num('dino.colecao', 0), racha = num('dino.racha', 0) % STEPS;
+let nivel = Math.min(3, Math.max(1, num('dino.nivel', 1))), sobe = num('dino.sobe', 0), racha = num('dino.racha', 0) % STEPS;
 let modo = 'ler', atual, recentes = [], erros = 0, livre = false, vez = 0;
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
 const twin = (a, b) => TWINS.some(t => t.includes(a) && t.includes(b));
-const nasc = n => { const d = DINOS[n % DINOS.length], giro = Math.floor(n / DINOS.length) % 4 * 80; return { nome: d.nome, fala: d.fala, svg: only(d).replace('<svg ', `<svg style="filter:hue-rotate(${giro}deg)" `) } };
+// coleção: lista de "espécie:cor", para não mudar quando entrarem espécies novas
+const chave = d => d.base || d.id;
+let itens; try { itens = JSON.parse(ls.get('dino.itens')) } catch {}
+if (!Array.isArray(itens)) itens = Array.from({ length: Math.min(num('dino.colecao', 0), 48) }, (_, n) => `${chave(DINOS[n % 12])}:${Math.floor(n / 12)}`);
+let ultimo = itens.at(-1);
+const nasceNovo = () => { // primeiro as espécies que ele ainda não tem, depois as outras cores
+  let k; for (let c = 0; c < 4 && !k; c++) k = DINOS.map(d => `${chave(d)}:${c}`).find(x => !itens.includes(x));
+  if (k) itens.push(k); ultimo = k || itens[Math.floor(Math.random() * itens.length)];
+  ls.set('dino.itens', JSON.stringify(itens)); ls.set('dino.colecao', itens.length);
+};
+const nasc = k => { const [e, c] = k.split(':'), d = DINOS.find(d => chave(d) === e) || DINOS[0]; return { nome: d.nome, fala: d.fala, svg: only(d, +c ? `filter:hue-rotate(${c * 80}deg)` : '') } };
 
 /* ---------- menus ---------- */
 const tiles = t => [...t].map(c => `<i class="letra" style="font-style:normal">${c}</i>`).join('');
@@ -19,15 +29,15 @@ const menu = () => {
   $('#niveis').innerHTML = [1, 2, 3].map(n => `<button data-n="${n}" aria-pressed="${n === nivel}" aria-label="Nível ${n}">${n}</button>`).join('');
 };
 const colecao = () => {
-  const total = Math.min(ovos, COLLECT), vagas = Math.max(6, Math.ceil((total + 1) / 6) * 6);
+  const total = itens.length, vagas = Math.max(6, Math.ceil((total + 1) / 6) * 6);
   $('#quantos').textContent = `${total} de ${COLLECT}`;
-  $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(i).fala}">${nasc(i).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
+  $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(itens[i]).fala}">${nasc(itens[i]).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
 const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
 $('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
-$('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(+b.dataset.i).fala) } });
+$('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(itens[+b.dataset.i]).fala) } });
 document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { snd.tap(); joga(b.dataset.modo) }));
 $('#sair').addEventListener('click', () => { snd.tap(); abre('palavras') });
 $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCase()) });
@@ -46,8 +56,8 @@ const proxima = () => {
   (modo === 'ler' ? ler : montar)();
 };
 const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva antes da festa
-  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) ovos++;
-  ls.set('dino.racha', racha); ls.set('dino.colecao', ovos); if (!choca) ovo();
+  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) nasceNovo();
+  ls.set('dino.racha', racha); if (!choca) ovo();
   for (const o of document.querySelectorAll('.ovo-topo')) { o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme') }
   return choca;
 };
@@ -62,13 +72,13 @@ const acertou = () => {
 let depois = null;
 const nasceu = f => {
   depois = f;
-  const n = nasc((ovos - 1) % COLLECT), cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
+  const n = nasc(ultimo), cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
   $('#bebe').innerHTML = n.svg; $('#nome').textContent = n.nome;
   $('#brilho').innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cores[i % 5]};animation-delay:${Math.random() * 1.2}s"></i>`).join('');
   $('#nasceu').hidden = false; snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */

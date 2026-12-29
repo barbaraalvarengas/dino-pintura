@@ -1,0 +1,10 @@
+// Desenhos prontos (imagens em docs/img): <id>-linha.png para pintar, <id>-cor.webp no cartão, <id>-so.webp só o bicho.
+// troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala.
+const FOTOS = [
+  { id: 'rex3', troca: 'rex2' },
+];
+for (const f of FOTOS) {
+  const i = DINOS.findIndex(d => d.id === f.troca), velho = DINOS[i], novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };
+  if (velho) { ANTIGOS.push(velho); DINOS[i] = novo; PAGINAS[PAGINAS.indexOf(velho)] = novo } else { PAGINAS.splice(DINOS.length, 0, novo); DINOS.push(novo) }
+}
+const capa = d => d.foto ? `<img alt="" src="img/${d.id}-cor.webp">` : dinoSVG(d, true);

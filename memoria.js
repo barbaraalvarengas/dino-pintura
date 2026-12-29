@@ -3,11 +3,12 @@ const $ = s => document.querySelector(s), { ls, snd, speak, abre, mix, twin } = 
 const PARES = [3, 4, 6, 8, 10], SOBE = 2; // tamanhos do jogo; mesas completas para aumentar
 let tam = Math.min(PARES.length - 1, Math.max(0, parseInt(ls.get('dino.mem.tam'), 10) || 0)), feitas = parseInt(ls.get('dino.mem.feitas'), 10) || 0;
 let modo = 'dinos', cartas = [], abertas = [], relogio, livre = false;
-const dino = id => perto(only(DINOS.find(d => d.id === id)), '20 10 1520 1140', 17);
+const acha = id => DINOS.find(d => d.id === id || d.base === id);
+const dino = id => perto(only(acha(id)), '20 10 1520 1140', 17);
 const VERSO = PICS.pata;
 // carta: { p: par, t: 'dino' | 'fig' | 'txt', ok }
 const cara = c => c.t === 'dino' ? dino(c.p) : c.t === 'fig' ? PICS[c.p] : WORDS.find(w => w.k === c.p).t;
-const nome = p => modo === 'dinos' ? DINOS.find(d => d.id === p).fala : WORDS.find(w => w.k === p).t.toLowerCase();
+const nome = p => modo === 'dinos' ? acha(p).fala : WORDS.find(w => w.k === p).t.toLowerCase();
 
 /* ---------- menu ---------- */
 $('[data-go=memoria] span').innerHTML = `<div class="duas"><i class="carta fechada">${VERSO}</i><i class="carta">${dino('rex2')}</i></div>`;
