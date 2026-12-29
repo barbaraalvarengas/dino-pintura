@@ -43,8 +43,8 @@ imagem('rex3').then(i => { // figura do botão, na tela inicial
 }).catch(() => {});
 const menu = () => {
   $('#pecas').innerHTML = NIVEIS.map(([c, r], i) => `<button data-i="${i}" aria-pressed="${i === nv}" aria-label="${c * r} peças">${c * r}</button>`).join('');
-  const f = lista('dino.q.feitos'); // clarinha até montar (em qualquer nível); a estrela é do nível escolhido
-  $('#figuras').innerHTML = FIGURAS.map(d => `<button data-d="${d.id}"${f.some(k => k.startsWith(d.id + ':')) ? '' : ' class="falta"'} aria-label="${d.fala}">${capa(d)}${f.includes(d.id + ':' + nv) ? `<i>${STICKERS.estrela}</i>` : ''}<b>${d.nome}</b></button>`).join('');
+  const f = lista('dino.q.feitos'); // clarinha até montar no nível escolhido
+  $('#figuras').innerHTML = FIGURAS.map(d => `<button data-d="${d.id}"${f.includes(d.id + ':' + nv) ? '' : ' class="falta"'} aria-label="${d.fala}">${capa(d)}${f.includes(d.id + ':' + nv) ? `<i>${STICKERS.estrela}</i>` : ''}<b>${d.nome}</b></button>`).join('');
 };
 $('#pecas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nv = +b.dataset.i; ls.set('dino.q.nv', nv); snd.tap(); menu() });
 $('#figuras').addEventListener('click', e => {
@@ -106,9 +106,15 @@ $('#espia').addEventListener('click', () => { const q = $('#quadro'); if (!q || 
 
 /* ---------- terminou ---------- */
 const fim = () => {
-  const d = FIGURAS.find(d => d.id === mesa.id), k = mesa.id + ':' + mesa.nv, f = lista('dino.q.feitos'); if (!f.includes(k)) ls.set('dino.q.feitos', JSON.stringify([...f, k]));
+  const d = FIGURAS.find(d => d.id === mesa.id), k = mesa.id + ':' + mesa.nv, f = lista('dino.q.feitos'), nova = !f.includes(k); if (nova) { f.push(k); ls.set('dino.q.feitos', JSON.stringify(f)) }
+  const todas = nova && FIGURAS.every(d => f.includes(d.id + ':' + mesa.nv)), subiu = todas && mesa.nv < NIVEIS.length - 1; // montou todas: passa de nível, e lá começam todas clarinhas
+  if (subiu) { nv = mesa.nv + 1; ls.set('dino.q.nv', nv) }
   ls.set('dino.q.mesa', null); $('#quadro').classList.remove('ver'); $('#quadro').classList.add('pronto');
-  const festa = Dino.ganhou(() => abre('quebra')); snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
+  const festa = Dino.ganhou(() => {
+    abre('quebra'); if (!todas) return; const [c, r] = NIVEIS[nv]; snd.premio(); $('#quebra').scrollTop = 0;
+    if (subiu) $('#pecas [aria-pressed=true]').classList.add('subiu');
+    speak(subiu ? `Uau! Você montou todos! Agora são ${c * r} peças!` : 'Uau! Você montou todos os quebra-cabeças!');
+  }); snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
 };
 
 /* ---------- reabrir a mesma mesa ---------- */
