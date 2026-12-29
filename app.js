@@ -77,6 +77,7 @@ const compose = (w, h) => {
 };
 const save = () => {
   clearTimeout(timer); if (!dirty || !cur) return chain;
+  if (stroke && !document.hidden) { timer = setTimeout(save, 350); return chain } // não trava no meio do traço
   dirty = false;
   const rec = { id: cur.id, dino: cur.dino, stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
   const blob = new Promise(ok => paint.toBlob(ok, 'image/png'));
@@ -125,14 +126,15 @@ const acharParte = (x, y) => {
     }
     if (a > x1) x1 = a;
   }
-  const w = Math.max(1, x1 - x0), h = y1 - y0 + 1, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mx = m.getContext('2d'), d = mx.createImageData(w, h);
+  const w = Math.max(1, x1 - x0), h = y1 - y0 + 1, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mx = m.getContext('2d', { willReadFrequently: true }), d = mx.createImageData(w, h);
   const q = new Uint32Array(d.data.buffer);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = 0xff000000;
   mx.putImageData(d, 0, 0);
   if (parte) parte.m.width = parte.m.height = 0; // devolve a memória
-  const g = Object.assign(document.createElement('canvas'), { width: w + 8, height: h + 8 }), gx = g.getContext('2d');
+  const g = Object.assign(document.createElement('canvas'), { width: w + 8, height: h + 8 }), gx = g.getContext('2d', { willReadFrequently: true });
   for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) gx.drawImage(m, 4 + i, 4 + j); // entra um pouco por baixo da linha
-  return parte = { wall, seen, m: g, x: x0 - 4, y: y0 - 4, w: w + 8, h: h + 8 };
+  const t = gx.getImageData(0, 0, w + 8, h + 8).data, dentro = new Uint8Array((w + 8) * (h + 8)); for (let i = 0; i < dentro.length; i++) dentro[i] = t[i * 4 + 3] > 127 ? 1 : 0;
+  return parte = { wall, seen, dentro, m: g, x: x0 - 4, y: y0 - 4, w: w + 8, h: h + 8 };
 };
 
 /* ---------- balde ---------- */
@@ -148,8 +150,37 @@ let stroke = null, penAt = -1e9, penDown = false;
 const palm = e => e.pointerType === 'touch' && (penDown || performance.now() - penAt < 5000 || Math.max(e.width, e.height) > 110);
 const pos = e => { const r = paint.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H] };
 const width = e => (tool === 'borracha' ? size * 1.5 : size) * (e.pointerType === 'pen' && e.pressure > 0 ? .45 + 1.1 * e.pressure : 1);
-const cancelStroke = () => { stroke = null; restore() };
-const tinta = Object.assign(document.createElement('canvas'), { width: W, height: H }), tx = tinta.getContext('2d');
+// O traço é feito ponto a ponto aqui mesmo, só no pedacinho que mudou: copiar imagens inteiras a cada movimento atrasa no iPad.
+const cob = new Uint8Array(W * H); // quanto o traço atual cobre cada ponto (0 a 255)
+let suja = null, quadro = 0; // pedaço que falta mostrar
+const limpaCob = s => { const [a, b, c, d] = s.b, x0 = Math.max(0, Math.floor(a)), x1 = Math.min(W, Math.ceil(c)); if (x1 > x0) for (let y = Math.max(0, Math.floor(b)), f = Math.min(H, Math.ceil(d)); y < f; y++) cob.fill(0, y * W + x0, y * W + x1) };
+const cancelStroke = () => { cancelAnimationFrame(quadro); quadro = 0; suja = null; limpaCob(stroke); stroke = null; restore() };
+const risco = (p, ax, ay, bx_, by_, raio) => { // um pedacinho reto, de ponta redonda, só dentro da parte
+  const m = raio + 1, x0 = Math.max(p.x, 0, Math.floor(Math.min(ax, bx_) - m)), x1 = Math.min(p.x + p.w, W, Math.ceil(Math.max(ax, bx_) + m)), y0 = Math.max(p.y, 0, Math.floor(Math.min(ay, by_) - m)), y1 = Math.min(p.y + p.h, H, Math.ceil(Math.max(ay, by_) + m));
+  if (x1 <= x0 || y1 <= y0) return;
+  const dx = bx_ - ax, dy = by_ - ay, q = dx * dx + dy * dy || 1, cheio = Math.max(0, raio - .5) ** 2, fora = (raio + .5) ** 2;
+  for (let y = y0; y < y1; y++) {
+    const l = y * W, k = (y - p.y) * p.w - p.x, vy = y + .5 - ay;
+    for (let x = x0; x < x1; x++) {
+      if (cob[l + x] === 255 || !p.dentro[k + x]) continue;
+      const vx = x + .5 - ax; let u = (vx * dx + vy * dy) / q; u = u < 0 ? 0 : u > 1 ? 1 : u;
+      const ex = vx - u * dx, ey = vy - u * dy, e = ex * ex + ey * ey; if (e >= fora) continue;
+      const c = e <= cheio ? 255 : (raio + .5 - Math.sqrt(e)) * 255 | 0; if (c > cob[l + x]) cob[l + x] = c;
+    }
+  }
+  suja = suja ? [Math.min(suja[0], x0), Math.min(suja[1], y0), Math.max(suja[2], x1), Math.max(suja[3], y1)] : [x0, y0, x1, y1];
+};
+const mostraTraco = () => { // uma vez por quadro: pintura de antes + traço
+  quadro = 0; const s = stroke; if (!suja || !s) return;
+  const [x0, y0, x1, y1] = suja, w = x1 - x0, h = y1 - y0, im = bx.getImageData(x0, y0, w, h), d = im.data, [r, g, b] = s.cor, apaga = s.tool === 'borracha'; suja = null;
+  for (let j = 0, i = 0; j < h; j++) for (let x = (y0 + j) * W + x0, f = x + w; x < f; x++, i += 4) {
+    const c = cob[x]; if (!c) continue;
+    if (apaga) d[i + 3] = d[i + 3] * (255 - c) / 255;
+    else if (c === 255) { d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255 }
+    else { const a = c / 255, v = d[i + 3] / 255 * (1 - a), n = a + v; d[i] = (r * a + d[i] * v) / n; d[i + 1] = (g * a + d[i + 1] * v) / n; d[i + 2] = (b * a + d[i + 2] * v) / n; d[i + 3] = n * 255 }
+  }
+  px.putImageData(im, x0, y0);
+};
 // o traço só aparece dentro da parte onde começou, mesmo que a mão escape
 const extend = (x, y, w, fim) => {
   const s = stroke;
@@ -157,28 +188,20 @@ const extend = (x, y, w, fim) => {
     if (!fim && !open_(Math.round(x), Math.round(y))) { Object.assign(s, { x, y, mx: x, my: y }); return }
     s.p = acharParte(x, y); if (!s.p) return;
   }
-  const mx = (s.x + x) / 2, my = (s.y + y) / 2;
-  s.w += (w - s.w) * .4;
-  const f = s.w / 2 + 2, X = Math.max(0, Math.floor(Math.min(s.mx, s.x, mx) - f)), Y = Math.max(0, Math.floor(Math.min(s.my, s.y, my) - f));
-  const L = Math.min(W, Math.ceil(Math.max(s.mx, s.x, mx) + f)) - X, A = Math.min(H, Math.ceil(Math.max(s.my, s.y, my) + f)) - Y;
-  if (L > 0 && A > 0) {
-    tx.save(); tx.beginPath(); tx.rect(X, Y, L, A); tx.clip(); tx.clearRect(X, Y, L, A);
-    tx.strokeStyle = color; tx.lineWidth = s.w; tx.lineCap = tx.lineJoin = 'round';
-    tx.beginPath(); tx.moveTo(s.mx, s.my); tx.quadraticCurveTo(s.x, s.y, mx, my); tx.stroke();
-    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(s.p.m, s.p.x, s.p.y); tx.restore();
-    px.save(); px.globalCompositeOperation = s.tool === 'borracha' ? 'destination-out' : 'source-over'; px.drawImage(tinta, X, Y, L, A, X, Y, L, A); px.restore();
-  }
+  const mx = (s.x + x) / 2, my = (s.y + y) / 2; s.w += (w - s.w) * .4;
+  const n = Math.min(24, Math.max(1, Math.ceil((Math.hypot(s.x - s.mx, s.y - s.my) + Math.hypot(mx - s.x, my - s.y)) / 10)));
+  for (let i = 1, a = s.mx, b = s.my; i <= n; i++) { const t = i / n, v = 1 - t, c = v * v * s.mx + 2 * v * t * s.x + t * t * mx, d = v * v * s.my + 2 * v * t * s.y + t * t * my; risco(s.p, a, b, c, d, s.w / 2); a = c; b = d }
   const p = s.w + 4; s.b = [Math.min(s.b[0], s.x - p, mx - p), Math.min(s.b[1], s.y - p, my - p), Math.max(s.b[2], s.x + p, mx + p), Math.max(s.b[3], s.y + p, my + p)];
-  Object.assign(s, { x, y, mx, my });
+  Object.assign(s, { x, y, mx, my }); quadro ||= requestAnimationFrame(mostraTraco);
 };
-const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w, true); stroke = null; if (s.p) commit(...s.b) };
+const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w, true); cancelAnimationFrame(quadro); mostraTraco(); limpaCob(s); stroke = null; if (s.p) commit(...s.b) };
 paint.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); if (stroke && stroke.type === 'touch') cancelStroke() }
   if (palm(e) || stroke || e.button > 0) return;
   if (tool === 'adesivo') { select(-1); return }
   try { paint.setPointerCapture(e.pointerId) } catch {}
   const [x, y] = pos(e), w = width(e);
-  stroke = { id: e.pointerId, type: e.pointerType, tool, x, y, mx: x, my: y, w, b: [x, y, x, y] };
+  stroke = { id: e.pointerId, type: e.pointerType, tool, x, y, mx: x, my: y, w, b: [x, y, x, y], cor: [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) };
   if (tool !== 'balde') extend(x + .1, y, w);
 });
 paint.addEventListener('pointermove', e => {
@@ -320,7 +343,18 @@ const drawMute = () => $('#som').setAttribute('aria-pressed', !mute);
 $('#som').addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() }); drawMute();
 const fit = () => { const m = $('#mesa'), w = m.clientWidth - 12, h = m.clientHeight - 12, k = Math.min(w / W, h / H); paper.style.width = Math.floor(W * k) + 'px'; paper.style.height = Math.floor(H * k) + 'px' };
 const ro = new ResizeObserver(fit); ro.observe($('#mesa'));
-$('#pintar').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+// nos botões não: a Apple Pencil treme um pouquinho a cada toque, e segurar esse movimento cancelava o clique
+$('#pintar').addEventListener('touchmove', e => { if (!e.target.closest('button') || drag) e.preventDefault() }, { passive: false });
+/* toque da Apple Pencil nos botões: se o iPad não mandar o clique (mão apoiada, caneta que escorrega), o jogo mesmo clica */
+let bico = null, engole = 0;
+document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') { const b = e.target.closest?.('button'); bico = b && { b, id: e.pointerId, x: e.clientX, y: e.clientY } } }, true);
+document.addEventListener('pointercancel', e => { if (bico?.id === e.pointerId) bico = null }, true);
+document.addEventListener('pointerup', e => {
+  const t = bico; if (!t || t.id !== e.pointerId) return;
+  if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 40) { bico = null; return }
+  setTimeout(() => { if (bico !== t) return; bico = null; if (t.b.isConnected) { engole = performance.now() + 350; t.b.click() } }, 80);
+}, true);
+document.addEventListener('click', e => { if (!e.isTrusted) return; if (performance.now() < engole && e.pointerType !== 'mouse') { e.stopPropagation(); e.preventDefault() } else bico = null }, true);
 $('#mesa').addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault() }, { passive: false });
 for (const t of ['gesturestart', 'contextmenu', 'dragstart', 'selectstart', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false });

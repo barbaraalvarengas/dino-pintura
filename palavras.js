@@ -131,7 +131,7 @@ for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => 
   if (longe) { const perto = vagas.map(v => { const q = v.getBoundingClientRect(); return [Math.hypot(q.x + q.width / 2 - cx, q.y + q.height / 2 - cy), v] }).sort((a, b) => a[0] - b[0])[0]; casa = perto && perto[0] < r.width * .95 ? perto[1] : null }
   encaixa(b, casa);
 });
-$('#jogo').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+$('#jogo').addEventListener('touchmove', e => { if (!e.target.closest('button') || e.target.closest('.letras')) e.preventDefault() }, { passive: false });
 
 /* ---------- reabrir onde estava ---------- */
 const comeca = Dino.start;
