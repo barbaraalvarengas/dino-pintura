@@ -87,8 +87,8 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .casas,.letras{display:flex;justify-content:center;gap:var(--g);--g:clamp(5px,1.2vw,14px);--l:min(15vh,110px,calc((92vw - var(--g)*var(--n))/var(--n)))}
 .casas>i{display:grid;place-items:center;width:var(--l);height:var(--l);border:4px dashed var(--ink);border-radius:20%;background:#fff8;font-style:normal;font-size:calc(var(--l)*.7);line-height:1;padding-top:.08em;color:transparent}.casas>i.dica{color:#2b223040}.casas>i.ok{border-style:solid;background:#c9f2b4;color:var(--ink)}
 .letras .letra{touch-action:none;position:relative;font-size:calc(var(--l)*.7)}.letras .usada{visibility:hidden}.letras .pega{z-index:5;cursor:grabbing}
-#nasceu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:var(--coral)}
-#bebe{width:min(70vw,78vh);animation:pula .8s}#nome{font-size:clamp(34px,8vw,80px);line-height:1;color:#fff;letter-spacing:.04em}
+#nasceu{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:var(--coral)}
+#bebe{width:min(84vw,96vh);height:min(58vh,70vw);animation:pula .8s}#nome{font-size:clamp(34px,8vw,80px);line-height:1;color:#fff;letter-spacing:.04em}
 #segue{width:92px;height:92px;padding:18px;border-radius:50%;background:var(--sun);border:5px solid var(--ink);box-shadow:0 6px 0 var(--ink)}#segue svg{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 #brilho{position:absolute;inset:0;overflow:hidden;pointer-events:none}#brilho i{position:absolute;top:-30px;width:18px;height:26px;border-radius:5px;animation:cai 2.6s linear both}
 @keyframes treme{20%,60%{transform:translateX(-9px) rotate(-3deg)}40%,80%{transform:translateX(9px) rotate(3deg)}}@keyframes pula{0%{transform:scale(.8)}50%{transform:scale(1.08)}}@keyframes cai{to{transform:translateY(115vh) rotate(500deg)}}
@@ -118,6 +118,9 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #quadro.ver{z-index:3}#quadro.pronto{z-index:4;animation:pula .7s}#quadro.pronto img{opacity:1}
 @media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}.cincojogos button:nth-child(n+4){grid-column:span 3}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
 @media(max-width:500px){#quebra .volta{--t:50px}#quebra .niveis button{width:38px;height:38px;font-size:18px;border-width:3px}#quebra .niveis{gap:3px}}
+/* no iPad pode sobrar uma faixa embaixo da tela, onde aparece a cor do body: ela acompanha cada jogo */
+[data-view=inicio],[data-view=quadros],[data-view=palavras],[data-view=memoria],[data-view=contas],[data-view=quebra],[data-view=pintar]{background:var(--jungle)}[data-view=jogo]{background:#ffe9a8}[data-view=mesa-mem]{background:#dccff7}[data-view=conta],[data-view=mesa-q]{background:#c9ecf5}
+body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">

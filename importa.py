@@ -1,7 +1,7 @@
 """Prepara um par de desenhos (linhas + pintado) para o jogo. Uso: python3 importa.py linhas.png pintado.png id
 Ajustes por desenho ficam em desenhos/ajustes.json, em coordenadas do papel de 1600x1200:
   bicho: pontos dentro do dinossauro pintado (sem bicho: é uma cena, não gera recorte) | fora: vãos entre as patas | traco: grossura do contorno | ceu / chao: pontos brancos a colorir no cartão | fecha: linhas extras [[x,y],[x,y]]
-  tampa: completa o recorte onde o cenário cobria o bicho {cor, borda: pontos com contorno, miolo: resto do polígono}"""
+  tampa: completa o recorte onde o cenário cobria o bicho {cor, borda: pontos com contorno, miolo: resto do polígono, curva e grossura: contorno liso final}"""
 import sys, json, os
 import numpy as np
 from PIL import Image, ImageDraw
@@ -29,6 +29,14 @@ if aj.get('bicho'):
       t = aj['tampa']; b, q = ([tuple(p) for p in t[k]] for k in ('borda', 'miolo')); i = Image.fromarray(c); z = Image.fromarray(m)
       for im, cor, cont in ((i, tuple(t['cor']), (0, 0, 0)), (z, 1, 1)):
           d = ImageDraw.Draw(im); d.polygon(b + q, fill=cor); d.line(b, fill=cont, width=14, joint='curve')
+      if 'curva' in t:  # contorno liso por cima do remendo
+          k = 4; cv = [(x * k, y * k) for x, y in t['curva']]; g = t['grossura'] * k / 2; tr, de = Image.new('L', (W * k, H * k)), Image.new('L', (W * k, H * k))
+          d = ImageDraw.Draw(tr); d.line(cv, fill=255, width=round(2 * g), joint='curve')
+          for x, y in cv: d.ellipse((x - g, y - g, x + g, y + g), fill=255)
+          ImageDraw.Draw(de).polygon(cv, fill=255); tr, de = (np.asarray(v.resize((W, H), Image.LANCZOS)) for v in (tr, de))
+          abaixo = np.arange(H)[:, None] > max(t['curva'][0][1], t['curva'][-1][1]); m = np.asarray(z) & ((de > 127) | ~abaixo) | (tr > 127)
+          i = np.asarray(i).copy(); i[(de > 127) & (nd.distance_transform_edt(de > 127) < 34) & (np.arange(H)[:, None] > min(y for x, y in t['borda']) - 30)] = t['cor']  # limpa restos junto da borda
+          i = Image.fromarray((np.asarray(i) * (1 - tr[..., None] / 255)).astype('uint8')); z = Image.fromarray(m)
       s, m = np.asarray(i), np.asarray(z)
   al = nd.gaussian_filter(m.astype(float), 1.2); al = (np.clip(al * 1.6 - .5, 0, 1) * 255).astype('uint8')
   so = Image.fromarray(np.dstack([s, al])); x0, y0, x1, y1 = Image.fromarray(al).getbbox(); so = so.crop((x0 - 8, y0 - 8, x1 + 8, y1 + 8)); so.thumbnail((720, 720), Image.LANCZOS)
