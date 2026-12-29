@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'),A=require('assert');(async()=>{const b=await chromium.launch(),p=await (await b.newContext({viewport:{width:1180,height:820},hasTouch:true})).newPage(),er=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>er.push(e.message));
+await p.goto('http://localhost:8133/app/');await p.waitForTimeout(400);await p.click('[data-go=quadros]');await p.waitForTimeout(300);await p.click('[data-d=parassauro3]');await p.waitForTimeout(700);
+const B=await p.evaluate(()=>{const r=paint.getBoundingClientRect();return[r.left,r.top,r.width/1600,r.height/1200]}).catch(()=>null)||await p.evaluate(()=>{const r=document.querySelector('#paint').getBoundingClientRect();return[r.left,r.top,r.width/1600,r.height/1200]});
+const ev=(t,x,y,pr=.5)=>p.evaluate(([t,x,y,pr])=>{const c=document.querySelector('#paint');c.dispatchEvent(new PointerEvent(t,{pointerId:7,pointerType:'pen',pressure:pr,clientX:x,clientY:y,bubbles:true,button:t==='pointerdown'?0:-1}))},[t,B[0]+x*B[2],B[1]+y*B[3],pr]);
+const risca=async pts=>{await ev('pointerdown',...pts[0]);for(let i=1;i<pts.length;i++)for(let k=1;k<=8;k++)await ev('pointermove',pts[i-1][0]+(pts[i][0]-pts[i-1][0])*k/8,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*k/8);await ev('pointerup',...pts.at(-1))};
+const px=(x,y)=>p.evaluate(([x,y])=>[...document.querySelector('#paint').getContext('2d').getImageData(x,y,1,1).data],[x,y]);
+await p.click('[data-tool=pincel]');
+await risca([[150,80],[300,150],[600,420],[150,80],[60,340],[200,100]]);          // folhas da árvore, escapando para o céu e o tronco
+console.log('folha',await px(200,102),'céu',await px(480,320),await px(560,383));A.equal((await px(200,102))[3],255);A.equal((await px(560,383))[3],0);
+await p.screenshot({path:__dirname+'/dentro.png'});
+await risca([[1396,20],[1396,160]]);A.equal((await px(1396,120))[3],255);A.equal((await px(1396,8))[3],0);console.log('começou na linha/céu ok');
+await p.click('[data-tool=borracha]');await risca([[600,300],[200,102],[600,300]]);A.equal((await px(200,102))[3],255);console.log('borracha não apaga a parte vizinha');
+await risca([[200,102],[260,120]]);A.equal((await px(205,103))[3],0);await p.click('#undo');await p.waitForTimeout(100);A.equal((await px(205,103))[3],255);console.log('borracha e desfazer ok');
+await p.click('[data-tool=pincel]');const t=await p.evaluate(async([l,to,sx,sy])=>{const c=document.querySelector('#paint'),f=(t,x,y)=>c.dispatchEvent(new PointerEvent(t,{pointerId:9,pointerType:'pen',pressure:1,clientX:l+x*sx,clientY:to+y*sy,bubbles:true,button:0}));const a=performance.now();f('pointerdown',700,350);const q=performance.now();for(let i=0;i<300;i++)f('pointermove',700+i*2,350+Math.sin(i/9)*40);c.getContext('2d').getImageData(0,0,1,1);const z=performance.now();f('pointerup',1300,350);return[q-a,(z-q)/300]},B);
+console.log('início ms',t[0].toFixed(1),'por movimento ms',t[1].toFixed(2));console.log('erros',er);A.equal(er.length,0);await b.close()})().catch(e=>{console.log('FALHOU',e.message.slice(0,400));process.exit(1)})

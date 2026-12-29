@@ -1,0 +1,13 @@
+const {chromium}=require('playwright'),A=require('assert');(async()=>{const b=await chromium.launch(),er=[];await Promise.all([[1194,802],[820,1180],[744,1133]].map(async([w,h])=>{const p=await (await b.newContext({viewport:{width:w,height:h},hasTouch:true})).newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>er.push(e.message));await p.goto('http://localhost:8133/app/');await p.waitForTimeout(400);
+const est=()=>p.evaluate(()=>({c:document.querySelector('#nasceu').className,seg:getComputedStyle(document.querySelector('#segue')).display+getComputedStyle(document.querySelector('#segue')).visibility,tr:document.querySelectorAll('#ovao .cima path[fill=none]').length})),foto=n=>w!==744&&p.screenshot({path:`${__dirname}/ov${w}-${n}.png`});
+await p.evaluate(()=>{window.__f=0;Dino.ganhou(()=>{__f++;document.querySelector('#nasceu').hidden=true})()});await p.waitForTimeout(300);await foto(0);
+const q=await p.locator('#ovao').boundingBox();A(q.x>=0&&q.y>=0&&q.x+q.width<=w&&q.y+q.height<=h,'ovo fora');const m=await p.locator('#martelo').boundingBox();A(m.x+m.width<=w+2&&m.y>=-20,'martelo fora '+JSON.stringify(m));
+A.equal((await est()).c,'fechado');A.match((await est()).seg,/^none/);
+await p.touchscreen.tap(10,h-10);await p.waitForTimeout(160);A.equal((await est()).tr,2,'toque longe também vale'); // 1 fenda = 2 traços
+// caneta: um toque vale um só, mesmo com o reforço de clique
+await p.evaluate(([x,y])=>{const o=document.querySelector('#ovao .cima svg')||document.querySelector('#ovao');for(const t of ['pointerdown','pointerup'])o.dispatchEvent(new PointerEvent(t,{pointerId:5,pointerType:'pen',clientX:x,clientY:y,bubbles:true}))},[q.x+q.width*.4,q.y+q.height*.6]);await p.waitForTimeout(60);await foto(2);await p.waitForTimeout(240);A.equal((await est()).tr,4);
+for(let i=0;i<2;i++){await p.touchscreen.tap(q.x+q.width*.6,q.y+q.height*.5);await p.waitForTimeout(170)}await p.waitForTimeout(300);await foto(4);A.equal((await est()).tr,8);
+await p.touchscreen.tap(q.x+q.width*.5,q.y+q.height*.5);await p.waitForTimeout(230);await foto('abre');A.equal((await est()).c,'abrindo');A.match((await est()).seg,/hidden/);
+for(let i=0;i<4;i++)await p.touchscreen.tap(w/2,h*.86);A.equal(await p.evaluate(()=>__f),0,'pulou a festa');await p.waitForTimeout(1900);await foto('fim');A.equal((await est()).c,'');A.equal(await p.locator('.casquinha').count(),0);await p.tap('#segue');await p.waitForTimeout(100);A.equal(await p.evaluate(()=>__f),1);
+await p.evaluate(()=>Dino.ganhou(()=>{})());await p.waitForTimeout(100);A.equal((await est()).c,'fechado');A.equal((await est()).tr,0)}));
+console.log('ovo ok, erros',er);A.equal(er.length,0);await b.close()})().catch(e=>{console.log('FALHOU',e.message.slice(0,400));process.exit(1)})

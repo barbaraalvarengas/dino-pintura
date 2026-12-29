@@ -1,0 +1,1 @@
+module.exports=async p=>{for(let i=0;i<5;i++){const q=await p.locator('#ovao').boundingBox();await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2).catch(()=>p.mouse.click(q.x+q.width/2,q.y+q.height/2));await p.waitForTimeout(150)}await p.waitForTimeout(1800)};

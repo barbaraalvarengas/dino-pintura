@@ -1,0 +1,5 @@
+// toque real (CDP), arrastando adesivo do painel e depois movendo-o
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1180,height:790},hasTouch:true}),p=await c.newPage();await p.goto('http://localhost:8130/app/');await p.tap('[data-go=quadros]');await p.tap('[data-d=trice3]');await p.waitForTimeout(500);await p.tap('[data-tool=adesivo]');const s=await c.newCDPSession(p);
+const go=async(a,z)=>{await s.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:a[0],y:a[1]}]});for(let i=1;i<9;i++)await s.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a[0]+(z[0]-a[0])*i/8,y:a[1]+(z[1]-a[1])*i/8}]});await s.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
+const mid=async q=>{const r=await p.locator(q).boundingBox();return[r.x+r.width/2,r.y+r.height/2]};
+await go(await mid('[data-k=ovo]'),[500,400]);console.log(await mid('.stk'));await go([500,400],[700,300]);console.log(await mid('.stk'));await p.tap('.sel .rm');console.log(await p.locator('.stk').count());await b.close()})()

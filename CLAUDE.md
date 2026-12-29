@@ -1,0 +1,45 @@
+# Dino Pintura: notas para continuar o trabalho
+
+Jogos de dinossauro para iPad, em português, para uma criança pequena que está começando a ler. Uso pessoal, não está à venda.
+Quem pede as mudanças não programa: responda em português simples, sem termos técnicos, conte o que mudou, como atualizar e o que conferir no iPad. Se errar o nome de um dinossauro, corrija com gentileza.
+O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
+
+## Como funciona
+- HTML, JS e SVG puros. `node build.cjs` junta tudo em `docs/`, que o GitHub Pages publica da `main`: https://barbaraalvarengas.github.io/dino-pintura/
+- Publicar = commit e push direto na `main`. Depois, confira se `sw.js` e `index.html` no ar são iguais aos locais.
+- Funciona sem internet (service worker guarda tudo). No iPad: abrir com internet, esperar uns 20 s, fechar de vez, abrir de novo. Nunca mandar apagar o ícone: apaga as pinturas.
+- Precisa funcionar com Apple Pencil, dedo e mão apoiada, em pé e deitado.
+
+| Arquivo | O quê |
+|---|---|
+| `index.src.html` | telas e CSS |
+| `app.js` | memória, som, pintura, álbum, toques da Pencil |
+| `palavras.js`, `palavras-dados.js` | tela inicial, coleção, ovo do martelinho, Palavrinhas |
+| `memoria.js`, `contas.js`, `quebra.js` | os outros jogos |
+| `art.js`, `art-antiga.js` | figuras em SVG; as antigas continuam abrindo pinturas já salvas |
+| `fotos.js` | lista dos desenhos prontos; `importa.py` prepara cada um |
+
+## Cuidados
+- **Nunca apagar o que a criança já fez.** Pinturas ficam no IndexedDB `dino-pintura`; o resto em `localStorage` `dino.*`. A limpeza geral de `dino.versao` '3' foi pedida uma vez: só mude esse número se pedirem para zerar tudo de novo.
+- Pincel: só mexe nos pontos que mudam, uma vez por quadro. Copiar canvas inteiro a cada movimento dá atraso no iPad.
+- `preventDefault` em `touchmove` sobre botões cancela o toque da Apple Pencil.
+- No iPad sobra uma faixa embaixo da tela, da cor do `body`: cada tela nova precisa da sua cor (fim do CSS).
+- iPad não vibra.
+
+## Testes
+`bash testes/roda.sh` roda tudo (ou só alguns: `bash testes/roda.sh som casa`). Rode tudo antes de publicar e olhe as fotos das telas. Pencil, voz e som só dá para confirmar no iPad de verdade.
+
+## Colocar um desenho novo
+Chegam dois arquivos: linhas e pintado. Marque os pontos em `desenhos/ajustes.json` (ver `desenhos/ferramentas/marca.py`; os scripts rodam da raiz do projeto), rode `python3 importa.py linhas.png pintado.png id`, confira com `ver2.py` (bicho) ou `cena.py` (cena), acrescente em `fotos.js` e rode `build.cjs`. Espécie nova aumenta a coleção em 4.
+
+## O que falta (em pausa, a pedido)
+- Cena **Corrida** no estilo novo (`troca: 'corrida'`); com ela, entra também no Quebra-cabeça.
+- 16 espécies: Carnotauro (próxima), Iguanodonte, Galimimo, Oviraptor, Terizinossauro, Dilofossauro, Baryonyx, Estiracossauro, Protoceratops, Coritossauro, Maiassaura, Compsognato, Microraptor, Amargassauro, Mosassauro e Ictiossauro (os dois últimos no fundo do mar).
+
+### Prompt para colorir
+> Faça agora um [NOME] para colorir, no mesmo estilo dos dinossauros anteriores: fofo, sorridente, com contornos pretos bem grossos e partes grandes. Corpo inteiro, sem cortar nada e sem encostar nas bordas. Cenário simples, sem nada na frente do dinossauro. Toda forma totalmente fechada, como peça de quebra-cabeça: as linhas encostam em outra linha ou na borda da imagem. Barriga, manchas, dentes, língua e olhos são partes fechadas e separadas. Só preto e branco puro, sem cinza, sombra, textura, texto ou moldura. Horizontal, 4:3, PNG. Antes de terminar, confira se todas as formas estão fechadas.
+
+Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Velociraptor e um Paquicefalossauro, com uma bandeira quadriculada de quadrados grandes, um vulcão e nuvens.
+
+### Prompt pintado
+> Agora pinte exatamente este mesmo desenho. Não redesenhe e não acrescente nenhuma linha ou parte: mantenha tudo idêntico, inclusive o cenário, com os mesmos contornos pretos grossos. Cores alegres e lisas, sem sombra, degradê ou textura. Pinte tudo, inclusive o céu e o chão. O dinossauro deve ter uma cor bem diferente do cenário. Mesmo tamanho de imagem, em PNG.
