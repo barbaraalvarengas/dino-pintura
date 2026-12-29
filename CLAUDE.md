@@ -25,6 +25,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 - `preventDefault` em `touchmove` sobre botões cancela o toque da Apple Pencil.
 - No iPad sobra uma faixa embaixo da tela, da cor do `body`: cada tela nova precisa da sua cor (fim do CSS).
 - iPad não vibra.
+- Ladrão de ovos (`rouba`, em `palavras.js`): só para quem chuta rápido (3 erros com menos de 1,8 s cada). Tira só as rachaduras do ovo, nunca a coleção. Quando houver o desenho do Oviraptor, ele é o ladrão ideal: acrescentar em `LADROES`.
 
 ## Testes
 `bash testes/roda.sh` roda tudo (ou só alguns: `bash testes/roda.sh som casa`). Rode tudo antes de publicar e olhe as fotos das telas. Pencil, voz e som só dá para confirmar no iPad de verdade.

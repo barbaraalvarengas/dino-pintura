@@ -46,7 +46,7 @@ const mostra = espia => {
   abre('mesa-mem'); abertas = []; livre = false; guarda(); placar();
   $('#cartas').innerHTML = cartas.map((_, i) => `<button data-i="${i}"></button>`).join(''); cabe();
   cartas.forEach((_, i) => vira(i, true));
-  relogio = setTimeout(() => { cartas.forEach((c, i) => c.ok || vira(i, false)); livre = true }, espia ? 1300 + cartas.length * 120 : 900); // deixa espiar antes de fechar
+  relogio = setTimeout(() => { cartas.forEach((c, i) => c.ok || vira(i, false)); livre = true }, espia ? cartas.length * 600 : 2000); // deixa espiar antes de fechar: de 3,6 s (6 cartas) a 12 s (20 cartas)
 };
 const fecha = () => { clearTimeout(relogio); abertas.forEach(i => vira(i, false)); abertas = [] };
 $('#cartas').addEventListener('click', e => {
@@ -55,7 +55,7 @@ $('#cartas').addEventListener('click', e => {
   if (abertas.length === 2) fecha(); // não precisa esperar as duas fecharem
   abertas.push(i); vira(i, true); snd.tap(); if (abertas.length < 2) return;
   const [a, c] = abertas;
-  if (cartas[a].p !== cartas[c].p) { relogio = setTimeout(fecha, 1400); return }
+  if (cartas[a].p !== cartas[c].p) { relogio = setTimeout(fecha, 2200); return }
   cartas[a].ok = cartas[c].ok = true; abertas = []; vira(a, true); vira(c, true); placar(); guarda(); snd.pop(); speak(nome(cartas[a].p));
   if (cartas.every(c => c.ok)) fim();
 });

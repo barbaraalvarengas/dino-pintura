@@ -40,7 +40,7 @@ const cabeColecao = () => {
   c.style.setProperty('--k', k);
 };
 new ResizeObserver(cabeColecao).observe($('#colecao')); window.addEventListener('resize', cabeColecao);
-const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
+const abre = v => { vez++; tiraLadrao(); chutes = 0; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
 $('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
@@ -54,13 +54,34 @@ const RACHAS = ['M36 84L50 74L66 96L88 72L109 98L131 76L149 96L162 86', 'M66 96L
 const rachado = n => PICS.ovo.replace('</svg>', RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="14" stroke-linecap="butt"/>`).join('') + RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="6"/>`).join('') + '</svg>');
 const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = rachado(racha) };
 
+/* ---------- ladrão de ovos: só para quem fica chutando rápido, nunca para quem erra pensando ---------- */
+const RAPIDO = 1800, CHUTES = 3; // erro em menos tempo que isto (ms) desde a pergunta ou o erro anterior é chute; quantos chutes chamam o ladrão
+const LADROES = [['raptor', 13, 28, 1], ['alossauro', 13, 32, 1], ['rex', 80, 37, -1]]; // quem, onde fica a boca (%), de que lado entra (1 = direita)
+let chutes = 0, marco = 0;
+const comecou = () => { marco = performance.now() }; // a pergunta apareceu
+const chutou = () => { const t = performance.now(), rapido = t - marco < RAPIDO; marco = t; if (rapido) chutes++; return chutes >= CHUTES };
+const pensou = () => { if (performance.now() - marco >= RAPIDO) chutes = 0 }; // acertou de primeira e com calma: esquece os chutes
+const rouba = volta => {
+  const eu = ++vez, acha = id => DINOS.find(d => d.id.startsWith(id)), [id, bx, by, s] = mix(LADROES)[0], d = acha(id), w = innerWidth, n = document.createElement('div');
+  chutes = 0; racha = 0; ls.set('dino.racha', 0); // perde só as rachaduras deste ovo; a coleção não muda
+  n.className = 'ladrao'; n.innerHTML = `<div class="boca"><div class="corre" style="transform-origin:0 100%"><div class="quem" style="left:0;top:0;transform:translate(-${bx}%,-${by}%)">${only(d)}</div></div></div><div class="presa">${PICS.ovo}</div><b>O ${d.nome}<br>LEVOU O OVO!</b>`;
+  document.body.append(n); document.querySelectorAll('.ovo-topo').forEach(o => o.style.visibility = 'hidden');
+  const boca = n.querySelector('.boca'), presa = n.querySelector('.presa'), espera = (f, ms) => setTimeout(() => { if (eu === vez) f() }, ms), fora = s * (w * .5 + 700);
+  anda(presa, [{ transform: `translate(-50%,-50%) translateY(-${innerHeight * .4}px) scale(.5)` }, { transform: 'translate(-50%,-50%)', offset: .6 }, { transform: 'translate(-50%,-50%) translateY(-30px)', offset: .8 }, { transform: 'translate(-50%,-50%)' }], 650); snd.boing();
+  anda(boca, [{ transform: `translateX(${fora}px)` }, { transform: `translateX(${fora}px)`, offset: .3 }, { transform: 'none' }], 1500);
+  espera(() => { boca.append(presa); n.classList.add('pegou'); snd.crac(); speak(`Ei! O ${d.fala} levou o ovo! Olhe com calma para ganhar outro.`) }, 1500);
+  espera(() => { boca.style.transform = `translateX(${fora}px) scaleX(-1)`; anda(boca, [{ transform: 'scaleX(-1)' }, { transform: `translateX(${fora}px) scaleX(-1)` }], 1000, { easing: 'ease-in' }); snd.undo() }, 2100);
+  espera(() => { tiraLadrao(); volta(); for (const o of document.querySelectorAll('.ovo-topo')) anda(o, [{ transform: 'translateY(-110px)' }, { transform: 'none', offset: .6 }, { transform: 'translateY(-14px)', offset: .8 }, { transform: 'none' }], 700) }, 5600);
+};
+const tiraLadrao = () => { document.querySelectorAll('.ladrao').forEach(n => n.remove()); document.querySelectorAll('.ovo-topo').forEach(o => o.style.visibility = '') };
+
 /* ---------- rodada ---------- */
 const joga = m => { modo = m; abre('jogo'); ls.set('dino.tela', m); $('#nasceu').hidden = true; proxima() };
 const proxima = () => {
   const pool = WORDS.filter(w => w.n <= nivel && !recentes.includes(w.t)), novas = pool.filter(w => w.n === nivel);
   const fonte = novas.length && Math.random() < .75 ? novas : pool;
   atual = fonte[Math.floor(Math.random() * fonte.length)];
-  recentes = [...recentes, atual.t].slice(-5); erros = 0; livre = true; vez++; ovo();
+  recentes = [...recentes, atual.t].slice(-5); erros = 0; livre = true; vez++; ovo(); comecou();
   (modo === 'ler' ? ler : montar)();
 };
 const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva antes da festa
@@ -70,7 +91,7 @@ const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva an
   return choca;
 };
 const acertou = () => {
-  livre = false; const minha = vez, palavra = atual.t.toLowerCase();
+  if (!erros) pensou(); livre = false; const minha = vez, palavra = atual.t.toLowerCase();
   if (erros === 0 && nivel < 3 && ++sobe >= UP) { nivel++; sobe = 0; ls.set('dino.nivel', nivel) }
   ls.set('dino.sobe', sobe);
   const choca = quebra();
@@ -116,8 +137,8 @@ const festeja = n => {
   snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
-const errou = () => { erros++; snd.undo(); if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
+Object.assign(Dino, { comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
 const ler = () => {

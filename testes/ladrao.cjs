@@ -1,0 +1,20 @@
+// quem chuta rápido perde o ovo; quem erra pensando, não
+const {chromium}=require('playwright'),A=require('assert');(async()=>{const b=await chromium.launch(),er=[];
+await Promise.all([['conta',1194,802],['ler',820,1180],['conta',744,1133],['montar',1194,802],['ler',1194,802]].map(async([jogo,w,h])=>{const p=await (await b.newContext({viewport:{width:w,height:h},hasTouch:true})).newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>er.push(e.message));await p.addInitScript(()=>{window.__fala=[];speechSynthesis.speak=u=>__fala.push(u.text)});
+await p.goto('http://localhost:8133/app/');await p.waitForTimeout(300);await p.evaluate(()=>{Dino.ganhou(()=>{});localStorage.setItem('dino.racha','2')});await p.reload();await p.waitForTimeout(300);
+if(jogo==='conta'){await p.tap('[data-go=contas]');await p.tap('[data-conta=mais]')}else{await p.tap('[data-go=palavras]');await p.tap(`[data-modo=${jogo}]`)}await p.waitForTimeout(80);
+const ls=k=>p.evaluate(k=>localStorage.getItem('dino.'+k),k),certo=()=>p.evaluate(j=>{if(j==='conta'){const m=document.querySelector('#formula').innerText.match(/(\d+)\s*\+\s*(\d+)/);return +m[1]+ +m[2]+''}return document.querySelector('.palavra')?.textContent.trim()},jogo),ladrao=()=>p.locator('.ladrao').count();
+const erra=async()=>{if(jogo==='conta'){const c=await certo();await p.locator(`#respostas button:not(.nao):not([data-r="${c}"])`).first().tap()}else if(jogo==='ler'){const c=await certo();await p.locator(`[data-w]:not(.nao):not([data-w="${c}"])`).first().tap()}else{const i=await p.evaluate(()=>{const c=document.querySelector('.casas i:not(.ok)').dataset.c;return[...document.querySelectorAll('.letras .letra')].findIndex(l=>!l.classList.contains('usada')&&l.dataset.l!==c)});await p.locator('.letras .letra').nth(i).tap()}};
+const acerta=async()=>{const c=await certo();await p.tap(jogo==='conta'?`[data-r="${c}"]`:`[data-w="${c}"]`)};
+if(jogo==='montar'){for(let i=0;i<3;i++){await erra();await p.waitForTimeout(120)}}
+else{ // erra pensando: nada
+ for(let i=0;i<2;i++){await p.waitForTimeout(1950);await erra()}A.equal(await ladrao(),0,'roubou de quem pensou');await acerta();A.equal(await ls('racha'),'0');await p.waitForSelector('#nasceu:not([hidden])');await require('./bate.cjs')(p);await p.tap('#segue');await p.waitForTimeout(80);
+ await erra();await p.waitForTimeout(100);await erra();await p.waitForTimeout(100);A.equal(await ladrao(),0,'cedo demais');await acerta();await p.waitForTimeout(jogo==='conta'?3150:2150);A.equal(await ls('racha'),'1');await erra()}
+const antes=[await ls('itens'),await ls('racha')];await p.waitForTimeout(60);A.equal(await ladrao(),1,'não roubou');A.equal(await ls('racha'),'0');
+const q0=await p.evaluate(()=>(document.querySelector('#conta').offsetParent!==null||true)&&document.querySelector(document.body.dataset.view==='conta'?'#formula':'#cena-jogo').innerHTML);
+await p.waitForTimeout(1000);await p.screenshot({path:`${__dirname}/lad-${jogo}${w}-a.png`});await p.waitForTimeout(700);await p.screenshot({path:`${__dirname}/lad-${jogo}${w}-b.png`});await p.waitForTimeout(700);await p.screenshot({path:`${__dirname}/lad-${jogo}${w}-c.png`});
+A.equal(await p.evaluate(()=>[...document.querySelectorAll('.ladrao b')].some(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.bottom>innerHeight||b.scrollWidth>b.clientWidth})),false);await p.touchscreen.tap(w/2,h*.8);
+A((await p.evaluate(()=>__fala)).some(t=>/levou o ovo/.test(t)));await p.waitForTimeout(3600);A.equal(await ladrao(),0);A.equal(await p.evaluate(()=>[...document.querySelectorAll('.ovo-topo')].every(o=>o.style.visibility===''&&o.querySelectorAll('path[fill=none]').length===0)),true);
+A.notEqual(await p.evaluate(()=>document.querySelector(document.body.dataset.view==='conta'?'#formula':'#cena-jogo').innerHTML),q0);A.equal(await ls('itens'),antes[0],'mexeu na coleção');
+if(jogo!=='montar'){await acerta();await p.waitForTimeout(100);A.equal(await ls('racha'),'1','não volta a jogar')}}));
+console.log('ladrão ok, erros',er);A.equal(er.length,0);await b.close()})().catch(e=>{console.log('FALHOU',e.message.slice(0,400));process.exit(1)})

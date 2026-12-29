@@ -47,10 +47,10 @@ const nova = () => {
   $('#formula').innerHTML = `${q.a} ${OPS[op][0]} ${q.b} = <i>?</i>`;
   const ops = new Set([q.r]); let d = 1; while (ops.size < (nv > 1 ? 4 : 3)) { const v = q.r + (Math.random() < .5 ? -1 : 1) * (d > 12 ? d - 11 : sorte(1, 3)); if (v >= 0) ops.add(v); d++ }
   $('#respostas').innerHTML = mix([...ops]).map(n => `<button data-r="${n}">${n}</button>`).join('');
-  cabe(); g.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', cabe)); depois(pergunta, 300); // o T-Rex só ganha altura quando a imagem chega
+  cabe(); g.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', cabe)); depois(pergunta, 300); Dino.comecou(); // o T-Rex só ganha altura quando a imagem chega
   if (op === 'menos') depois(() => { // o T-Rex come os últimos
     [...g.querySelectorAll('.item')].slice(-q.b).forEach((n, i) => { n.style.animationDelay = i * .08 + 's'; n.classList.add('ido'); n.querySelector('b')?.remove(); n.disabled = true });
-    contados = 0; g.querySelectorAll('.item b').forEach(b => b.remove()); g.querySelector('.guloso').classList.add('nhac'); snd.boing(); livre = true;
+    contados = 0; g.querySelectorAll('.item b').forEach(b => b.remove()); g.querySelector('.guloso').classList.add('nhac'); snd.boing(); livre = true; Dino.comecou();
   }, 1500); else livre = true;
 };
 const marca = n => { if (n.querySelector('b')) return; n.insertAdjacentHTML('beforeend', `<b>${++contados}</b>`); n.classList.add('conta'); snd.tap(); speak(String(contados)) };
@@ -62,8 +62,8 @@ const ajuda = () => { // depois de dois erros, conta junto com ele
 };
 $('#respostas').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !livre || b.classList.contains('nao')) return;
-  if (+b.dataset.r !== q.r) { b.classList.add('nao'); erros++; snd.undo(); if (erros === 2) ajuda(); return }
-  livre = false; para(); b.classList.add('sim'); const i = $('#formula i'); i.textContent = q.r; i.classList.add('sim');
+  if (+b.dataset.r !== q.r) { b.classList.add('nao'); erros++; snd.undo(); if (Dino.chutou()) { livre = false; para(); Dino.rouba(nova); return } if (erros === 2) ajuda(); return }
+  if (!erros) Dino.pensou(); livre = false; para(); b.classList.add('sim'); const i = $('#formula i'); i.textContent = q.r; i.classList.add('sim');
   if (!erros && nv < ATE.length - 1 && ++certos >= SOBE) { nv++; certos = 0; ls.set('dino.conta.nivel', nv) } ls.set('dino.conta.ok', certos);
   const choca = Dino.quebra(); snd.yay(); depois(() => speak(`${q.a} ${OPS[q.op][1]} ${q.b} é igual a ${q.r}`), 350);
   depois(() => choca ? Dino.nasceu(nova) : nova(), 3000);
