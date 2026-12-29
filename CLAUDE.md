@@ -17,6 +17,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 | `palavras.js`, `palavras-dados.js` | tela inicial, coleção, ovo do martelinho, Palavrinhas |
 | `memoria.js`, `contas.js`, `quebra.js` | os outros jogos |
 | `bicho.js` | Meu Dino, o bichinho virtual: escolher, pintar, ovo do martelinho, nome e cuidados. Estado em `dino.bicho`; a pintura é a obra `bicho` do IndexedDB (não aparece no álbum). Nunca morre nem foge. Espécie nova: rode `desenhos/ferramentas/bicho.py` (gera `-bicho.png`) e marque boca, olho e comida em `TIPOS` |
+| moedinhas (`palavras.js`: `ganha`, `gasta`, `dino.moedas`) | 1 por acerto no Palavrinhas e nas Continhas; Memória e Quebra-cabeça pagam pelo tamanho. No Meu Dino, cada comida e cada banho custam 1; o resto é de graça |
 | `maquina.js` | maquininha de fichas: tempo de brincar (`dino.tempo`, em segundos) e fichas esperando (`dino.fichas`). Área do adulto: segurar 2,5 s. Abre na maquininha quando não há tempo ou na primeira vez do dia (`dino.dia`). Código de teste (`CODIGO`) = não conta tempo até fechar; nos testes automáticos (`navigator.webdriver`) já vem ligado |
 | `art.js`, `art-antiga.js` | figuras em SVG; as antigas continuam abrindo pinturas já salvas |
 | `fotos.js` | lista dos desenhos prontos; `importa.py` prepara cada um |
@@ -28,6 +29,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 - No iPad sobra uma faixa embaixo da tela, da cor do `body`: cada tela nova precisa da sua cor (fim do CSS).
 - iPad não vibra.
 - Quebra-cabeça: o fundo NÃO mostra o desenho nem o formato das peças (já foi testado: ele só procurava o encaixe). Só quadradinhos retos, iguais.
+- Memória: começa sempre com 2 pares ao entrar e sobe ou desce conforme os erros; nas mesas pequenas a voz explica.
 - Ladrão de ovos (`rouba`, em `palavras.js`): só para quem chuta rápido (3 erros com menos de 1,8 s cada). Tira só as rachaduras do ovo, nunca a coleção. Quando houver o desenho do Oviraptor, ele é o ladrão ideal: acrescentar em `LADROES`.
 
 ## Testes

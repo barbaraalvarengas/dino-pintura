@@ -64,6 +64,8 @@ const nasce = () => { // o ovo do martelinho, com o bebê das cores que ele pint
 const pintar = async () => { const r = await Dino.obra('bicho'); await Dino.pinta(r && r.dino === m.dino ? r : { id: 'bicho', dino: m.dino, bicho: true }); if (!r) speak('Pinte o seu dinossauro!') };
 
 /* ---------- a casinha ---------- */
+const cofre = () => { $('#b-moedas').innerHTML = `${Dino.MOEDA}<b>${Dino.moedas()}</b>`; $('#b-moedas').hidden = false };
+const semMoeda = () => { $('.b-tray').innerHTML = `<button class="b-ok" data-ir="1">${Dino.MOEDA} GANHAR MOEDINHAS</button>`; speak('Acabaram as moedinhas! Vamos jogar para ganhar mais?') };
 const medidores = () => { for (const k in CUIDA) $(`#cuidados [data-c=${k}] i`)?.style.setProperty('--v', m[k].toFixed(3)) };
 const tamanho = () => { // cresce com os cuidados
   const q = $('#quintal'), p = $('#pet'); if (!q || !foto) return; const g = .62 + .38 * Math.min(1, m.xp / CRESCE), a = foto.w / foto.h, w = Math.min(q.clientWidth * .74, q.clientHeight * .7 * a) * g;
@@ -71,7 +73,7 @@ const tamanho = () => { // cresce com os cuidados
 };
 new ResizeObserver(tamanho).observe(corpo);
 const casa = () => {
-  $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = false; modo = null; espuma = null; ocupado = false; pediu = null;
+  $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = false; cofre(); modo = null; espuma = null; ocupado = false; pediu = null;
   corpo.innerHTML = `<div id="quintal"><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div></div></div><div class="noite"></div><div class="b-tray"></div></div>
     <div id="cuidados">${Object.entries(CUIDA).map(([k, [n, f, c]]) => `<button data-c="${k}" aria-pressed="false" style="--c:${c}">${f}<span>${n}</span><i></i></button>`).join('')}</div>`;
   tamanho(); passaTempo(); medidores(); humor(); if (m.dorme) deita(); else setTimeout(() => { if (modo === null && !m.dorme) pede() }, 1500);
@@ -98,6 +100,7 @@ const escolheModo = k => {
   document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === modo)); const t = $('.b-tray'); t.innerHTML = '';
   if (!modo) { setTimeout(() => { if (eu === vez && $('#quintal')) pede() }, 600); return }
   if (k === 'sono') { modo = null; document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', false)); if (m.sono > .95) { pose('pula', 600); speak(`${Nome()} não está com sono!`); return } m.antes = m.sono; m.dorme = true; guarda(); snd.ninar(); speak(`Boa noite, ${Nome()}!`); deita(); return }
+  if ((k === 'fome' || k === 'banho') && !Dino.moedas()) { semMoeda(); return } // brincar, dormir e carinho são de graça
   if (k === 'fome') { t.innerHTML = Object.entries(COMIDAS).map(([c, [n, f]]) => `<button class="b-item" data-come="${c}" aria-label="${n}">${f}</button>`).join(''); speak(`O que ${Nome()} come?`) }
   else if (k === 'banho') { enxagua = false; preparaEspuma(); t.innerHTML = `<button class="b-item" data-banho="1" aria-label="Esponja">${ESPONJA}</button>`; speak('Esfregue a espuma!') }
   else { m.antesA = m.alegria; t.innerHTML = `<button class="b-item" data-bola="1" aria-label="Bola">${BOLA}</button>`; speak('Jogue a bola!') }
@@ -124,8 +127,10 @@ const oferece = (c, n) => {
   if (m.fome >= .97) { ocupado = false; f.remove(); pose('nao', 500); speak(`${Nome()} está de barriga cheia!`); return }
   anda(f, [{ transform: `${T} translate(${dx}px,${dy}px)` }, { transform: `${T} scale(.75)` }], 350, { fill: 'forwards' });
   if (!gosta.includes(c)) { espera(() => { pose('nao', 500); snd.undo(); anda(f, [{ transform: `${T} scale(.75)` }, { transform: `${T} translate(${dx}px,${dy}px)` }], 450, { fill: 'forwards' }); speak(`Eca! ${Nome()} gosta de ${gosta.map(g => COMIDAS[g][0]).join(' e ')}.`) }, 400); espera(() => { ocupado = false; f.remove() }, 900); return }
+  if (!Dino.gasta(1)) { ocupado = false; f.remove(); semMoeda(); return } // cada comida custa uma moedinha
+  cofre(); snd.moeda();
   espera(() => { pose('come', 1200); snd.nhac(); anda(f, [{ transform: `${T} scale(.75)` }, { transform: `${T} scale(.5)` }, { transform: `${T} scale(.28)` }, { transform: `${T} scale(0)` }], 750, { fill: 'forwards', easing: 'steps(3)' }) }, 380);
-  espera(() => { ocupado = false; f.remove(); const antes = m.antesF ??= m.fome; m.fome = Math.min(1, m.fome + .34); if (m.fome >= .97) { delete m.antesF; cuidou('fome', antes, `Que delícia! ${Nome()} está de barriga cheia!`); termina() } else { guarda(); medidores(); humor() } }, 1250);
+  espera(() => { ocupado = false; f.remove(); const antes = m.antesF ??= m.fome; m.fome = Math.min(1, m.fome + .34); if (m.fome >= .97) { delete m.antesF; cuidou('fome', antes, `Que delícia! ${Nome()} está de barriga cheia!`); termina() } else { guarda(); medidores(); humor(); if (!Dino.moedas()) semMoeda() } }, 1250);
 };
 const termina = () => { const eu = vez; setTimeout(() => { if (eu === vez && modo && $('#quintal')) { $('.b-tray').innerHTML = ''; modo = null; document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', false)); depoisPede() } }, 1400) };
 
@@ -141,7 +146,7 @@ const esfrega = (px, py) => {
   }
   if (enxagua) { const [lx, ly] = local({ clientX: px, clientY: py }); for (let i = 0; i < 2; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${lx + (Math.random() - .5) * 60}px;top:${ly + 20}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: 'translateY(110px)', opacity: 0 }], 420); setTimeout(() => g.remove(), 400) } }
   if (!mudou) return; enxagua ? snd.agua() : snd.bolha();
-  if (!enxagua && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
+  if (!enxagua && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; Dino.gasta(1); cofre(); for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
   else if (enxagua && espuma.size <= 1) { for (const n of espuma.values()) n?.remove(); espuma = null; enxagua = false; solta(); $('.b-tray').innerHTML = ''; cuidou('banho', m.banho, `${Nome()} está limpinho!`); termina() }
 };
 
@@ -182,6 +187,7 @@ for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => 
 corpo.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.novo) { snd.tap(); const d = ELES.find(d => d.id === b.dataset.novo); m = { dino: d.id, nome: '' }; guarda(); await pintar(); speak(`${d.fala}! Agora pinte ele!`) }
+  else if (b.dataset.ir) { snd.tap(); abre('inicio') }
   else if (b.dataset.c) escolheModo(b.dataset.c);
 });
 $('#b-pinta').addEventListener('click', () => { if (ocupado || !m) return; snd.tap(); pintar() });
@@ -196,7 +202,7 @@ const leFoto = async () => { // a figura pintada, a cor da pele perto do olho e 
   dentro = []; for (let k = 0; k < NX * NY; k++) if (le((k % NX + .5) / NX * r.w, (Math.floor(k / NX) + .5) / NY * r.h)[3] > 200) dentro.push(k);
 };
 const antes = Dino.aoAbrir; Dino.aoAbrir = v => {
-  antes?.(v); vez++; mao = carinho = null; ocupado = false; espuma = null; modo = null; corpo.innerHTML = ''; if (v === 'inicio') cartaz();
+  antes?.(v); vez++; mao = carinho = null; ocupado = false; espuma = null; modo = null; corpo.innerHTML = ''; $('#b-moedas').hidden = true; if (v === 'inicio') cartaz();
   if (v !== 'bicho') return; const eu = vez; $('#b-nome').textContent = '';
   leFoto().then(() => { if (eu !== vez) return; if (!m) escolhe(); else if (!foto) pintar(); else if (!m.nome) (m.nasceu ? nomeia : nasce)(); else casa() });
 };

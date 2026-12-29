@@ -64,6 +64,7 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
 };
 const snd = {
   nhac: () => [0, .17, .34].forEach(a => { tone(260, 90, .08, 'square', a); tone(900, 300, .04, 'triangle', a + .03) }),
+  moeda: () => { tone(1320, 1320, .09, 'triangle'); tone(1760, 1760, .28, 'triangle', .08) },
   bolha: () => tone(500 + Math.random() * 500, 1100 + Math.random() * 500, .07),
   agua: () => { for (let i = 0; i < 3; i++) tone(1500 + Math.random() * 1200, 500, .05, 'triangle', i * .03) },
   ninar: () => [392, 330, 392, 330, 294, 262].forEach((f, i) => tone(f, f, .5, 'sine', i * .48)),
