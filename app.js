@@ -344,8 +344,8 @@ foto.addEventListener('click', () => compose(W, H).toBlob(async b => {
 }));
 
 /* ---------- som, tamanho, gestos ---------- */
-const drawMute = () => $('#som').setAttribute('aria-pressed', !mute);
-$('#som').addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() }); drawMute();
+const sons = document.querySelectorAll('.som'), drawMute = () => { sons.forEach(b => b.setAttribute('aria-pressed', !mute)); document.body.classList.toggle('mudo', mute) }; // o mesmo botão em todas as telas
+sons.forEach(b => b.addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() })); drawMute();
 const fit = () => { const m = $('#mesa'), w = m.clientWidth - 12, h = m.clientHeight - 12, k = Math.min(w / W, h / H); paper.style.width = Math.floor(W * k) + 'px'; paper.style.height = Math.floor(H * k) + 'px' };
 const ro = new ResizeObserver(fit); ro.observe($('#mesa'));
 // nos botões não: a Apple Pencil treme um pouquinho a cada toque, e segurar esse movimento cancelava o clique

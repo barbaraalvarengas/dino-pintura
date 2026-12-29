@@ -36,7 +36,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .tool{width:var(--t);height:var(--t);background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);padding:9px;flex:none}
 .tool svg{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tool[aria-pressed=true]{background:var(--coral);transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-.tool:disabled{opacity:.45}#som{--t:60px}#som[aria-pressed=true]{background:#fff;transform:none;box-shadow:0 5px 0 var(--ink)}#som[aria-pressed=true] .x,#som[aria-pressed=false] .w{display:none}
+.tool:disabled{opacity:.45}.som{--t:60px}.som[aria-pressed=true]{background:#fff;transform:none;box-shadow:0 5px 0 var(--ink)}.som[aria-pressed=true] .x,.som[aria-pressed=false] .w{display:none}
 #pintar{--t:clamp(50px,9.6vh,76px);background:var(--jungle);grid-template-columns:auto minmax(0,1fr) auto;gap:14px;touch-action:none}
 #tools{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding-bottom:6px}
 #mesa{display:grid;place-items:center;overflow:hidden}
@@ -128,10 +128,11 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 #martelo{position:absolute;left:62%;top:-4%;width:46%;height:46%;pointer-events:none;transform-origin:90% 90%;z-index:3}#martelo.espera{animation:chama 1.1s ease-in-out infinite}@keyframes chama{50%{transform:rotate(-22deg)}}
 .casquinha{position:absolute;width:7%;aspect-ratio:1;pointer-events:none;background:#fdeec0;border:3px solid var(--ink);clip-path:none;border-radius:20% 60% 30% 70%;z-index:2}
 @media(orientation:portrait){:is(#dinos,#figuras) b{font-size:clamp(13px,3.3vw,34px)}}
+.sons{display:flex;gap:12px}#sair,#sair-conta,#sair-q{margin-right:72px}body.mudo :is(#ouvir,#ouvir-conta){visibility:hidden}@media(max-width:500px){#sair,#sair-conta,#sair-q{margin-right:0}}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
-<header><h1>Vamos brincar?</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<header><h1>Vamos brincar?</h1><button id="som" class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
 <div class="jogos quatro cincojogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button><button data-go="quebra"><span></span><b>QUEBRA-CABEÇA</b></button></div>
 <section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
@@ -146,7 +147,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <div class="jogos"><button data-modo="ler"><span></span><b>LER</b></button><button data-modo="montar"><span></span><b>MONTAR</b></button></div>
 </main>
 <main id="jogo">
-<header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" class="ovo-topo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
+<header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" class="ovo-topo" aria-label="Ovo da vez"></div><div class="sons"><button class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 4h16q2 0 2 2v9q0 2-2 2h-8l-5 4v-4H4q-2 0-2-2V6q0-2 2-2z"/><path d="M7 9h10M7 12.500h6"/></svg></button></div></header>
 <div id="cena-jogo"></div>
 </main>
 <main id="memoria" class="menu">
@@ -154,7 +155,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <div class="jogos"><button data-mem="dinos"><span></span><b>DINOS</b></button><button data-mem="palavras"><span></span><b>PALAVRAS</b></button></div>
 </main>
 <main id="mesa-mem">
-<header><button class="tool" id="sair-mem" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="achados"></div><i></i></header>
+<header><button class="tool" id="sair-mem" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="achados"></div><button class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
 <div id="cartas"></div>
 </main>
 <main id="contas" class="menu">
@@ -162,7 +163,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <div class="jogos quatro"><button data-conta="mais"><span></span><b>JUNTAR</b></button><button data-conta="menos"><span></span><b>TIRAR</b></button><button data-conta="vezes"><span></span><b>MULTIPLICAR</b></button><button data-conta="tudo"><span></span><b>MISTURAR</b></button></div>
 </main>
 <main id="conta">
-<header><button class="tool" id="sair-conta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div class="ovo-topo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir-conta" aria-label="Ouvir a conta"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
+<header><button class="tool" id="sair-conta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div class="ovo-topo" aria-label="Ovo da vez"></div><div class="sons"><button class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="tool" id="ouvir-conta" aria-label="Ouvir a conta"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 4h16q2 0 2 2v9q0 2-2 2h-8l-5 4v-4H4q-2 0-2-2V6q0-2 2-2z"/><path d="M7 9h10M7 12.500h6"/></svg></button></div></header>
 <div id="grupos"></div><div id="formula"></div><div id="respostas"></div>
 </main>
 <main id="quebra" class="menu">
@@ -170,7 +171,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <div id="figuras"></div>
 </main>
 <main id="mesa-q">
-<header><button class="tool" id="sair-q" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><i></i><button class="tool" id="espia" aria-label="Ver a figura"><svg viewBox="0 0 24 24"><path fill="#fff" d="M2 12Q12 1 22 12 12 23 2 12z"/><circle cx="12" cy="12" r="3.500" fill="#5bb8e8"/></svg></button></header>
+<header><button class="tool" id="sair-q" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div class="sons"><button class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button><button class="tool" id="espia" aria-label="Ver a figura"><svg viewBox="0 0 24 24"><path fill="#fff" d="M2 12Q12 1 22 12 12 23 2 12z"/><circle cx="12" cy="12" r="3.500" fill="#5bb8e8"/></svg></button></div></header>
 <div id="campo"></div>
 </main>
 <div id="nasceu" hidden><div id="brilho"></div><div id="ovao" role="button" aria-label="Bata no ovo para abrir"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
@@ -871,8 +872,8 @@ foto.addEventListener('click', () => compose(W, H).toBlob(async b => {
 }));
 
 /* ---------- som, tamanho, gestos ---------- */
-const drawMute = () => $('#som').setAttribute('aria-pressed', !mute);
-$('#som').addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() }); drawMute();
+const sons = document.querySelectorAll('.som'), drawMute = () => { sons.forEach(b => b.setAttribute('aria-pressed', !mute)); document.body.classList.toggle('mudo', mute) }; // o mesmo botão em todas as telas
+sons.forEach(b => b.addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() })); drawMute();
 const fit = () => { const m = $('#mesa'), w = m.clientWidth - 12, h = m.clientHeight - 12, k = Math.min(w / W, h / H); paper.style.width = Math.floor(W * k) + 'px'; paper.style.height = Math.floor(H * k) + 'px' };
 const ro = new ResizeObserver(fit); ro.observe($('#mesa'));
 // nos botões não: a Apple Pencil treme um pouquinho a cada toque, e segurar esse movimento cancelava o clique
