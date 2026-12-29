@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Dino Pintura</title>
-<meta name="claude:search" content="Jogos infantis de dinossauros. Em Pintar, a criança escolhe entre doze dinossauros e quatro cenas, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. Em Palavrinhas, lê e monta palavras em português e choca ovos de dinossauro.">
+<meta name="claude:search" content="Jogos infantis de dinossauros. Em Pintar, a criança escolhe entre doze dinossauros e quatro cenas, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. Em Palavrinhas, lê e monta palavras em português e choca ovos de dinossauro. Em Memória, encontra pares de dinossauros ou de figura e palavra.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dino Pintura"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 button:focus-visible{outline:4px solid #2f62c9;outline-offset:3px}
 svg{display:block;width:100%;height:100%;pointer-events:none}
 main{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo{display:flex}
+[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem{display:flex}
 #cena{position:fixed;inset:0;z-index:-1}
 main.menu>*{max-width:1120px;margin-inline:auto}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 6px}
@@ -65,10 +65,18 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .jogos span{display:flex;align-items:center;justify-content:center;gap:2%;height:min(46vh,34vw);padding:4%}.jogos span>svg{flex:0 1 auto;width:auto;max-width:100%;height:100%}
 .jogos b{display:block;border-top:6px solid var(--ink);font-size:clamp(19px,4vw,42px);line-height:1.5;letter-spacing:.03em}
 [data-go=quadros] span{background:#bdeaf2}[data-go=palavras] span,[data-modo=montar] span{background:#ffd9c9}[data-modo=ler] span{background:#ffe9a8}
-#palavras .jogos span{height:min(34vh,30vw)}
+#inicio .jogos{grid-template-columns:repeat(3,minmax(0,1fr))}#inicio .jogos span{height:min(38vh,24vw)}#inicio .jogos b{font-size:clamp(17px,3vw,34px)}#inicio .jogos .letra{--l:min(9vh,6vw)}
+#palavras .jogos span,#memoria .jogos span{height:min(50vh,34vw)}
+[data-go=memoria] span,[data-mem=dinos] span{background:#dccff7}[data-mem=palavras] span{background:#c9f2b4}
+.duas{display:flex;justify-content:center;gap:5%;width:100%;height:100%;align-items:center}.duas .carta{flex:0 1 44%;aspect-ratio:1;font-size:min(3.4vw,40px)}
+.carta{display:grid;place-items:center;background:#fff;border:5px solid var(--ink);border-radius:16%;box-shadow:0 6px 0 var(--ink);padding:5%;line-height:1;overflow:hidden;letter-spacing:.03em}
+.carta.fechada{background:var(--jungle)}.carta.fechada svg{width:62%;height:62%}.carta.par{background:#c9f2b4;animation:pula .6s}.carta.vira{animation:vira .22s}@keyframes vira{from{transform:scaleX(.05)}}
+#mesa-mem{flex-direction:column;background:#dccff7}#mesa-mem header{flex:none}#sair-mem{--t:60px}
+#achados{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#achados>*{width:34px;height:40px;opacity:.28}#achados .ja{opacity:1}
+#cartas{flex:1;min-height:0;display:grid;place-content:center;gap:12px;grid-template-columns:repeat(var(--c),var(--s));grid-auto-rows:var(--s);touch-action:manipulation}
 .letra{display:grid;place-items:center;background:#fff;border:4px solid var(--ink);border-radius:20%;box-shadow:0 5px 0 var(--ink);width:var(--l);height:var(--l);font-size:calc(var(--l)*.7);line-height:1;padding-top:.08em}
 .jogos .letra{--l:min(11vh,9.5vw)}.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10%;height:100%;width:100%}.mini>svg{height:52%;width:auto}.mini>div{display:flex;gap:6px}
-#niveis{display:flex;gap:6px}#niveis button{width:52px;height:52px;border:4px solid var(--ink);border-radius:50%;background:#fff;font-size:24px;line-height:1}#niveis [aria-pressed=true]{background:var(--coral)}
+.escolha{display:flex;align-items:center;gap:10px;font-size:20px}.niveis{display:flex;gap:6px}.niveis button{width:52px;height:52px;border:4px solid var(--ink);border-radius:50%;background:#fff;font-size:24px;line-height:1}.niveis [aria-pressed=true]{background:var(--coral)}
 #colecao{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding-bottom:20px}#colecao>*{aspect-ratio:4/3;border-radius:18px;padding:4px;background:#ffffff40}#colecao .tem{background:#fff;border:4px solid var(--ink);width:100%}
 #jogo{flex-direction:column;background:#ffe9a8}#jogo header{flex:none}#ovo{width:74px;height:74px}#ovo.treme{animation:treme .5s}
 #cena-jogo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px}
@@ -85,13 +93,15 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #brilho{position:absolute;inset:0;overflow:hidden;pointer-events:none}#brilho i{position:absolute;top:-30px;width:18px;height:26px;border-radius:5px;animation:cai 2.6s linear both}
 @keyframes treme{20%,60%{transform:translateX(-9px) rotate(-3deg)}40%,80%{transform:translateX(9px) rotate(3deg)}}@keyframes pula{0%{transform:scale(.8)}50%{transform:scale(1.08)}}@keyframes cai{to{transform:translateY(115vh) rotate(500deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#brilho{display:none}}
-@media(orientation:portrait){#inicio .jogos{grid-template-columns:minmax(0,1fr)}#inicio .jogos span{height:28vh}#colecao{grid-template-columns:repeat(4,minmax(0,1fr))}.jogos .letra{--l:min(9vh,9vw)}header{gap:8px}#palavras h1{font-size:clamp(24px,6.4vw,56px)}}
-@media(max-width:500px){#niveis button{width:44px;height:44px}#palavras .volta{--t:50px}}
+@media(orientation:portrait){#inicio .jogos{grid-template-columns:minmax(0,1fr)}#inicio .jogos span{height:17vh}#inicio .jogos .letra{--l:5vh}#inicio .duas .carta{flex:none;height:88%}#colecao{grid-template-columns:repeat(4,minmax(0,1fr))}.jogos .letra{--l:min(9vh,9vw)}header{gap:8px}#palavras h1{font-size:clamp(24px,6.4vw,56px)}}
+@media(max-width:500px){.niveis button{width:44px;height:44px}#palavras .volta{--t:50px}}
+@media(max-width:500px){.cinco button{width:34px!important;height:38px!important;border-width:3px!important;font-size:18px!important}.cinco{gap:3px!important}.escolha{flex-direction:column;gap:0;font-size:14px}#memoria .volta{--t:50px}#memoria h1{font-size:24px}}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
 <header><h1>Vamos brincar?</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
-<div class="jogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button></div>
+<div class="jogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button></div>
+<section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
 </main>
 <main id="quadros" class="menu">
@@ -100,15 +110,22 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 <section id="galeria" hidden><h2>Minhas pinturas</h2><div id="obras"></div></section>
 </main>
 <main id="palavras" class="menu">
-<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Palavrinhas</h1><div id="niveis" role="group" aria-label="Nível"></div></header>
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Palavrinhas</h1><div class="escolha"><span>Nível</span><div class="niveis" id="niveis" role="group" aria-label="Nível"></div></div></header>
 <div class="jogos"><button data-modo="ler"><span></span><b>LER</b></button><button data-modo="montar"><span></span><b>MONTAR</b></button></div>
-<section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 </main>
 <main id="jogo">
 <header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
 <div id="cena-jogo"></div>
-<div id="nasceu" hidden><div id="brilho"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
 </main>
+<main id="memoria" class="menu">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Memória</h1><div class="escolha"><span>Pares</span><div class="niveis cinco" id="pares" role="group" aria-label="Quantos pares"></div></div></header>
+<div class="jogos"><button data-mem="dinos"><span></span><b>DINOS</b></button><button data-mem="palavras"><span></span><b>PALAVRAS</b></button></div>
+</main>
+<main id="mesa-mem">
+<header><button class="tool" id="sair-mem" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="achados"></div><i></i></header>
+<div id="cartas"></div>
+</main>
+<div id="nasceu" hidden><div id="brilho"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
 <main id="pintar">
 <nav id="tools">
 <button id="casa" class="tool" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button>

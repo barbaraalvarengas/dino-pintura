@@ -17,12 +17,14 @@ document.querySelector('[data-modo=ler] span').innerHTML = `<div class="mini"><d
 document.querySelector('[data-modo=montar] span').innerHTML = `<div class="mini">${PICS.bola}<div>${tiles('B')}<i class="letra" style="background:#fff8;border-style:dashed;box-shadow:none"></i>${tiles('LA')}</div></div>`;
 const menu = () => {
   $('#niveis').innerHTML = [1, 2, 3].map(n => `<button data-n="${n}" aria-pressed="${n === nivel}" aria-label="Nível ${n}">${n}</button>`).join('');
+};
+const colecao = () => {
   const total = Math.min(ovos, COLLECT), vagas = Math.max(6, Math.ceil((total + 1) / 6) * 6);
   $('#quantos').textContent = `${total} de ${COLLECT}`;
   $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(i).fala}">${nasc(i).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
-const abre = v => { vez++; if (v === 'palavras') menu(); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
-$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.dataset.go === 'quadros' ? 'Pintar' : 'Palavrinhas'); abre(b.dataset.go) });
+const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
+$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
 $('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(+b.dataset.i).fala) } });
@@ -51,15 +53,18 @@ const acertou = () => {
   ls.set('dino.racha', racha); ls.set('dino.colecao', ovos);
   snd.yay(); setTimeout(() => { if (minha === vez) speak(palavra) }, 350);
   if (!choca) ovo(); const o = $('#ovo'); o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme');
-  setTimeout(() => { if (minha !== vez) return; choca ? nasceu() : proxima() }, 2000);
+  setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
-const nasceu = () => {
+let depois = null;
+const nasceu = f => {
+  depois = f;
   const n = nasc((ovos - 1) % COLLECT), cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
   $('#bebe').innerHTML = n.svg; $('#nome').textContent = n.nome;
   $('#brilho').innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cores[i % 5]};animation-delay:${Math.random() * 1.2}s"></i>`).join('');
   $('#nasceu').hidden = false; snd.yay(); speak('Nasceu! ' + n.fala);
 };
-$('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; proxima() });
+$('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
+Object.assign(Dino, { abre, mix, twin, nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
@@ -77,9 +82,9 @@ $('#cena-jogo').addEventListener('click', e => {
 /* ---------- montar: arrastar (ou tocar) as letras ---------- */
 let pega = null;
 const montar = () => {
-  const alfa = [...'ABCDEFGILMNOPRSTUV'].filter(c => !atual.t.includes(c)), certas = [...atual.t];
-  let mist; do mist = mix([...certas, ...mix(alfa).slice(0, nivel - 1)]); while (mist.join('').startsWith(atual.t));
-  $('#cena-jogo').innerHTML = `<div class="foto">${PICS[atual.k]}</div><div class="casas" style="--n:${certas.length + nivel - 1}">${certas.map(c => `<i data-c="${c}">${c}</i>`).join('')}</div><div class="letras" style="--n:${mist.length}">${mist.map(c => `<button class="letra" data-l="${c}">${c}</button>`).join('')}</div>`;
+  const certas = [...atual.t]; // só as letras da palavra: sobrar letra confunde
+  let mist; do mist = mix(certas); while (mist.join('') === atual.t);
+  $('#cena-jogo').innerHTML = `<div class="foto">${PICS[atual.k]}</div><div class="casas" style="--n:${certas.length}">${certas.map(c => `<i data-c="${c}">${c}</i>`).join('')}</div><div class="letras" style="--n:${mist.length}">${mist.map(c => `<button class="letra" data-l="${c}">${c}</button>`).join('')}</div>`;
   pega = null; const minha = vez; setTimeout(() => { if (minha === vez && !$('#jogo').hidden) speak(atual.t.toLowerCase()) }, 300);
 };
 const encaixa = (b, casa) => {
@@ -115,5 +120,5 @@ $('#jogo').addEventListener('touchmove', e => e.preventDefault(), { passive: fal
 
 /* ---------- reabrir onde estava ---------- */
 const comeca = Dino.start;
-Dino.start = async () => { await comeca(); if (document.body.dataset.view === 'pintar') return; const t = ls.get('dino.tela'); if (t === 'ler' || t === 'montar') joga(t); else if (t === 'palavras') abre('palavras') };
+Dino.start = async () => { colecao(); await comeca(); if (document.body.dataset.view === 'pintar') return; const t = ls.get('dino.tela'); if (t === 'ler' || t === 'montar') joga(t); else if (t === 'palavras') abre('palavras') };
 }
