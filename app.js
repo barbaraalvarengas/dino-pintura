@@ -72,7 +72,7 @@ const speak = t => {
   } catch {}
 };
 
-Object.assign(Dino, { ls, snd, speak, palm: e => palm(e) });
+Object.assign(Dino, { ls, snd, speak, palm: e => palm(e), tracando: () => !!stroke });
 
 /* ---------- estado ---------- */
 let cur = null, tool = 'balde', color = COLORS[3], size = SIZES[1], stickers = [], sel = -1, undo = [], wall = null, dirty = false, timer, chain = Promise.resolve();

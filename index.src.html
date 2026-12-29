@@ -113,7 +113,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 :is(#dinos,#figuras) button{position:relative}#figuras i{position:absolute;top:6px;right:6px;width:22%;aspect-ratio:1}#figuras i svg{aspect-ratio:1}
 #mesa-q{flex-direction:column;background:#c9ecf5;touch-action:none;gap:8px}#mesa-q header{flex:none}#sair-q,#espia{--t:60px}
 #campo{flex:1;min-height:0;position:relative;touch-action:none}
-#quadro{position:absolute;background:linear-gradient(90deg,#2b223026 2px,#0000 2px) -1px 0/calc(100%/var(--c)) 100%,linear-gradient(#2b223026 2px,#0000 2px) 0 -1px/100% calc(100%/var(--r)),#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro img{display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
+#quadro{position:absolute;background:#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro canvas{position:absolute;inset:0;width:100%;height:100%}#quadro img{position:relative;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
 .peca{position:absolute;left:0;top:0;z-index:2;touch-action:none;transition:transform .16s;cursor:grab;filter:drop-shadow(0 3px 0 #2b223055)}.peca.ok{z-index:1;pointer-events:none;filter:none}.peca.mao{z-index:5;transition:none;filter:drop-shadow(0 8px 5px #2b223066)}
 #quadro.ver{z-index:3}#quadro.pronto{z-index:4;animation:pula .7s}#quadro.pronto img{opacity:1}
 @media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}.cincojogos button:nth-child(n+4){grid-column:span 3}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
@@ -122,6 +122,21 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .ladrao .corre{animation:corre .26s ease-in-out infinite alternate}@keyframes corre{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-16px) rotate(2deg)}}
 .ladrao b{position:absolute;left:0;right:0;bottom:7%;text-align:center;color:#fff;font-size:clamp(26px,5.4vw,60px);line-height:1.15;letter-spacing:.03em;opacity:0}.ladrao.pegou b{opacity:1}
 #figuras .falta img{opacity:.3}
+#relogio{display:flex;align-items:center;gap:6px;margin-left:auto;align-self:center;height:clamp(44px,7vw,60px);padding:4px 12px 4px 6px;background:#fff;border:4px solid var(--ink);border-radius:clamp(12px,2.6vw,22px);box-shadow:0 5px 0 var(--ink);font-size:clamp(14px,2.2vw,22px);white-space:nowrap;flex:none}#relogio svg{width:clamp(26px,4vw,38px);height:clamp(26px,4vw,38px);flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#maquina{position:fixed;inset:0;z-index:20;background:#3b3a68;color:#fff;overflow:auto;touch-action:none;text-align:center}#maquina[hidden],#falta[hidden]{display:none}body.maq{background:#3b3a68!important}
+#maquina-caixa{min-height:100%;box-sizing:border-box;padding:2vh 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}#maquina h2{margin:0;color:#fff;font-size:clamp(24px,4.6vw,46px);line-height:1.1}#maquina p{margin:0;font-size:20px}
+.maqui{position:relative;box-sizing:border-box;width:min(76vw,46vh);background:var(--coral);border:5px solid var(--ink);border-radius:32px;box-shadow:0 9px 0 var(--ink);padding:2vh 2.4vh;display:flex;flex-direction:column;gap:1.6vh;align-items:center}.maqui.ganhou{animation:pula .7s}
+.visor{width:100%;background:#1d2b26;color:#8dff9c;border:4px solid var(--ink);border-radius:14px;font-size:min(6vh,12vw);line-height:1.35;font-weight:800}.janela{position:relative;box-sizing:border-box;width:100%;height:17vh;background:#c9ecf5;border:4px solid var(--ink);border-radius:14px;padding:4px}.janela svg{width:100%;height:100%}
+.fenda{width:46%;background:#ffc93c;border:4px solid var(--ink);border-radius:12px;padding:1.3vh 12%;box-sizing:border-box}.fenda i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.zzz{position:absolute;right:12%;top:2%;color:#3b3a68;font-weight:800}.zzz i{font-style:normal;font-size:min(4vh,30px);display:inline-block;animation:corre 1.1s ease-in-out infinite alternate}.zzz i:nth-child(2){animation-delay:.3s}.zzz i:nth-child(3){animation-delay:.6s;font-size:min(6vh,44px)}
+#maquina-caixa>*{flex:none}.ficha svg,.dar svg{height:auto!important;aspect-ratio:1}.bandeja:empty{display:none}
+.bandeja{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;max-width:940px}.ficha,.dar button{position:relative;background:none;border:0;padding:0;color:#fff;font:inherit;touch-action:none}.ficha svg{display:block;margin:auto;width:min(11vh,84px)}.ficha b{display:block;font-size:14px}.ficha.mao{z-index:3}.ficha.mao svg{scale:1.15}.ficha.indo{z-index:3}.ficha.indo b{opacity:0}
+#maquina text{font:800 25px Baloo,sans-serif;text-anchor:middle;fill:#fff}
+.dar{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 28px}.dar svg{width:min(26vw,150px);display:block;margin:auto}.dar b{font-size:clamp(14px,2.2vw,20px)}.dar i{position:absolute;right:0;top:0;min-width:40px;line-height:40px;border-radius:20px;background:#fff;color:var(--ink);font-style:normal;font-weight:800;font-size:24px}.dar i:empty{display:none}
+#maquina .grande{background:#58b947;color:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:6px 34px;font:800 clamp(22px,3.6vw,34px) Baloo,sans-serif}
+#porta,.outros button{border:3px solid #fff8;border-radius:16px;color:#fff;background:linear-gradient(#fff6,#fff6) left/0 100% no-repeat #0000;padding:8px 18px;font:600 16px Baloo,sans-serif}#porta.on{background-size:100% 100%;transition:background-size 2.5s linear}.outros{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.pontos{display:flex;gap:16px}.pontos i{width:22px;height:22px;border-radius:50%;border:3px solid #fff}.pontos .on{background:#fff}.teclas{display:grid;grid-template-columns:repeat(3,min(24vw,12vh));gap:1.6vh}.teclas button{height:min(24vw,12vh);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;font:800 min(6vh,40px) Baloo,sans-serif}.teclas button:last-child{grid-column:2}
+#falta{position:fixed;z-index:19;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:6px 22px;font-weight:800;font-size:clamp(18px,3vw,28px);white-space:nowrap;pointer-events:none}
 /* no iPad pode sobrar uma faixa embaixo da tela, onde aparece a cor do body: ela acompanha cada jogo */
 [data-view=inicio],[data-view=quadros],[data-view=palavras],[data-view=memoria],[data-view=contas],[data-view=quebra],[data-view=pintar]{background:var(--jungle)}[data-view=jogo]{background:#ffe9a8}[data-view=mesa-mem]{background:#dccff7}[data-view=conta],[data-view=mesa-q]{background:#c9ecf5}
 body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
@@ -137,7 +152,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
-<header><h1>Vamos brincar?</h1><button id="som" class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<header><h1>Vamos brincar?</h1><button id="relogio" aria-label="Maquininha do tempo"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="#ff6a4d"/><rect x="7" y="5.5" width="10" height="5" rx="1" fill="#fff"/><path d="M9 15h6"/></svg><b></b></button><button id="som" class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
 <div class="jogos quatro cincojogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button><button data-go="quebra"><span></span><b>QUEBRA-CABEÇA</b></button></div>
 <section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
@@ -193,6 +208,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <div id="mesa"><div id="paper"><canvas id="paint"></canvas><canvas id="lines"></canvas><div id="layer"></div></div></div>
 <div id="panel"></div>
 </main>
+<div id="maquina" hidden><div id="maquina-caixa"></div></div><div id="falta" hidden>Faltam 2 minutos!</div>
 <script>
 __ART__
 __APP__
