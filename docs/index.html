@@ -484,6 +484,7 @@ const FOTOS = [
   { id: 'diplodoco', nome: 'DIPLO', fala: 'Diplodoco' },
   { id: 'alossauro', nome: 'ALO', fala: 'Alossauro' },
   { id: 'festa3', troca: 'festa' },
+  { id: 'familia3', troca: 'familia' },
 ];
 for (const f of FOTOS) {
   const velho = PAGINAS.find(d => d.id === f.troca), novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };
