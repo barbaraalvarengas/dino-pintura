@@ -49,3 +49,12 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 
 ### Prompt pintado
 > Agora pinte exatamente este mesmo desenho. Não redesenhe e não acrescente nenhuma linha ou parte: mantenha tudo idêntico, inclusive o cenário, com os mesmos contornos pretos grossos. Cores alegres e lisas, sem sombra, degradê ou textura. Pinte tudo, inclusive o céu e o chão. O dinossauro deve ter uma cor bem diferente do cenário. Mesmo tamanho de imagem, em PNG.
+
+## Em andamento: loja do Meu Dino
+Loja dentro do Meu Dino, paga com as moedinhas. Tudo se compra uma vez e fica para sempre, menos comida. Os desenhos chegam em folhas de 6 itens: `desenhos/ferramentas/loja.py` recorta em `docs/img/loja-<nome>.webp`. Preços sugeridos, ainda não confirmados por quem pediu:
+- **Cantinho** (arrasta e deixa onde quiser; desenhos prontos): flores 8, caminha 15, balanco 20, piscina 20, escorregador 25, casinha 40. Caminha: dorme nela. Balanço, piscina e escorregador dão alegria.
+- **Chapéus**: boné 8, festa 8, cowboy 12, pirata 15, astronauta 20, coroa 30.
+- **Óculos e pescoço**: redondos 8, sol 10, estrela 12, gravata-borboleta 8, cachecol 10, medalha 20.
+- **Comidas especiais** (enchem mais e dão alegria; a simples continua 1): espetinho 3, camarão 3, melancia 3, sorvete 4, pizza 5, bolo 6. Os três últimos, todos comem.
+- **Brinquedos**: bolhas 10, bola de futebol 12, pipa 12, ursinho 15, tambor 15, skate 25.
+- **Cenários** (uma imagem cada; o campo é de graça): praia 20, floresta 25, neve 25, fundo do mar 30, vulcão 30, espaço 40.
