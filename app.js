@@ -63,6 +63,10 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
   } catch {}
 };
 const snd = {
+  nhac: () => [0, .17, .34].forEach(a => { tone(260, 90, .08, 'square', a); tone(900, 300, .04, 'triangle', a + .03) }),
+  bolha: () => tone(500 + Math.random() * 500, 1100 + Math.random() * 500, .07),
+  agua: () => { for (let i = 0; i < 3; i++) tone(1500 + Math.random() * 1200, 500, .05, 'triangle', i * .03) },
+  ninar: () => [392, 330, 392, 330, 294, 262].forEach((f, i) => tone(f, f, .5, 'sine', i * .48)),
   ficha: () => { tone(2100, 2000, .09, 'triangle'); tone(2700, 2600, .3, 'triangle', .07); [0, .16, .27, .35].forEach((a, i) => tone(1500 - i * 170, 1100 - i * 150, .06, 'square', .2 + a)) }, // a moeda bate e desce rolando
   sobe: p => { tone(420 + p * 700, 470 + p * 760, .055, 'square'); tone(1500, 900, .02, 'triangle', .035) }, // um minuto a mais (p de 0 a 1)
   premio: () => { [784, 988, 1175, 1568, 1175, 1568, 1976].forEach((f, i) => tone(f, f, .16, 'triangle', i * .085)); for (let i = 0; i < 9; i++) tone(2200 + (i % 3) * 380, 2100 + (i % 3) * 380, .1, 'triangle', .62 + i * .06) }, // sininhos e moedinhas
@@ -92,11 +96,19 @@ const compose = (w, h) => {
   for (const s of stickers) { x.save(); x.translate(s.x, s.y); x.rotate(s.r); x.drawImage(imgs[s.k], -s.w / 2, -s.w / 2, s.w, s.w); x.restore() }
   return c;
 };
+// Meu Dino: a pintura só do bicho, sem fundo (feita ao sair da pintura, para não pesar em cada traço)
+const recorteBicho = () => {
+  if (!cur.saindo) return cur.pronto || {};
+  const c = compose(W, H), x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, f = cur.fora; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i++) if (f[i]) { d[i * 4] = 43; d[i * 4 + 1] = 34; d[i * 4 + 2] = 48; d[i * 4 + 3] = f[i] - 1 } else { if (k < x0) x0 = k; if (k > x1) x1 = k; if (j < y0) y0 = j; y1 = j }
+  x.putImageData(im, 0, 0); const w = x1 - x0 + 1, h = y1 - y0 + 1, e = Math.min(1, 800 / Math.max(w, h)), o = Object.assign(document.createElement('canvas'), { width: Math.round(w * e), height: Math.round(h * e) }), ox = o.getContext('2d');
+  ox.imageSmoothingQuality = 'high'; ox.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height); return cur.pronto = { img: o.toDataURL('image/png'), w: o.width, h: o.height };
+};
 const save = () => {
   clearTimeout(timer); if (!dirty || !cur) return chain;
   if (stroke && !document.hidden) { timer = setTimeout(save, 350); return chain } // não trava no meio do traço
   dirty = false;
-  const rec = { id: cur.id, dino: cur.dino, stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
+  const rec = { id: cur.id, dino: cur.dino, ...(cur.fora && { bicho: true, ...recorteBicho() }), stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
   const blob = new Promise(ok => paint.toBlob(ok, 'image/png'));
   chain = chain.then(async () => { rec.png = await (await blob).arrayBuffer(); await store.put(rec) }).catch(() => { dirty = true });
   return chain;
@@ -319,26 +331,35 @@ $('#undo').addEventListener('click', doUndo);
 const open = async rec => {
   const d = [...PAGINAS, ...ANTIGOS].find(d => d.id === rec.dino); if (!d) return home();
   await loadStickers;
-  const art = await (d.foto ? carrega(`img/${d.id}-linha.png`) : toImg(dinoSVG(d, false)));
+  const art = await (d.foto ? carrega(`img/${d.id}-${rec.bicho ? 'bicho' : 'linha'}.png`) : toImg(dinoSVG(d, false)));
   lx.clearRect(0, 0, W, H); lx.drawImage(art, 0, 0, W, H);
   const im = lx.getImageData(0, 0, W, H), a = im.data; wall = new Uint8Array(W * H);
   for (let i = 0, j = 0; i < a.length; i += 4, j++) { const v = a[i + 3] ? clamp(Math.round((255 - a[i + 1]) * 255 / 221), 0, 255) : 0; a[i] = 43; a[i + 1] = 34; a[i + 2] = 48; a[i + 3] = v; wall[j] = v }
+  let fora = null;
+  if (rec.bicho) { // fora do bicho não se pinta. fora: 0 = dentro; senão, 1 + a força da linha ali
+    fora = new Uint8Array(W * H); const st = [0];
+    while (st.length) { const i = st.pop(), k = i % W; if (fora[i] || wall[i] >= 128) continue; fora[i] = 1 + wall[i]; if (k) st.push(i - 1); if (k < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < W * (H - 1)) st.push(i + W) }
+    for (let i = 0; i < fora.length; i++) if (fora[i]) wall[i] = 255;
+  }
   lx.putImageData(im, 0, 0);
   px.clearRect(0, 0, W, H);
   if (rec.png) { const u = URL.createObjectURL(new Blob([rec.png], { type: 'image/png' })), i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = u }); try { px.drawImage(i, 0, 0) } catch {} URL.revokeObjectURL(u) }
   bx.clearRect(0, 0, W, H); bx.drawImage(paint, 0, 0);
-  cur = { id: rec.id, dino: rec.dino }; stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
+  cur = { id: rec.id, dino: rec.dino, fora, pronto: rec.img && { img: rec.img, w: rec.w, h: rec.h } }; $('#pintar').classList.toggle('so-bicho', !!fora); stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
   $('#undo').disabled = true; drawStickers(); drawPanel(); Dino.go('pintar'); fit();
 };
 const gallery = async () => {
-  const all = (await store.all().catch(() => [])).sort((a, b) => b.t - a.t);
+  const all = (await store.all().catch(() => [])).filter(o => !o.bicho).sort((a, b) => b.t - a.t);
   $('#obras').innerHTML = all.map(o => `<div class="obra"><button data-id="${o.id}" aria-label="Continuar pintura"><img alt="" src="${o.thumb}"></button><button class="lixo" data-del="${o.id}" aria-label="Segure para apagar"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('');
   $('#galeria').hidden = !all.length;
   // cada cartão mostra a última pintura dele; sem pintura, só as linhas
   $('#dinos').innerHTML = PAGINAS.map(d => { const o = all.find(o => o.dino === d.id); return `<div><button data-d="${d.id}"${o ? ` data-obra="${o.id}"` : ''}>${o ? `<img alt="" src="${o.thumb}">` : capaBranca(d)}<b>${d.nome}</b></button>${o ? `<button class="nova" data-nova="${d.id}" aria-label="Pintar ${d.nome} de novo, em uma folha nova"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12.500 11.500v6M9.500 14.500h6"/></svg></button>` : ''}</div>` }).join('');
 };
-const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
-$('#casa').addEventListener('click', () => { snd.tap(); home() });
+const home = async () => {
+  if (stroke) endStroke(); if (cur?.fora) { cur.saindo = dirty = true; await save(); cur = null; ls.set('dino.aberta', null); Dino.abre('bicho'); return }
+  await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
+for (const b of ['#casa', '#pronto-bicho']) $(b).addEventListener('click', () => { snd.tap(); home() });
+Object.assign(Dino, { pinta: r => open(r), obra: id => store.get(id).catch(() => null) });
 $('#dinos').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === (b.dataset.d || b.dataset.nova)); snd.tap(); speak(d.fala);
   const r = b.dataset.obra && await store.get(b.dataset.obra).catch(() => null); // já pintou: continua a mesma

@@ -16,6 +16,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 | `app.js` | memória, som, pintura, álbum, toques da Pencil |
 | `palavras.js`, `palavras-dados.js` | tela inicial, coleção, ovo do martelinho, Palavrinhas |
 | `memoria.js`, `contas.js`, `quebra.js` | os outros jogos |
+| `bicho.js` | Meu Dino, o bichinho virtual: escolher, pintar, ovo do martelinho, nome e cuidados. Estado em `dino.bicho`; a pintura é a obra `bicho` do IndexedDB (não aparece no álbum). Nunca morre nem foge. Espécie nova: rode `desenhos/ferramentas/bicho.py` (gera `-bicho.png`) e marque boca, olho e comida em `TIPOS` |
 | `maquina.js` | maquininha de fichas: tempo de brincar (`dino.tempo`, em segundos) e fichas esperando (`dino.fichas`). Área do adulto: segurar 2,5 s. Abre na maquininha quando não há tempo ou na primeira vez do dia (`dino.dia`). Código de teste (`CODIGO`) = não conta tempo até fechar; nos testes automáticos (`navigator.webdriver`) já vem ligado |
 | `art.js`, `art-antiga.js` | figuras em SVG; as antigas continuam abrindo pinturas já salvas |
 | `fotos.js` | lista dos desenhos prontos; `importa.py` prepara cada um |

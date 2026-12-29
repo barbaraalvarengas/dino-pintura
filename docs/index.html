@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 button:focus-visible{outline:4px solid #2f62c9;outline-offset:3px}
 svg,.bicho,:is(#dinos,#figuras) img{display:block;width:100%;height:100%;pointer-events:none}.bicho{object-fit:contain}
 main{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria,[data-view=contas] #contas,[data-view=quebra] #quebra{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem,[data-view=conta] #conta,[data-view=mesa-q] #mesa-q{display:flex}
+[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria,[data-view=contas] #contas,[data-view=quebra] #quebra{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem,[data-view=conta] #conta,[data-view=mesa-q] #mesa-q,[data-view=bicho] #bicho{display:flex}
 #cena{position:fixed;inset:0;z-index:-1}
 main.menu>*{max-width:1120px;margin-inline:auto}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 6px}
@@ -108,7 +108,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #formula{flex:none;display:flex;justify-content:center;align-items:center;gap:.3em;font-size:min(11vh,12vw,84px);line-height:1.15}#formula i{font-style:normal;min-width:1.35em;text-align:center;border:5px dashed var(--ink);border-radius:.25em;background:#fff8;padding-top:.08em}#formula i.sim{border-style:solid}
 #respostas{flex:none;display:flex;justify-content:center;gap:clamp(12px,3vw,34px);padding-bottom:10px}#respostas button{width:min(20vw,17vh,140px);height:min(20vw,17vh,140px);background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);font-size:min(12vw,10vh,84px);line-height:1;padding-top:.08em}
 @media(max-width:500px){.cinco button{width:34px!important;height:38px!important;border-width:3px!important;font-size:18px!important}.cinco{gap:3px!important}.escolha{flex-direction:column;gap:0;font-size:14px}#memoria .volta,#contas .volta{--t:50px}#memoria h1,#contas h1{font-size:24px}}
-.jogos.cincojogos{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}main .cincojogos span{height:min(34vh,18vw)}.jogos.cincojogos b{font-size:clamp(12px,1.62vw,22px);line-height:2;letter-spacing:0;white-space:nowrap}.cincojogos .letra.letra{--l:min(6vh,3.6vw)}
+.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}main .cincojogos span{height:min(32vh,15vw)}.jogos.cincojogos b{font-size:clamp(11px,1.36vw,20px);line-height:2;letter-spacing:0;white-space:nowrap}.cincojogos .letra.letra{--l:min(6vh,3.6vw)}
 [data-go=quebra] span{background:#c9ecf5}.jogos span>canvas{display:block;max-width:100%;max-height:100%}
 :is(#dinos,#figuras) button{position:relative}#figuras i{position:absolute;top:6px;right:6px;width:22%;aspect-ratio:1}#figuras i svg{aspect-ratio:1}
 #mesa-q{flex-direction:column;background:#c9ecf5;touch-action:none;gap:8px}#mesa-q header{flex:none}#sair-q,#espia{--t:60px}
@@ -116,7 +116,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #quadro{position:absolute;background:linear-gradient(90deg,#2b22301f 2px,#0000 2px) -1px 0/calc(100%/var(--c)) 100%,linear-gradient(#2b22301f 2px,#0000 2px) 0 -1px/100% calc(100%/var(--r)),#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro img{position:relative;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
 .peca{position:absolute;left:0;top:0;z-index:2;touch-action:none;transition:transform .16s;cursor:grab;filter:drop-shadow(0 3px 0 #2b223055)}.peca.ok{z-index:1;pointer-events:none;filter:none}.peca.mao{z-index:5;transition:none;filter:drop-shadow(0 8px 5px #2b223066)}
 #quadro.ver{z-index:3}#quadro.pronto{z-index:4;animation:pula .7s}#quadro.pronto img{opacity:1}
-@media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}.cincojogos button:nth-child(n+4){grid-column:span 3}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
+@media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
 @media(max-width:500px){#quebra .volta{--t:50px}#quebra .niveis button{width:38px;height:38px;font-size:18px;border-width:3px}#quebra .niveis{gap:3px}}
 .ladrao{position:fixed;inset:0;z-index:8;background:#2b2230b3;overflow:hidden;touch-action:none;transition:background .4s}.ladrao.pegou{background:#2b2230e6}.ladrao .boca,.ladrao .presa{position:absolute;left:50%;top:40%}.ladrao .boca{width:0;height:0}.ladrao .quem{position:absolute;width:min(66vw,72vh)}.ladrao .quem .bicho{height:auto}.ladrao .presa{width:150px;height:150px;transform:translate(-50%,-50%)}.ladrao.pegou .presa{left:0;top:0;transform:translate(-50%,-50%) rotate(20deg)}
 .ladrao .corre{animation:corre .26s ease-in-out infinite alternate}@keyframes corre{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-16px) rotate(2deg)}}
@@ -137,8 +137,27 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #porta,.outros button{border:3px solid #fff8;border-radius:16px;color:#fff;background:linear-gradient(#fff6,#fff6) left/0 100% no-repeat #0000;padding:8px 18px;font:600 16px Baloo,sans-serif}#porta.on{background-size:100% 100%;transition:background-size 2.5s linear}.outros{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .pontos{display:flex;gap:16px}.pontos i{width:22px;height:22px;border-radius:50%;border:3px solid #fff}.pontos .on{background:#fff}.teclas{display:grid;grid-template-columns:repeat(3,min(24vw,12vh));gap:1.6vh}.teclas button{height:min(24vw,12vh);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;font:800 min(6vh,40px) Baloo,sans-serif}.teclas button:last-child{grid-column:2}
 #falta{position:fixed;z-index:19;left:50%;top:14px;transform:translateX(-50%);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:6px 22px;font-weight:800;font-size:clamp(18px,3vw,28px);white-space:nowrap;pointer-events:none}
+/* Meu Dino */
+.b-ok{background:#58b947;color:#fff;border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:4px 16px;font:800 clamp(15px,2.2vw,24px) Baloo,sans-serif}#pronto-bicho{display:none;background:#58b947}.so-bicho #pronto-bicho{display:block}.so-bicho :is([data-tool=adesivo],#foto,#casa){display:none}
+#bicho{flex-direction:column;background:#bfe8f7;--t:clamp(48px,7.5vw,64px);gap:8px}#bicho header{flex:none;justify-content:flex-start}#bicho h1{flex:1;text-align:center;font-size:clamp(24px,5vw,52px);line-height:1.1}
+#b-corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.b-escolha{overflow-y:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:clamp(8px,1.8vh,14px);padding:4px 4px 14px;-webkit-overflow-scrolling:touch}.b-escolha button{background:#fff;border:5px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:8px 4px;color:var(--ink);font:800 clamp(10px,1.45vw,18px) Baloo,sans-serif}.b-escolha img{display:block;width:100%;height:min(13vw,17vh);object-fit:contain}
+.b-nomear{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}.b-nomear>img{flex:0 1 26vh;min-height:0;max-width:60vw;object-fit:contain}.b-visor{box-sizing:border-box;min-width:min(80vw,460px);min-height:1.5em;text-align:center;background:#fff;border:5px solid var(--ink);border-radius:20px;padding:0 20px;font-size:clamp(30px,6vh,54px);line-height:1.5;letter-spacing:.06em}
+.b-letras{display:grid;grid-template-columns:repeat(9,min(9.6vw,9.4vh));gap:1vh}.b-letras button{height:min(9.6vw,9.4vh);background:#ffd98a;color:var(--ink);border:4px solid var(--ink);border-radius:14px;padding:0;font:800 min(5.4vw,5vh) Baloo,sans-serif}.b-letras [data-l=apaga]{background:#ff9ac0}.b-ok:disabled{opacity:.35}
+#quintal{position:relative;flex:1;min-height:0;overflow:hidden;border:5px solid var(--ink);border-radius:28px;touch-action:none;background:radial-gradient(circle at 88% 14%,#ffd23f 0 7vh,#0000 calc(7vh + 1px)),radial-gradient(130% 60% at 25% 112%,#5fbf57 0 70%,#0000 calc(70% + 1px)),radial-gradient(120% 70% at 85% 112%,#8ed672 0 70%,#0000 calc(70% + 1px)),#a9e0f7}
+#pet{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);transition:width .8s,height .8s}#pet .corpo{position:absolute;inset:0;transform-origin:50% 100%;animation:respira 2.6s ease-in-out infinite}#pet img{display:block;width:100%;height:100%;pointer-events:none}#pet.triste img{filter:saturate(.75) brightness(.95)}
+@keyframes respira{50%{transform:scale(1.015,.975)}}#pet.come .corpo{animation:mastiga .3s 4}@keyframes mastiga{50%{transform:rotate(-2.5deg) scale(1.02,.97)}}#pet.nao .corpo{animation:treme .5s}#pet.pula .corpo{animation:salta .55s}@keyframes salta{40%{transform:translateY(-13%) scale(.98,1.03)}80%{transform:scale(1.04,.95)}}#pet.dorme .corpo{animation-duration:4.5s}
+.lama{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:radial-gradient(ellipse 7% 9% at 30% 45%,#8a5a34 96%,#0000),radial-gradient(ellipse 9% 7% at 55% 62%,#8a5a34 96%,#0000),radial-gradient(ellipse 5% 7% at 42% 80%,#8a5a34 96%,#0000),radial-gradient(ellipse 6% 6% at 74% 66%,#8a5a34 96%,#0000),radial-gradient(ellipse 4% 5% at 22% 22%,#8a5a34 96%,#0000),radial-gradient(ellipse 5% 5% at 63% 84%,#8a5a34 96%,#0000)}
+.olho-fechado{position:absolute;overflow:visible;transform:translate(-50%,-50%);pointer-events:none}.espuma{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 24%,#e9f7ff 60%,#b9e2f5);border:2px solid #8cc8e4;box-sizing:border-box;pointer-events:none}
+.voa{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;width:44px;height:44px}.voa svg{width:100%;height:100%}.gota{position:absolute;width:8px;height:18px;border-radius:50%;background:#4aaee8;pointer-events:none}
+.balao{position:absolute;z-index:4;width:clamp(70px,11vw,104px);aspect-ratio:1;background:#fff;border:4px solid var(--ink);border-radius:50%;padding:12px;box-sizing:border-box;transform:translate(-50%,-50%);animation:pula .6s}.balao svg{width:100%;height:100%}.balao::after{content:"";position:absolute;bottom:-14px;left:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.b-tray{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,34px);height:19%;pointer-events:none}.b-item{pointer-events:auto;height:100%;aspect-ratio:1;box-sizing:border-box;background:#fff;border:4px solid var(--ink);border-radius:50%;padding:min(2vh,14px);touch-action:none;box-shadow:0 4px 0 var(--ink)}.b-item svg{width:100%;height:100%;pointer-events:none}.b-item.mao{background:none;border-color:#0000;box-shadow:none;position:relative;z-index:7;scale:1.15}
+.noite{position:absolute;inset:0;z-index:3;background:#1d235088;opacity:0;transition:opacity 1s;pointer-events:none}.dormindo .noite{opacity:1}.b-zzz{position:absolute;z-index:4;color:#fff;font-size:clamp(28px,6vh,56px)}.b-zzz i{font-style:normal;display:inline-block;animation:corre 1.2s ease-in-out infinite alternate}.b-zzz i:nth-child(2){animation-delay:.3s}.b-zzz i:nth-child(3){animation-delay:.6s}
+#cuidados{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.4vw,16px);padding-bottom:6px}#cuidados button{position:relative;display:flex;align-items:center;justify-content:center;gap:4%;min-width:0;background:#fff;border:5px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:6px 6px 22px;color:var(--ink);font:800 clamp(12px,2vw,24px) Baloo,sans-serif}#cuidados button[aria-pressed=true]{background:#ffe08a}#cuidados svg{width:clamp(30px,5vw,54px);height:clamp(30px,5vw,54px);flex:none}
+#cuidados i{position:absolute;left:10px;right:10px;bottom:7px;height:12px;border:3px solid var(--ink);border-radius:9px;background:linear-gradient(var(--c),var(--c)) left/calc(var(--v)*100%) 100% no-repeat #eee}
+@media(orientation:portrait){#cuidados button{flex-direction:column;gap:0}.b-escolha{grid-template-columns:repeat(3,minmax(0,1fr))}.b-escolha button{font-size:clamp(11px,2.2vw,18px)}.b-escolha img{height:min(20vw,11.5vh)}}
 /* no iPad pode sobrar uma faixa embaixo da tela, onde aparece a cor do body: ela acompanha cada jogo */
-[data-view=inicio],[data-view=quadros],[data-view=palavras],[data-view=memoria],[data-view=contas],[data-view=quebra],[data-view=pintar]{background:var(--jungle)}[data-view=jogo]{background:#ffe9a8}[data-view=mesa-mem]{background:#dccff7}[data-view=conta],[data-view=mesa-q]{background:#c9ecf5}
+[data-view=inicio],[data-view=quadros],[data-view=palavras],[data-view=memoria],[data-view=contas],[data-view=quebra],[data-view=pintar]{background:var(--jungle)}[data-view=jogo]{background:#ffe9a8}[data-view=bicho]{background:#bfe8f7}[data-view=mesa-mem]{background:#dccff7}[data-view=conta],[data-view=mesa-q]{background:#c9ecf5}
 body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 #dinos>div{position:relative}#dinos [data-d]{width:100%}#dinos .nova{position:absolute;top:10px;right:10px;width:58px;height:58px;padding:9px;border-width:4px;border-radius:50%;background:var(--sun);box-shadow:0 4px 0 var(--ink)}#dinos .nova svg{aspect-ratio:1;height:100%;fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 #nasceu{touch-action:none}#nasceu.fechado>:is(#bebe,#nome,#segue){display:none}#nasceu:not(.fechado):not(.abrindo) #ovao{display:none}
@@ -153,7 +172,7 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
 <header><h1>Vamos brincar?</h1><button id="relogio" aria-label="Maquininha do tempo"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3" fill="#ff6a4d"/><rect x="7" y="5.5" width="10" height="5" rx="1" fill="#fff"/><path d="M9 15h6"/></svg><b></b></button><button id="som" class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
-<div class="jogos quatro cincojogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button><button data-go="quebra"><span></span><b>QUEBRA-CABEÇA</b></button></div>
+<div class="jogos quatro cincojogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button><button data-go="quebra"><span></span><b>QUEBRA-CABEÇA</b></button><button data-go="bicho"><span></span><b>MEU DINO</b></button></div>
 <section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
 </main>
@@ -204,9 +223,14 @@ body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
 <button data-tool="adesivo" class="tool" aria-label="Adesivos"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M12 2l3 6.500 7 .8-5 5 1.200 7L12 18l-6.200 3.300L7 14.300l-5-5 7-.8z"/></svg></button>
 <button id="undo" class="tool" aria-label="Desfazer"><svg viewBox="0 0 24 24"><path d="M9 4L4 9l5 5M4 9h10q6 0 6 5.500T14 20H9"/></svg></button>
 <button id="foto" class="tool" aria-label="Salvar em Fotos"><svg viewBox="0 0 24 24"><path fill="#5bb8e8" d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4" fill="#fff"/></svg></button>
+<button id="pronto-bicho" class="tool" aria-label="Pronto"><svg viewBox="0 0 24 24"><path style="stroke:#fff;stroke-width:4" d="M4 13l5 5L20 6"/></svg></button>
 </nav>
 <div id="mesa"><div id="paper"><canvas id="paint"></canvas><canvas id="lines"></canvas><div id="layer"></div></div></div>
 <div id="panel"></div>
+</main>
+<main id="bicho">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1 id="b-nome"></h1><button id="b-pinta" class="tool" aria-label="Pintar de novo"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M20 3q2 1 1 3l-9 10-4-4z"/><path fill="#5bb8e8" d="M8 12l4 4q0 5-9 5 3-2 2-5 0-3 3-4z"/></svg></button><button class="tool som" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<div id="b-corpo"></div>
 </main>
 <div id="maquina" hidden><div id="maquina-caixa"></div></div><div id="falta" hidden>Faltam 2 minutos!</div>
 <script>
@@ -612,6 +636,10 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
   } catch {}
 };
 const snd = {
+  nhac: () => [0, .17, .34].forEach(a => { tone(260, 90, .08, 'square', a); tone(900, 300, .04, 'triangle', a + .03) }),
+  bolha: () => tone(500 + Math.random() * 500, 1100 + Math.random() * 500, .07),
+  agua: () => { for (let i = 0; i < 3; i++) tone(1500 + Math.random() * 1200, 500, .05, 'triangle', i * .03) },
+  ninar: () => [392, 330, 392, 330, 294, 262].forEach((f, i) => tone(f, f, .5, 'sine', i * .48)),
   ficha: () => { tone(2100, 2000, .09, 'triangle'); tone(2700, 2600, .3, 'triangle', .07); [0, .16, .27, .35].forEach((a, i) => tone(1500 - i * 170, 1100 - i * 150, .06, 'square', .2 + a)) }, // a moeda bate e desce rolando
   sobe: p => { tone(420 + p * 700, 470 + p * 760, .055, 'square'); tone(1500, 900, .02, 'triangle', .035) }, // um minuto a mais (p de 0 a 1)
   premio: () => { [784, 988, 1175, 1568, 1175, 1568, 1976].forEach((f, i) => tone(f, f, .16, 'triangle', i * .085)); for (let i = 0; i < 9; i++) tone(2200 + (i % 3) * 380, 2100 + (i % 3) * 380, .1, 'triangle', .62 + i * .06) }, // sininhos e moedinhas
@@ -641,11 +669,19 @@ const compose = (w, h) => {
   for (const s of stickers) { x.save(); x.translate(s.x, s.y); x.rotate(s.r); x.drawImage(imgs[s.k], -s.w / 2, -s.w / 2, s.w, s.w); x.restore() }
   return c;
 };
+// Meu Dino: a pintura só do bicho, sem fundo (feita ao sair da pintura, para não pesar em cada traço)
+const recorteBicho = () => {
+  if (!cur.saindo) return cur.pronto || {};
+  const c = compose(W, H), x = c.getContext('2d'), im = x.getImageData(0, 0, W, H), d = im.data, f = cur.fora; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i++) if (f[i]) { d[i * 4] = 43; d[i * 4 + 1] = 34; d[i * 4 + 2] = 48; d[i * 4 + 3] = f[i] - 1 } else { if (k < x0) x0 = k; if (k > x1) x1 = k; if (j < y0) y0 = j; y1 = j }
+  x.putImageData(im, 0, 0); const w = x1 - x0 + 1, h = y1 - y0 + 1, e = Math.min(1, 800 / Math.max(w, h)), o = Object.assign(document.createElement('canvas'), { width: Math.round(w * e), height: Math.round(h * e) }), ox = o.getContext('2d');
+  ox.imageSmoothingQuality = 'high'; ox.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height); return cur.pronto = { img: o.toDataURL('image/png'), w: o.width, h: o.height };
+};
 const save = () => {
   clearTimeout(timer); if (!dirty || !cur) return chain;
   if (stroke && !document.hidden) { timer = setTimeout(save, 350); return chain } // não trava no meio do traço
   dirty = false;
-  const rec = { id: cur.id, dino: cur.dino, stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
+  const rec = { id: cur.id, dino: cur.dino, ...(cur.fora && { bicho: true, ...recorteBicho() }), stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
   const blob = new Promise(ok => paint.toBlob(ok, 'image/png'));
   chain = chain.then(async () => { rec.png = await (await blob).arrayBuffer(); await store.put(rec) }).catch(() => { dirty = true });
   return chain;
@@ -868,26 +904,35 @@ $('#undo').addEventListener('click', doUndo);
 const open = async rec => {
   const d = [...PAGINAS, ...ANTIGOS].find(d => d.id === rec.dino); if (!d) return home();
   await loadStickers;
-  const art = await (d.foto ? carrega(`img/${d.id}-linha.png`) : toImg(dinoSVG(d, false)));
+  const art = await (d.foto ? carrega(`img/${d.id}-${rec.bicho ? 'bicho' : 'linha'}.png`) : toImg(dinoSVG(d, false)));
   lx.clearRect(0, 0, W, H); lx.drawImage(art, 0, 0, W, H);
   const im = lx.getImageData(0, 0, W, H), a = im.data; wall = new Uint8Array(W * H);
   for (let i = 0, j = 0; i < a.length; i += 4, j++) { const v = a[i + 3] ? clamp(Math.round((255 - a[i + 1]) * 255 / 221), 0, 255) : 0; a[i] = 43; a[i + 1] = 34; a[i + 2] = 48; a[i + 3] = v; wall[j] = v }
+  let fora = null;
+  if (rec.bicho) { // fora do bicho não se pinta. fora: 0 = dentro; senão, 1 + a força da linha ali
+    fora = new Uint8Array(W * H); const st = [0];
+    while (st.length) { const i = st.pop(), k = i % W; if (fora[i] || wall[i] >= 128) continue; fora[i] = 1 + wall[i]; if (k) st.push(i - 1); if (k < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < W * (H - 1)) st.push(i + W) }
+    for (let i = 0; i < fora.length; i++) if (fora[i]) wall[i] = 255;
+  }
   lx.putImageData(im, 0, 0);
   px.clearRect(0, 0, W, H);
   if (rec.png) { const u = URL.createObjectURL(new Blob([rec.png], { type: 'image/png' })), i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = u }); try { px.drawImage(i, 0, 0) } catch {} URL.revokeObjectURL(u) }
   bx.clearRect(0, 0, W, H); bx.drawImage(paint, 0, 0);
-  cur = { id: rec.id, dino: rec.dino }; stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
+  cur = { id: rec.id, dino: rec.dino, fora, pronto: rec.img && { img: rec.img, w: rec.w, h: rec.h } }; $('#pintar').classList.toggle('so-bicho', !!fora); stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
   $('#undo').disabled = true; drawStickers(); drawPanel(); Dino.go('pintar'); fit();
 };
 const gallery = async () => {
-  const all = (await store.all().catch(() => [])).sort((a, b) => b.t - a.t);
+  const all = (await store.all().catch(() => [])).filter(o => !o.bicho).sort((a, b) => b.t - a.t);
   $('#obras').innerHTML = all.map(o => `<div class="obra"><button data-id="${o.id}" aria-label="Continuar pintura"><img alt="" src="${o.thumb}"></button><button class="lixo" data-del="${o.id}" aria-label="Segure para apagar"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('');
   $('#galeria').hidden = !all.length;
   // cada cartão mostra a última pintura dele; sem pintura, só as linhas
   $('#dinos').innerHTML = PAGINAS.map(d => { const o = all.find(o => o.dino === d.id); return `<div><button data-d="${d.id}"${o ? ` data-obra="${o.id}"` : ''}>${o ? `<img alt="" src="${o.thumb}">` : capaBranca(d)}<b>${d.nome}</b></button>${o ? `<button class="nova" data-nova="${d.id}" aria-label="Pintar ${d.nome} de novo, em uma folha nova"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12.500 11.500v6M9.500 14.500h6"/></svg></button>` : ''}</div>` }).join('');
 };
-const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
-$('#casa').addEventListener('click', () => { snd.tap(); home() });
+const home = async () => {
+  if (stroke) endStroke(); if (cur?.fora) { cur.saindo = dirty = true; await save(); cur = null; ls.set('dino.aberta', null); Dino.abre('bicho'); return }
+  await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
+for (const b of ['#casa', '#pronto-bicho']) $(b).addEventListener('click', () => { snd.tap(); home() });
+Object.assign(Dino, { pinta: r => open(r), obra: id => store.get(id).catch(() => null) });
 $('#dinos').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === (b.dataset.d || b.dataset.nova)); snd.tap(); speak(d.fala);
   const r = b.dataset.obra && await store.get(b.dataset.obra).catch(() => null); // já pintou: continua a mesma
@@ -1115,7 +1160,7 @@ const acertou = () => {
   snd.yay(); setTimeout(() => { if (minha === vez) speak(palavra) }, 350);
   setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
-let depois = null;
+let depois = null, especial = null; // especial: quem nasce, quando não é da coleção (Meu Dino)
 /* o ovo gigante: ele bate com o martelinho até abrir */
 const GOLPES = 5, FENDAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84M131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M88 72L96 50L84 32', 'M109 98L122 122L106 142L120 166M96 50L116 40M58 122L38 130M122 122L146 130'];
 const MARTELO = '<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M74 88L88 74L184 170Q188 184 170 184Z" fill="#c98a4b"/><path d="M14 78L78 14Q86 8 94 16L112 34Q118 42 112 50L50 112Q42 118 34 112L16 94Q8 86 14 78Z" fill="#ff6a4d"/><path d="M30 62L66 98M62 30L98 66" fill="none"/></svg>';
@@ -1137,13 +1182,13 @@ $('#nasceu').addEventListener('pointerdown', e => { // vale tocar em qualquer lu
   snd.toc(golpes); if (golpes < GOLPES) cascao(golpes); else choca();
 });
 const choca = () => { // as duas metades voam e o dinossauro aparece
-  const t = $('#nasceu'), n = nasc(ultimo); snd.crac(); $('#martelo').remove(); t.classList.replace('fechado', 'abrindo'); festeja(n);
+  const t = $('#nasceu'), n = especial || nasc(ultimo); snd.crac(); $('#martelo').remove(); t.classList.replace('fechado', 'abrindo'); festeja(n);
   anda($('#ovao .cima'), [{ transform: 'none' }, { transform: 'translateY(-75%) rotate(-28deg)', opacity: 1, offset: .7 }, { transform: 'translateY(-95%) rotate(-40deg)', opacity: 0 }], 750, { fill: 'forwards' });
   anda($('#ovao .baixo'), [{ transform: 'none' }, { transform: 'translateY(70%) rotate(8deg)', opacity: 1, offset: .7 }, { transform: 'translateY(90%) rotate(12deg)', opacity: 0 }], 750, { fill: 'forwards' });
   setTimeout(() => t.classList.remove('abrindo'), 1700); // só então aparece a seta: quem está martelando rápido não pula a festa
 };
-const nasceu = f => {
-  depois = f; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
+const nasceu = (f, quem = null) => {
+  depois = f; especial = quem; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
   $('#ovao').innerHTML = `<div class="metade baixo"></div><div class="metade cima"></div><div id="martelo" class="espera">${MARTELO}</div>`; cascao(0);
   $('#brilho').innerHTML = ''; t.hidden = false; snd.boing(); speak('Bata no ovo!');
 };
@@ -1154,7 +1199,7 @@ const festeja = n => {
   snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
@@ -1496,6 +1541,218 @@ Dino.start = async () => {
   try { const m = t === 'mesa-q' && JSON.parse(ls.get('dino.q.mesa')); if (m && NIVEIS[m.nv] && FIGURAS.some(d => d.id === m.id)) return monta(m) } catch {}
   abre('quebra');
 };
+}
+
+{
+/* ---------- Meu Dino: escolhe, pinta, dá um nome e cuida. Nunca morre nem foge: sem cuidado, só fica com vontade de alguma coisa ---------- */
+const $ = s => document.querySelector(s), { ls, snd, speak, abre, palm } = Dino;
+// boca e olho: posição no desenho (%); r: tamanho do olho (% da largura); come: o que ele gosta
+const TIPOS = {
+  rex3: { boca: [80, 37], olho: [67.6, 17.2], r: 6, come: ['carne'] }, braquio3: { boca: [16, 22], olho: [23.5, 11.2], r: 5, come: ['folha', 'fruta'] },
+  trice3: { boca: [83, 64], olho: [76, 45], r: 4.8, come: ['folha', 'fruta'] }, estego3: { boca: [92, 56], olho: [85, 44.8], r: 4.6, come: ['folha', 'fruta'] },
+  ptero3: { boca: [42, 50], olho: [51.5, 31], r: 4.9, come: ['peixe'] }, anquilo3: { boca: [13, 65], olho: [20.5, 48], r: 4.7, come: ['folha', 'fruta'] },
+  parassauro3: { boca: [11, 35], olho: [21.8, 23.5], r: 5, come: ['folha', 'fruta'] }, espino3: { boca: [17, 39], olho: [26.3, 20.5], r: 3.9, come: ['peixe', 'carne'] },
+  paqui3: { boca: [13, 42], olho: [21.8, 29], r: 5.2, come: ['folha', 'fruta'] }, raptor3: { boca: [15, 25], olho: [23, 10.8], r: 4.4, come: ['carne'] },
+  plesio3: { boca: [11, 30], olho: [18.8, 14.2], r: 4.2, come: ['peixe'] }, diplodoco: { boca: [23, 18.5], olho: [18, 9], r: 4.2, come: ['folha', 'fruta'] },
+  alossauro: { boca: [15, 32], olho: [20.7, 15], r: 3.6, come: ['carne'] },
+};
+const ELES = DINOS.filter(d => TIPOS[d.id]);
+const COMIDAS = {
+  carne: ['carne', st(pt('M128 128L162 160C156 178 178 192 184 176C200 168 186 148 170 152L138 118Z', '#fff6dc') + pt('M24 62C36 14 104 10 134 52C158 88 150 126 126 134C84 146 10 122 24 62Z', '#c4683a') + pt('M48 62C60 40 88 38 104 54', 'none'))],
+  peixe: ['peixe', PICS.peixe], folha: ['folhas', STICKERS.folha],
+  fruta: ['fruta', st(pt('M100 66C60 40 18 66 26 118C34 170 74 192 100 178C126 192 166 170 174 118C182 66 140 40 100 66Z', '#ff4b4b') + pt('M100 66Q98 40 112 22', 'none') + pt('M110 42Q136 12 160 30Q144 58 110 42Z', '#6cc24a'))],
+};
+const ESPONJA = st(pt('M22 78Q22 52 48 52H152Q178 52 178 78V138Q178 164 152 164H48Q22 164 22 138Z', '#ffd23f') + [[58, 88, 9], [100, 80, 7], [142, 92, 10], [76, 130, 8], [122, 128, 11], [156, 136, 6]].map(([x, y, r]) => pt(el(x, y, r), '#e0a92a')).join(''));
+const CHUVEIRO = st(pt('M150 20Q176 20 176 48V178', 'none') + pt('M150 20Q104 20 100 66', 'none') + pt('M48 104Q48 62 100 62T152 104Z', '#8c9bb0') + ['M64 124L58 144', 'M88 124L85 150', 'M112 124L115 150', 'M136 124L142 144'].map(d => `<path d="${d}" fill="none" stroke="#4aaee8" stroke-width="9"/>`).join(''));
+const BOLA = st(pt(el(100, 100, 78), '#ff4b4b') + pt('M100 22C62 62 62 138 100 178C138 138 138 62 100 22Z', '#fff') + pt(el(100, 100, 17), '#ffd23f'));
+const LUA = st(pt('M128 24C70 34 40 92 64 140C88 188 150 190 178 150C130 158 92 110 128 24Z', '#ffd23f') + pt('M158 40l6 14 14 6-14 6-6 14-6-14-14-6 14-6z', '#fff'));
+const CORACAO = st(pt('M100 172C20 116 24 40 70 40Q92 40 100 64Q108 40 130 40C176 40 180 116 100 172Z', '#ff5d7d'));
+// cada cuidado: nome, figura, cor do medidor, em quantas horas o medidor esvazia, o que ele diz
+const CUIDA = {
+  fome: ['COMIDA', COMIDAS.carne[1], '#ff8a2b', 9, 'está com fome!'], banho: ['BANHO', ESPONJA, '#4aaee8', 22, 'quer tomar banho!'],
+  sono: ['DORMIR', LUA, '#8d5fd3', 16, 'está com sono!'], alegria: ['BRINCAR', BOLA, '#58b947', 11, 'quer brincar!'],
+};
+const QUER = .5, CRESCE = 24, NAMAO = 20; // abaixo disto ele pede; cuidados até ficar grande; segundos para dormir tudo
+const Nome = () => m.nome[0] + m.nome.slice(1).toLowerCase(), anda = (n, q, ms, o = {}) => n.animate?.(q, { duration: ms, easing: 'ease-out', ...o });
+let m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
+if (!m || !TIPOS[m.dino]) m = null;
+let foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
+const corpo = $('#b-corpo'), guarda = () => { salvo = performance.now(); if (m) ls.set('dino.bicho', JSON.stringify(m)) };
+const passaTempo = () => { // também conta o tempo com o jogo fechado, mas nunca abaixo de zero
+  const agora = Date.now(), h = Math.max(0, agora - m.t) / 36e5; m.t = agora;
+  if (m.dorme) m.sono = Math.min(1, m.sono + h * 3600 / NAMAO);
+  for (const k in CUIDA) if (!(m.dorme && k === 'sono')) m[k] = Math.max(0, m[k] - h / CUIDA[k][3]);
+};
+
+/* ---------- figura na tela inicial ---------- */
+const cartaz = () => { const s = $('[data-go=bicho] span'); s.innerHTML = foto ? `<img class="bicho" alt="" src="${foto.img}">` : only(ELES[0], 'filter:hue-rotate(200deg)') };
+
+/* ---------- 1: escolher   2: pintar   3: o ovo racha e o bebê nasce   4: nome ---------- */
+const escolhe = () => {
+  $('#b-nome').textContent = 'Escolha seu dino!'; $('#b-pinta').hidden = true;
+  corpo.innerHTML = `<div class="b-escolha">${ELES.map(d => `<button data-novo="${d.id}">${only(d)}${d.nome}</button>`).join('')}</div>`; speak('Escolha o seu dinossauro!');
+};
+const nomeia = () => {
+  $('#b-nome').textContent = 'Qual é o nome dele?'; $('#b-pinta').hidden = false; let n = m.nome || '';
+  corpo.innerHTML = `<div class="b-nomear"><img alt="" src="${foto.img}"><div class="b-visor"></div><div class="b-letras">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button data-l="${l}">${l}</button>`).join('')}<button data-l="apaga" aria-label="Apagar">⌫</button></div><button class="b-ok">PRONTO!</button></div>`;
+  const mostra = () => { $('.b-visor').textContent = n || ' '; $('.b-ok').disabled = !n }; mostra(); speak('Qual é o nome dele?');
+  $('.b-letras').addEventListener('click', e => { const l = e.target.closest('button')?.dataset.l; if (!l) return; if (l === 'apaga') { n = n.slice(0, -1); snd.undo() } else if (n.length < 10) { n += l; snd.tap(); speak(l.toLowerCase()) } mostra() });
+  $('.b-ok').addEventListener('click', () => {
+    if (!n) return; const novo = !m.nome; m.nome = n; if (novo) Object.assign(m, { xp: 0, fome: .3, banho: .65, sono: .8, alegria: .55, t: Date.now(), dorme: false });
+    guarda(); snd.premio(); casa(); speak(`Oi! Eu sou ${Nome()}!`); pediuEm = performance.now();
+  });
+};
+const nasce = () => { // o ovo do martelinho, com o bebê das cores que ele pintou
+  const eu = vez; $('#b-nome').textContent = ''; $('#b-pinta').hidden = true;
+  Dino.nasceu(() => { m.nasceu = true; guarda(); if (eu === vez) nomeia() }, { nome: 'BEBÊ', fala: 'O seu bebê!', svg: `<img class="bicho" alt="" src="${foto.img}">` });
+};
+const pintar = async () => { const r = await Dino.obra('bicho'); await Dino.pinta(r && r.dino === m.dino ? r : { id: 'bicho', dino: m.dino, bicho: true }); if (!r) speak('Pinte o seu dinossauro!') };
+
+/* ---------- a casinha ---------- */
+const medidores = () => { for (const k in CUIDA) $(`#cuidados [data-c=${k}] i`)?.style.setProperty('--v', m[k].toFixed(3)) };
+const tamanho = () => { // cresce com os cuidados
+  const q = $('#quintal'), p = $('#pet'); if (!q || !foto) return; const g = .62 + .38 * Math.min(1, m.xp / CRESCE), a = foto.w / foto.h, w = Math.min(q.clientWidth * .74, q.clientHeight * .7 * a) * g;
+  p.style.width = w + 'px'; p.style.height = w / a + 'px';
+};
+new ResizeObserver(tamanho).observe(corpo);
+const casa = () => {
+  $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = false; modo = null; espuma = null; ocupado = false; pediu = null;
+  corpo.innerHTML = `<div id="quintal"><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div></div></div><div class="noite"></div><div class="b-tray"></div></div>
+    <div id="cuidados">${Object.entries(CUIDA).map(([k, [n, f, c]]) => `<button data-c="${k}" aria-pressed="false" style="--c:${c}">${f}<span>${n}</span><i></i></button>`).join('')}</div>`;
+  tamanho(); passaTempo(); medidores(); humor(); if (m.dorme) deita(); else setTimeout(() => { if (modo === null && !m.dorme) pede() }, 1500);
+};
+const humor = () => { const p = $('#pet'); if (!p) return; p.classList.toggle('triste', !m.dorme && Math.min(m.fome, m.banho, m.sono, m.alegria) < .12); $('.lama').style.opacity = m.banho < .55 ? Math.min(1, .45 + (.55 - m.banho) * 1.4) : 0 };
+const pose = (c, ms) => { const p = $('#pet'); if (!p) return; p.classList.remove('come', 'nao', 'pula'); void p.offsetWidth; p.classList.add(c); setTimeout(() => p.classList.remove(c), ms) };
+const ponto = k => { const [x, y] = TIPOS[m.dino][k], r = $('#pet').getBoundingClientRect(), q = $('#quintal').getBoundingClientRect(), b = q.left + $('#quintal').clientLeft, t = q.top + $('#quintal').clientTop; return [r.left - b + r.width * x / 100, r.top - t + r.height * y / 100] }; // dentro do quintal
+const local = e => { const q = $('#quintal'), r = q.getBoundingClientRect(); return [e.clientX - r.left - q.clientLeft, e.clientY - r.top - q.clientTop] };
+const voa = (svg, x, y, dy = -90, ms = 1000) => { const n = document.createElement('div'); n.className = 'voa'; n.innerHTML = svg; n.style.left = x + 'px'; n.style.top = y + 'px'; $('#quintal').append(n); anda(n, [{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: `translate(-50%,-50%) translateY(${dy}px)`, opacity: 0 }], ms); setTimeout(() => n.remove(), ms - 20) };
+const pede = () => { // o balãozinho do que ele mais quer
+  $('.balao')?.remove(); if (m.dorme || modo) return; const k = Object.keys(CUIDA).sort((a, b) => m[a] - m[b])[0]; if (m[k] >= QUER) { pediu = null; return }
+  const b = document.createElement('button'), [x, y] = ponto('olho'), q = $('#quintal'), l = TIPOS[m.dino].olho[0] < 50 ? 1 : -1; b.className = 'balao'; b.dataset.c = k; b.setAttribute('aria-label', CUIDA[k][0]); b.innerHTML = k === 'fome' ? COMIDAS[TIPOS[m.dino].come[0]][1] : CUIDA[k][1]; q.append(b);
+  const r = b.offsetWidth / 2 + 8; b.style.left = Math.min(q.clientWidth - r, Math.max(r, x + l * $('#pet').offsetWidth * .3)) + 'px'; b.style.top = Math.max(r, y - r * 1.5) + 'px';
+  if (pediu !== k || performance.now() - pediuEm > 40000) { pediu = k; pediuEm = performance.now(); speak(`${Nome()} ${CUIDA[k][4]}`) }
+};
+const cuidou = (k, antes, fala) => { // cuidado completo: festa e, se ele precisava mesmo, cresce um pouquinho
+  m[k] = 1; const [x, y] = ponto('olho'); for (let i = 0; i < 6; i++) setTimeout(() => { if ($('#quintal')) voa(CORACAO, x + (Math.random() - .5) * 160, y + (Math.random() - .5) * 60) }, i * 110);
+  snd.yay(); pose('pula', 600); let cresceu = false; if (antes < .75) { m.xp++; cresceu = m.xp <= CRESCE && m.xp % 6 === 0 }
+  guarda(); medidores(); humor(); tamanho(); speak(cresceu ? `${fala} E olha: ${Nome()} cresceu!` : fala); if (cresceu) setTimeout(snd.premio, 700);
+};
+const escolheModo = k => {
+  if (ocupado) return; const eu = ++vez; if (m.dorme) { if (k === 'sono') acorda(); else { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`) } return }
+  snd.tap(); espuma = null; document.querySelectorAll('.espuma').forEach(n => n.remove()); modo = modo === k ? null : k; $('.balao')?.remove();
+  document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === modo)); const t = $('.b-tray'); t.innerHTML = '';
+  if (!modo) { setTimeout(() => { if (eu === vez && $('#quintal')) pede() }, 600); return }
+  if (k === 'sono') { modo = null; document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', false)); if (m.sono > .95) { pose('pula', 600); speak(`${Nome()} não está com sono!`); return } m.antes = m.sono; m.dorme = true; guarda(); snd.ninar(); speak(`Boa noite, ${Nome()}!`); deita(); return }
+  if (k === 'fome') { t.innerHTML = Object.entries(COMIDAS).map(([c, [n, f]]) => `<button class="b-item" data-come="${c}" aria-label="${n}">${f}</button>`).join(''); speak(`O que ${Nome()} come?`) }
+  else if (k === 'banho') { enxagua = false; preparaEspuma(); t.innerHTML = `<button class="b-item" data-banho="1" aria-label="Esponja">${ESPONJA}</button>`; speak('Esfregue a espuma!') }
+  else { m.antesA = m.alegria; t.innerHTML = `<button class="b-item" data-bola="1" aria-label="Bola">${BOLA}</button>`; speak('Jogue a bola!') }
+};
+
+/* dormir: apaga a luz e fecha os olhos (a pálpebra usa a cor que ele pintou) */
+const deita = () => {
+  $('.balao')?.remove(); $('.b-tray').innerHTML = ''; $('#quintal').classList.add('dormindo'); const p = $('#pet'), [x, y] = TIPOS[m.dino].olho, r = TIPOS[m.dino].r; p.classList.add('dorme'); p.classList.remove('triste');
+  p.querySelector('.corpo').insertAdjacentHTML('beforeend', `<svg class="olho-fechado" viewBox="-50 -50 100 100" style="left:${x}%;top:${y}%;width:${r * 2.1}%;aspect-ratio:1"><circle r="48" fill="${pele}"/><path d="M-36 0Q0 34 36 0M-24 14L-32 28M0 18V34M24 14L32 28" fill="none" stroke="#2b2230" stroke-width="9" stroke-linecap="round"/></svg>`);
+  const z = document.createElement('div'); z.className = 'b-zzz'; z.innerHTML = '<i>z</i><i>z</i><i>Z</i>'; const [a, b] = ponto('olho'), l = x < 50 ? 1 : -1; z.style.left = Math.max(10, a + l * 50 - (l < 0 ? 90 : 0)) + 'px'; z.style.top = Math.max(0, b - 90) + 'px'; $('#quintal').append(z);
+  $('#cuidados [data-c=sono]').setAttribute('aria-pressed', true); $('#cuidados [data-c=sono] span').textContent = 'ACORDAR';
+};
+const acorda = () => {
+  const cheio = m.sono >= .98, antes = m.antes ?? 1; m.dorme = false; delete m.antes; guarda(); $('#quintal').classList.remove('dormindo'); $('.b-zzz')?.remove(); $('.olho-fechado')?.remove(); $('#pet').classList.remove('dorme');
+  $('#cuidados [data-c=sono]').setAttribute('aria-pressed', false); $('#cuidados [data-c=sono] span').textContent = 'DORMIR'; humor();
+  if (cheio) cuidou('sono', antes, `Bom dia, ${Nome()}!`); else { snd.boing(); speak(`${Nome()} acordou!`) } depoisPede();
+};
+const depoisPede = () => { const eu = vez; setTimeout(() => { if (eu === vez && $('#quintal') && document.body.dataset.view === 'bicho') pede() }, 3500) };
+
+/* comida */
+const oferece = (c, n) => {
+  const [bx, by] = ponto('boca'), gosta = TIPOS[m.dino].come, r = n.getBoundingClientRect(), q = $('#quintal').getBoundingClientRect(), f = document.createElement('div'); f.className = 'voa'; f.innerHTML = COMIDAS[c][1]; const s = r.width; f.style.cssText = `width:${s}px;height:${s}px;left:${bx}px;top:${by}px`;
+  const dx = r.left + s / 2 - q.left - bx, dy = r.top + s / 2 - q.top - by; n.style.transform = ''; ocupado = true; $('#quintal').append(f); const eu = vez, espera = (g, ms) => setTimeout(() => { if (eu === vez && f.isConnected) g() }, ms), T = 'translate(-50%,-50%)';
+  if (m.fome >= .97) { ocupado = false; f.remove(); pose('nao', 500); speak(`${Nome()} está de barriga cheia!`); return }
+  anda(f, [{ transform: `${T} translate(${dx}px,${dy}px)` }, { transform: `${T} scale(.75)` }], 350, { fill: 'forwards' });
+  if (!gosta.includes(c)) { espera(() => { pose('nao', 500); snd.undo(); anda(f, [{ transform: `${T} scale(.75)` }, { transform: `${T} translate(${dx}px,${dy}px)` }], 450, { fill: 'forwards' }); speak(`Eca! ${Nome()} gosta de ${gosta.map(g => COMIDAS[g][0]).join(' e ')}.`) }, 400); espera(() => { ocupado = false; f.remove() }, 900); return }
+  espera(() => { pose('come', 1200); snd.nhac(); anda(f, [{ transform: `${T} scale(.75)` }, { transform: `${T} scale(.5)` }, { transform: `${T} scale(.28)` }, { transform: `${T} scale(0)` }], 750, { fill: 'forwards', easing: 'steps(3)' }) }, 380);
+  espera(() => { ocupado = false; f.remove(); const antes = m.antesF ??= m.fome; m.fome = Math.min(1, m.fome + .34); if (m.fome >= .97) { delete m.antesF; cuidou('fome', antes, `Que delícia! ${Nome()} está de barriga cheia!`); termina() } else { guarda(); medidores(); humor() } }, 1250);
+};
+const termina = () => { const eu = vez; setTimeout(() => { if (eu === vez && modo && $('#quintal')) { $('.b-tray').innerHTML = ''; modo = null; document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', false)); depoisPede() } }, 1400) };
+
+/* banho: esfregar tudo e depois enxaguar */
+const NX = 9, NY = 7; // o corpo dividido em quadradinhos
+const preparaEspuma = () => { espuma = new Map(); for (const i of dentro) espuma.set(i, null) };
+const esfrega = (px, py) => {
+  if (!espuma || ocupado) return; const p = $('#pet'), r = p.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
+  for (const [i, n] of espuma) {
+    const cx = (i % NX + .5) / NX, cy = (Math.floor(i / NX) + .5) / NY; if (Math.hypot(cx - x, (cy - y) / a) > perto) continue;
+    if (!enxagua && !n) { const b = document.createElement('div'); b.className = 'espuma'; b.style.cssText = `left:${cx * 100}%;top:${cy * 100}%;width:${15 + (i * 7 % 5)}%`; $('#pet .corpo').append(b); anda(b, [{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%)' }], 200); espuma.set(i, b); mudou = true }
+    else if (enxagua && n) { n.remove(); espuma.delete(i); mudou = true }
+  }
+  if (enxagua) { const [lx, ly] = local({ clientX: px, clientY: py }); for (let i = 0; i < 2; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${lx + (Math.random() - .5) * 60}px;top:${ly + 20}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: 'translateY(110px)', opacity: 0 }], 420); setTimeout(() => g.remove(), 400) } }
+  if (!mudou) return; enxagua ? snd.agua() : snd.bolha();
+  if (!enxagua && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
+  else if (enxagua && espuma.size <= 1) { for (const n of espuma.values()) n?.remove(); espuma = null; enxagua = false; solta(); $('.b-tray').innerHTML = ''; cuidou('banho', m.banho, `${Nome()} está limpinho!`); termina() }
+};
+
+/* bola: ele cabeceia de volta */
+const joga = n => {
+  ocupado = true; const [x, y] = ponto('olho'), r = n.getBoundingClientRect(), q = $('#quintal').getBoundingClientRect(), dx = q.left + x - r.left - r.width / 2, dy = q.top + y - r.top - r.height / 2 - 20, eu = vez, s = n.querySelector('svg'); n.style.transform = '';
+  anda(s, [{ transform: 'none', easing: 'ease-out' }, { transform: `translate(${dx * .5}px,${dy - 50}px) rotate(200deg)`, offset: .3, easing: 'ease-in' }, { transform: `translate(${dx}px,${dy}px) rotate(360deg)`, offset: .5, easing: 'ease-out' }, { transform: `translate(${dx * .5}px,${dy - 70}px) rotate(180deg)`, offset: .72, easing: 'ease-in' }, { transform: 'none' }], 1300); snd.tap();
+  setTimeout(() => { if (eu === vez && $('#quintal')) { pose('pula', 560); snd.boing() } }, 560);
+  setTimeout(() => { ocupado = false; if (eu !== vez || !$('#quintal')) return; m.alegria = Math.min(1, m.alegria + .2); if (m.alegria >= .99 && m.antesA !== undefined) { const a = m.antesA; delete m.antesA; cuidou('alegria', a, `${Nome()} adorou brincar!`); termina() } else { guarda(); medidores(); humor(); voa(CORACAO, x, y - 30) } }, 1350);
+};
+
+/* carinho: passar o dedo nele */
+const acaricia = e => {
+  const [x, y] = local(e), r = $('#pet').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { carinho.x = x; carinho.y = y; return }
+  carinho.d += Math.hypot(x - carinho.x, y - carinho.y); carinho.x = x; carinho.y = y; if (carinho.d < 70) return;
+  carinho.d = 0; carinho.n++; voa(CORACAO, x, y - 20); snd.pop(); m.alegria = Math.min(1, m.alegria + .02); medidores(); if (carinho.n === 5) { pose('pula', 560); speak('Que carinho gostoso!') }
+};
+
+/* ---------- dedo e Pencil ---------- */
+const solta = () => { if (!mao) return; mao.n.classList.remove('mao'); mao.n.style.transform = ''; mao = null };
+corpo.addEventListener('pointerdown', e => {
+  if (!e.target.closest('#quintal') || palm(e) || mao || carinho) return; const n = e.target.closest('.b-item');
+  if (n) { if (ocupado) return; mao = { n, id: e.pointerId, x: e.clientX, y: e.clientY, andou: false }; n.classList.add('mao'); snd.tap(); return }
+  if (!modo && !m.dorme && !e.target.closest('.balao')) { const [x, y] = local(e); carinho = { id: e.pointerId, x, y, d: 40, n: 0 } }
+});
+window.addEventListener('pointermove', e => {
+  if (carinho?.id === e.pointerId) { if ($('#pet')) acaricia(e); return }
+  if (!mao || e.pointerId !== mao.id) return; const dx = e.clientX - mao.x, dy = e.clientY - mao.y; if (Math.hypot(dx, dy) > 12) mao.andou = true; mao.n.style.transform = `translate(${dx}px,${dy}px)`;
+  if (mao.n.dataset.banho) for (const c of e.getCoalescedEvents?.() || [e]) esfrega(c.clientX, c.clientY);
+});
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => {
+  if (carinho?.id === e.pointerId) { if (carinho.n) guarda(); carinho = null }
+  if (!mao || e.pointerId !== mao.id) return; const { n, andou } = mao, r = $('#pet')?.getBoundingClientRect(), c = n.getBoundingClientRect(); mao.n.classList.remove('mao'); mao = null;
+  const x = c.left + c.width / 2, y = c.top + c.height / 2, perto = r && x > r.left - 60 && x < r.right + 60 && y > r.top - 60 && y < r.bottom; // tocar também vale; arrastar precisa chegar nele
+  if (t === 'pointerup' && n.isConnected && !ocupado && (!andou || perto || n.dataset.bola)) { if (n.dataset.come) oferece(n.dataset.come, n); else if (n.dataset.bola) joga(n); else if (!andou) speak(enxagua ? 'Passe a água nele!' : 'Esfregue ele com a esponja!') }
+  n.style.transform = '';
+});
+corpo.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.novo) { snd.tap(); const d = ELES.find(d => d.id === b.dataset.novo); m = { dino: d.id, nome: '' }; guarda(); await pintar(); speak(`${d.fala}! Agora pinte ele!`) }
+  else if (b.dataset.c) escolheModo(b.dataset.c);
+});
+$('#b-pinta').addEventListener('click', () => { if (ocupado || !m) return; snd.tap(); pintar() });
+
+/* ---------- abrir a tela ---------- */
+const leFoto = async () => { // a figura pintada, a cor da pele perto do olho e quais quadradinhos são corpo
+  const r = m && await Dino.obra('bicho'); if (!r?.img || r.dino !== m.dino) { foto = null; return }
+  foto = { img: r.img, w: r.w, h: r.h }; const i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = r.img }); const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
+  const T = TIPOS[m.dino], d = x.getImageData(0, 0, r.w, r.h).data, le = (a, b) => { const k = (Math.min(r.h - 1, Math.max(0, Math.round(b))) * r.w + Math.min(r.w - 1, Math.max(0, Math.round(a)))) * 4; return d.slice(k, k + 4) }, conta = {};
+  for (const f of [1.35, 1.55, 1.8]) for (let a = 0; a < 24; a++) { const [R, G, B, A] = le(T.olho[0] / 100 * r.w + Math.cos(a / 3.82) * T.r / 100 * r.w * f, T.olho[1] / 100 * r.h + Math.sin(a / 3.82) * T.r / 100 * r.w * f); if (A > 250 && !(R < 60 && G < 52 && B < 66)) { const k = `rgb(${R},${G},${B})`; conta[k] = (conta[k] || 0) + 1 } }
+  pele = Object.entries(conta).sort((a, b) => b[1] - a[1])[0]?.[0] || '#fff';
+  dentro = []; for (let k = 0; k < NX * NY; k++) if (le((k % NX + .5) / NX * r.w, (Math.floor(k / NX) + .5) / NY * r.h)[3] > 200) dentro.push(k);
+};
+const antes = Dino.aoAbrir; Dino.aoAbrir = v => {
+  antes?.(v); vez++; mao = carinho = null; ocupado = false; espuma = null; modo = null; corpo.innerHTML = ''; if (v === 'inicio') cartaz();
+  if (v !== 'bicho') return; const eu = vez; $('#b-nome').textContent = '';
+  leFoto().then(() => { if (eu !== vez) return; if (!m) escolhe(); else if (!foto) pintar(); else if (!m.nome) (m.nasceu ? nomeia : nasce)(); else casa() });
+};
+setInterval(() => {
+  if (document.body.dataset.view !== 'bicho' || !$('#quintal') || document.hidden) return; passaTempo(); medidores(); if (!ocupado && !espuma) humor(); if (performance.now() - salvo > 8000) guarda();
+  if (m.dorme && m.sono >= 1) acorda(); else if (!modo && !m.dorme && !ocupado && !$('.balao') && performance.now() - pediuEm > 20000) pede();
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (m?.nome && document.hidden) guarda() });
+
+const comeca = Dino.start;
+Dino.start = async () => { await leFoto().catch(() => {}); await comeca(); cartaz(); if (document.body.dataset.view === 'inicio' && ls.get('dino.tela') === 'bicho') abre('bicho') };
 }
 
 {

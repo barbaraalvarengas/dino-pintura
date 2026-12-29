@@ -98,7 +98,7 @@ const acertou = () => {
   snd.yay(); setTimeout(() => { if (minha === vez) speak(palavra) }, 350);
   setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
-let depois = null;
+let depois = null, especial = null; // especial: quem nasce, quando não é da coleção (Meu Dino)
 /* o ovo gigante: ele bate com o martelinho até abrir */
 const GOLPES = 5, FENDAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84M131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M88 72L96 50L84 32', 'M109 98L122 122L106 142L120 166M96 50L116 40M58 122L38 130M122 122L146 130'];
 const MARTELO = '<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M74 88L88 74L184 170Q188 184 170 184Z" fill="#c98a4b"/><path d="M14 78L78 14Q86 8 94 16L112 34Q118 42 112 50L50 112Q42 118 34 112L16 94Q8 86 14 78Z" fill="#ff6a4d"/><path d="M30 62L66 98M62 30L98 66" fill="none"/></svg>';
@@ -120,13 +120,13 @@ $('#nasceu').addEventListener('pointerdown', e => { // vale tocar em qualquer lu
   snd.toc(golpes); if (golpes < GOLPES) cascao(golpes); else choca();
 });
 const choca = () => { // as duas metades voam e o dinossauro aparece
-  const t = $('#nasceu'), n = nasc(ultimo); snd.crac(); $('#martelo').remove(); t.classList.replace('fechado', 'abrindo'); festeja(n);
+  const t = $('#nasceu'), n = especial || nasc(ultimo); snd.crac(); $('#martelo').remove(); t.classList.replace('fechado', 'abrindo'); festeja(n);
   anda($('#ovao .cima'), [{ transform: 'none' }, { transform: 'translateY(-75%) rotate(-28deg)', opacity: 1, offset: .7 }, { transform: 'translateY(-95%) rotate(-40deg)', opacity: 0 }], 750, { fill: 'forwards' });
   anda($('#ovao .baixo'), [{ transform: 'none' }, { transform: 'translateY(70%) rotate(8deg)', opacity: 1, offset: .7 }, { transform: 'translateY(90%) rotate(12deg)', opacity: 0 }], 750, { fill: 'forwards' });
   setTimeout(() => t.classList.remove('abrindo'), 1700); // só então aparece a seta: quem está martelando rápido não pula a festa
 };
-const nasceu = f => {
-  depois = f; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
+const nasceu = (f, quem = null) => {
+  depois = f; especial = quem; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
   $('#ovao').innerHTML = `<div class="metade baixo"></div><div class="metade cima"></div><div id="martelo" class="espera">${MARTELO}</div>`; cascao(0);
   $('#brilho').innerHTML = ''; t.hidden = false; snd.boing(); speak('Bata no ovo!');
 };
@@ -137,7 +137,7 @@ const festeja = n => {
   snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
