@@ -69,7 +69,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #palavras .jogos span,#memoria .jogos span{height:min(50vh,34vw)}
 [data-go=memoria] span,[data-mem=dinos] span{background:#dccff7}[data-mem=palavras] span{background:#c9f2b4}
 .duas{display:flex;justify-content:center;gap:5%;width:100%;height:100%;align-items:center}.duas .carta{flex:0 1 44%;aspect-ratio:1;font-size:min(3.4vw,40px)}
-.carta{display:grid;place-items:center;background:#fff;border:5px solid var(--ink);border-radius:16%;box-shadow:0 6px 0 var(--ink);padding:5%;line-height:1;overflow:hidden;letter-spacing:.03em}
+.carta{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:#fff;border:5px solid var(--ink);border-radius:16%;box-shadow:0 6px 0 var(--ink);padding:5%;line-height:1;overflow:hidden;letter-spacing:.03em}
 .carta.fechada{background:var(--jungle)}.carta.fechada svg{width:62%;height:62%}.carta.par{background:#c9f2b4;animation:pula .6s}.carta.vira{animation:vira .22s}@keyframes vira{from{transform:scaleX(.05)}}
 #mesa-mem{flex-direction:column;background:#dccff7}#mesa-mem header{flex:none}#sair-mem{--t:60px}
 #achados{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#achados>*{width:34px;height:40px;opacity:.28}#achados .ja{opacity:1}
