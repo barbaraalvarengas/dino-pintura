@@ -70,8 +70,15 @@ const pintar = async () => { const r = await Dino.obra('bicho'); await Dino.pint
 
 /* ---------- a casinha ---------- */
 /* roupa: cada peça vai no lugar certo do corpo, também no provador da loja */
+const medalha = () => {
+  const a = foto.w / foto.h, [ax, ay, bx, by, cx, cy, r] = LOJA.MEDALHA[m.dino], R = r * a * 1.25, X = cx * a, topo = cy - R * 1.15, f = n => n.toFixed(2);
+  const fita = (x, y) => { x *= a; const d = Math.hypot(X - x, topo - y), ux = (X - x) / d, uy = (topo - y) / d, l = (de, w, c) => `<path d="M${f(x + ux * de)} ${f(y + uy * de)}L${f(X)} ${f(topo)}" stroke="${c}" stroke-width="${f(w)}"/>`; return l(R * .36, R * .92, '#111') + l(R * .36, R * .6, '#ff3b30') + l(R * .36, R * .22, '#1e90ff') };
+  const estrela = Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? .27 : .6, t = Math.PI * (i / 5 - .5); return `${f(X + R * q * Math.cos(t))} ${f(cy + R * q * Math.sin(t))}` }).join(' ');
+  return `<div class="roupa p-pescoco" style="inset:0"><svg viewBox="0 0 ${f(100 * a)} 100" style="width:100%;height:100%;overflow:visible" fill="none" stroke-linejoin="round" stroke-linecap="round">${fita(ax, ay)}${fita(bx, by)}<g stroke="#111" stroke-width="${f(R * .19)}"><rect x="${f(X - R * .4)}" y="${f(topo - R * .22)}" width="${f(R * .8)}" height="${f(R * .5)}" rx="${f(R * .18)}" fill="#ffd400"/><circle cx="${f(X)}" cy="${f(cy)}" r="${f(R)}" fill="#ffe000"/><polygon points="${estrela}" fill="#fff27a" stroke-width="${f(R * .1)}"/></g></svg></div>`;
+};
 const veste = u => ['pescoco', 'olho', 'cabeca'].map(k => {
   const p = I[u[k]]; if (!p) return ''; let x, y, w, g = 0, ax = .5, ay = .5, e = p.escala || 1;
+  if (p.id === 'medalha') return medalha();
   if (p.id === 'astronauta') { [x, y, w] = LOJA.CAPACETE[m.dino]; ay = .51; e = 1 } else if (k === 'cabeca') { [x, y, w, g] = LOJA.TOPO[m.dino]; ay = .86 }
   else if (k === 'pescoco') { [x, y, w, g] = LOJA.PESCOCO[m.dino]; ay = p.meio } else { const T = TIPOS[m.dino]; [x, y] = T.olho; w = T.r * 5.4; ax = T.boca[0] > T.olho[0] ? .25 : .75 }
   return `<div class="roupa p-${k}" style="left:${x}%;top:${y}%;width:${w * e}%;transform-origin:${ax * 100}% ${ay * 100}%;transform:translate(${-ax * 100}%,${-ay * 100}%) rotate(${g}deg)">${p.fig}</div>`;

@@ -58,6 +58,8 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 - A casa tem cômodos no estilo do Pou (`LOJA.COMODOS`, imagens `cena-*.webp`): cozinha, banheiro, sala (principal), quarto e quintal (a selva, só lá aparecem os móveis comprados). Cada cuidado leva ao seu cômodo; `toque` são as partes do desenho que respondem ao dedo (o guarda-roupa abre só o que já é dele). Fora de casa são **passeios**, com o botão CASA. Cenário novo: salve a imagem 4:3 em `docs/img/cena-<nome>.webp` e acrescente em `poe('cenario', ...)`. Prontos: praia 20, parque, neve e cachoeira 25, vulcão 30. Sugeridos, ainda sem imagem: fundo do mar 30, espaço 40.
 - Com o código de teste da maquininha, `Dino.infinito`: moedinhas infinitas e nada do Meu Dino é guardado (ao tocar no relógio ou fechar, volta o que era da criança).
 - Banho: esponja, sabonete ou xampu; chuveiro; toalha. Tocar na pia do banheiro: escovar os dentes.
+- A medalha é desenhada sob medida (`medalha()` em `bicho.js`, pontos em `LOJA.MEDALHA`): a fita dá a volta no pescoço de cada dino. Dino novo precisa de uma linha lá.
+- Comida que a espécie não come aparece cinza com NÃO COME.
 - As roupas usam a classe `roupa` (`peca` é do quebra-cabeça).
 - Teste: `loja:largura:altura:dino:parte` (a: comprar, vestir, comer, adoecer; b: brinquedos, quintal, cenário).
 - Barra de cuidados: modelo D (barra branca, figura solta e risquinho colorido), escolhido entre quatro.
