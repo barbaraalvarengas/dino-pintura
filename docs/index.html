@@ -113,7 +113,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 :is(#dinos,#figuras) button{position:relative}#figuras i{position:absolute;top:6px;right:6px;width:22%;aspect-ratio:1}#figuras i svg{aspect-ratio:1}
 #mesa-q{flex-direction:column;background:#c9ecf5;touch-action:none;gap:8px}#mesa-q header{flex:none}#sair-q,#espia{--t:60px}
 #campo{flex:1;min-height:0;position:relative;touch-action:none}
-#quadro{position:absolute;background:#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro canvas{position:absolute;inset:0;width:100%;height:100%}#quadro img{position:relative;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
+#quadro{position:absolute;background:linear-gradient(90deg,#2b22301f 2px,#0000 2px) -1px 0/calc(100%/var(--c)) 100%,linear-gradient(#2b22301f 2px,#0000 2px) 0 -1px/100% calc(100%/var(--r)),#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro img{position:relative;display:block;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
 .peca{position:absolute;left:0;top:0;z-index:2;touch-action:none;transition:transform .16s;cursor:grab;filter:drop-shadow(0 3px 0 #2b223055)}.peca.ok{z-index:1;pointer-events:none;filter:none}.peca.mao{z-index:5;transition:none;filter:drop-shadow(0 8px 5px #2b223066)}
 #quadro.ver{z-index:3}#quadro.pronto{z-index:4;animation:pula .7s}#quadro.pronto img{opacity:1}
 @media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}.cincojogos button:nth-child(n+4){grid-column:span 3}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
@@ -1398,11 +1398,6 @@ const contorno = (x, C, R, s, r, c, X, Y) => { // o formato da peça, com o cant
   borda(x, X + w, Y + h, -1, 0, w, u, r < R - 1 ? -lado(s, r + 1, c, 0) : 0);
   borda(x, X, Y + h, 0, -1, h, u, c ? -lado(s, r, c, 1) : 0); x.closePath();
 };
-const molde = (C, R, s) => { // tabuleiro vazio: só o formato das peças, sem o desenho
-  const n = document.createElement('canvas'); n.width = IW; n.height = IH; const x = n.getContext('2d'); x.lineWidth = 7; x.lineJoin = 'round'; x.strokeStyle = '#8fa9b5';
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { contorno(x, C, R, s, r, c, c * IW / C, r * IH / R); x.fillStyle = (r + c) % 2 ? '#dcebf1' : '#fff'; x.fill(); x.stroke() }
-  return n;
-};
 const recorta = (img, C, R, s, r, c) => {
   const w = IW / C, h = IH / R, m = Math.min(w, h) * .25, n = document.createElement('canvas'); n.width = w + 2 * m; n.height = h + 2 * m;
   const x = n.getContext('2d'); contorno(x, C, R, s, r, c, m, m);
@@ -1447,11 +1442,11 @@ const arruma = () => { // tabuleiro o maior possível, bandeja ao lado (deitado)
   let k = 0, l = 1; for (let c = 1; c <= n; c++) { const e = Math.min(1, T[2] / c / pw, T[3] / Math.ceil(n / c) / ph); if (e > k + .001) { k = e; l = c } }
   const li = Math.ceil(n / l), by = deitado ? (H - bh) / 2 : 4, bx = deitado ? 4 : (W - bw) / 2;
   geo = { C, R, bx, by, cw, ch, m, k, vagas: Array.from({ length: n }, (_, i) => [T[0] + T[2] * (i % l + .5) / l, T[1] + T[3] * (Math.floor(i / l) + .5) / li]) };
-  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
+  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;--c:${C};--r:${R}`;
   pecas.forEach(poe);
 };
 const monta = async m => {
-  abre('mesa-q'); const eu = vez; mesa = m; guarda(); $('#campo').innerHTML = `<div id="quadro"><img alt="" src="img/${m.id}-cor.webp"></div>`; $('#quadro').prepend(molde(...NIVEIS[m.nv], m.s)); pecas = []; arruma();
+  abre('mesa-q'); const eu = vez; mesa = m; guarda(); $('#campo').innerHTML = `<div id="quadro"><img alt="" src="img/${m.id}-cor.webp"></div>`; pecas = []; arruma();
   let img; try { img = await imagem(m.id) } catch { if (eu === vez) abre('quebra'); return }
   if (eu !== vez) return;
   const [C, R] = NIVEIS[m.nv];

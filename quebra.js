@@ -27,11 +27,6 @@ const contorno = (x, C, R, s, r, c, X, Y) => { // o formato da peça, com o cant
   borda(x, X + w, Y + h, -1, 0, w, u, r < R - 1 ? -lado(s, r + 1, c, 0) : 0);
   borda(x, X, Y + h, 0, -1, h, u, c ? -lado(s, r, c, 1) : 0); x.closePath();
 };
-const molde = (C, R, s) => { // tabuleiro vazio: só o formato das peças, sem o desenho
-  const n = document.createElement('canvas'); n.width = IW; n.height = IH; const x = n.getContext('2d'); x.lineWidth = 7; x.lineJoin = 'round'; x.strokeStyle = '#8fa9b5';
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { contorno(x, C, R, s, r, c, c * IW / C, r * IH / R); x.fillStyle = (r + c) % 2 ? '#dcebf1' : '#fff'; x.fill(); x.stroke() }
-  return n;
-};
 const recorta = (img, C, R, s, r, c) => {
   const w = IW / C, h = IH / R, m = Math.min(w, h) * .25, n = document.createElement('canvas'); n.width = w + 2 * m; n.height = h + 2 * m;
   const x = n.getContext('2d'); contorno(x, C, R, s, r, c, m, m);
@@ -76,11 +71,11 @@ const arruma = () => { // tabuleiro o maior possível, bandeja ao lado (deitado)
   let k = 0, l = 1; for (let c = 1; c <= n; c++) { const e = Math.min(1, T[2] / c / pw, T[3] / Math.ceil(n / c) / ph); if (e > k + .001) { k = e; l = c } }
   const li = Math.ceil(n / l), by = deitado ? (H - bh) / 2 : 4, bx = deitado ? 4 : (W - bw) / 2;
   geo = { C, R, bx, by, cw, ch, m, k, vagas: Array.from({ length: n }, (_, i) => [T[0] + T[2] * (i % l + .5) / l, T[1] + T[3] * (Math.floor(i / l) + .5) / li]) };
-  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
+  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;--c:${C};--r:${R}`;
   pecas.forEach(poe);
 };
 const monta = async m => {
-  abre('mesa-q'); const eu = vez; mesa = m; guarda(); $('#campo').innerHTML = `<div id="quadro"><img alt="" src="img/${m.id}-cor.webp"></div>`; $('#quadro').prepend(molde(...NIVEIS[m.nv], m.s)); pecas = []; arruma();
+  abre('mesa-q'); const eu = vez; mesa = m; guarda(); $('#campo').innerHTML = `<div id="quadro"><img alt="" src="img/${m.id}-cor.webp"></div>`; pecas = []; arruma();
   let img; try { img = await imagem(m.id) } catch { if (eu === vez) abre('quebra'); return }
   if (eu !== vez) return;
   const [C, R] = NIVEIS[m.nv];
