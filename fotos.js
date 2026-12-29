@@ -2,6 +2,7 @@
 // troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala.
 const FOTOS = [
   { id: 'rex3', troca: 'rex2' },
+  { id: 'braquio3', troca: 'braquio2' },
 ];
 for (const f of FOTOS) {
   const i = DINOS.findIndex(d => d.id === f.troca), velho = DINOS[i], novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };

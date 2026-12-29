@@ -1,6 +1,6 @@
 """Prepara um par de desenhos (linhas + pintado) para o jogo. Uso: python3 importa.py linhas.png pintado.png id
 Ajustes por desenho ficam em desenhos/ajustes.json, em coordenadas do papel de 1600x1200:
-  bicho: pontos dentro do dinossauro pintado | ceu / chao: pontos brancos a colorir no cartão | fecha: linhas extras [[x,y],[x,y]]"""
+  bicho: pontos dentro do dinossauro pintado | fora: vãos entre as patas | traco: grossura do contorno | ceu / chao: pontos brancos a colorir no cartão | fecha: linhas extras [[x,y],[x,y]]"""
 import sys, json, os
 import numpy as np
 from PIL import Image, ImageDraw
@@ -21,7 +21,7 @@ Image.fromarray((np.round(g / 17) * 17).astype('uint8')).quantize(16).save(f'{aq
 c = np.asarray(papel(fc)).copy(); escuro = c.max(2) < 95; lab, n = nd.label(~escuro)
 def regioes(pts): return np.isin(lab, [lab[y, x] for x, y in pts if lab[y, x]])
 bicho = regioes(aj['bicho']); perto = nd.distance_transform_edt(~bicho) < aj.get('traco', 21)
-m = nd.binary_fill_holes(bicho | (escuro & perto)); m = nd.binary_opening(m, iterations=4)
+m = nd.binary_fill_holes(bicho | (escuro & perto)); m &= ~nd.binary_dilation(regioes(aj.get('fora', [])), iterations=2); m = nd.binary_opening(m, iterations=4)
 al = nd.gaussian_filter(m.astype(float), 1.2); al = (np.clip(al * 1.6 - .5, 0, 1) * 255).astype('uint8')
 so = Image.fromarray(np.dstack([c, al])); x0, y0, x1, y1 = Image.fromarray(al).getbbox(); so = so.crop((x0 - 8, y0 - 8, x1 + 8, y1 + 8)); so.thumbnail((720, 720), Image.LANCZOS)
 so.save(f'{aqui}/docs/img/{nome}-so.webp', quality=86, method=6)
