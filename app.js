@@ -63,6 +63,8 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
   } catch {}
 };
 const snd = {
+  tambor: n => { tone(n % 2 ? 150 : 105, 45, .2, 'triangle'); tone(n % 2 ? 420 : 300, 120, .04, 'square') },
+  dor: () => [330, 294, 233].forEach((f, i) => tone(f, f * .92, .3, 'triangle', i * .28)),
   nhac: () => [0, .17, .34].forEach(a => { tone(260, 90, .08, 'square', a); tone(900, 300, .04, 'triangle', a + .03) }),
   moeda: () => { tone(1320, 1320, .09, 'triangle'); tone(1760, 1760, .28, 'triangle', .08) },
   bolha: () => tone(500 + Math.random() * 500, 1100 + Math.random() * 500, .07),

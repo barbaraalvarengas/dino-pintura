@@ -1,1 +1,2 @@
-module.exports=async p=>{for(let i=0;i<5;i++){const q=await p.locator('#ovao').boundingBox();await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2).catch(()=>p.mouse.click(q.x+q.width/2,q.y+q.height/2));await p.waitForTimeout(150)}await p.waitForTimeout(1800)};
+// bate no ovo até ele abrir (com o computador ocupado, uma batida pode cair no meio da outra e não valer)
+module.exports=async p=>{for(let i=0;i<14&&!await p.isVisible('#segue');i++){if(i<5||i%2){const q=await p.locator('#ovao').boundingBox().catch(()=>null);if(q)await p.touchscreen.tap(q.x+q.width/2,q.y+q.height/2).catch(()=>p.mouse.click(q.x+q.width/2,q.y+q.height/2))}await p.waitForTimeout(i<4?150:500)}await p.waitForTimeout(700)};

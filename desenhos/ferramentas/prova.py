@@ -1,10 +1,12 @@
 # Loja do Meu Dino: experimenta os acessórios nos 13 dinossauros (gera prova.png na raiz, não vai para o projeto)
-# TOPO: onde assenta o chapéu; PESCOCO: centro do que vai no pescoço. x, y (% do desenho), largura (% da largura), giro. OLHO: x, y, tamanho do olho, lado do focinho (-1 esquerda)
+# As posições ficam em loja.js (TOPO, PESCOCO, CAPACETE) e bicho.js (TIPOS: olho). Com --capacete, prova só o capacete. TOPO: onde assenta o chapéu; PESCOCO: centro do que vai no pescoço. x, y (% do desenho), largura (% da largura), giro.
 import os
 from PIL import Image
-TOPO=dict(rex3=(66,5,36,4),braquio3=(23,3,30,-4),trice3=(71,6,26,0),estego3=(85,37,19,4),ptero3=(49,21,19,-14),anquilo3=(18,33,24,-8),parassauro3=(18,18,22,-22),espino3=(25,15,20,0),paqui3=(23,4,30,0),raptor3=(20,4,25,0),plesio3=(18,5,21,0),diplodoco=(18.5,3,20,0),alossauro=(19,8,20,0))
-PESCOCO=dict(rex3=(67,50,24,0),braquio3=(23,33,24,0),trice3=(70,75,18,0),estego3=(79,60,13,0),ptero3=(50,56,13,0),anquilo3=(23,75,16,0),parassauro3=(23,45,17,0),espino3=(31,43,15,0),paqui3=(26,51,19,0),raptor3=(29,37,16,0),plesio3=(25,40,14,0),diplodoco=(9,30,16,0),alossauro=(29,33,15,0))
-OLHO=dict(rex3=(67.6,17.2,6,1),braquio3=(23.5,11.2,5,-1),trice3=(76,45,4.8,1),estego3=(85,44.8,4.6,1),ptero3=(51.5,31,4.9,-1),anquilo3=(20.5,48,4.7,-1),parassauro3=(21.8,23.5,5,-1),espino3=(26.3,20.5,3.9,-1),paqui3=(21.8,29,5.2,-1),raptor3=(23,10.8,4.4,-1),plesio3=(18.8,14.2,4.2,-1),diplodoco=(18,9,4.2,1),alossauro=(20.7,15,3.6,-1))
+import json,subprocess
+_=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('loja.js','utf8').replace(/^const (XAROPE|TERMOMETRO).*$/gm,'').replace('fig: XAROPE','');console.log(JSON.stringify(new Function(s+';return LOJA')()))"]))
+import re,sys
+OLHO={k:(float(x),float(y),float(r),1 if float(b)>float(x) else -1) for k,b,x,y,r in re.findall(r"(\w+): \{ boca: \[([\d.]+), [\d.]+\], olho: \[([\d.]+), ([\d.]+)\], r: ([\d.]+)",open('bicho.js').read())}
+TOPO,PESCOCO,CAPACETE=_['TOPO'],_['PESCOCO'],_['CAPACETE']
 def poe(P,a,nome,x,y,w,g,ax,ay,espelha=False):  # ax, ay: ponto do acessório (0 a 1) que cai em x, y
     h=Image.open(f'docs/img/loja-{nome}.webp')
     if espelha: h=h.transpose(Image.FLIP_LEFT_RIGHT)
@@ -14,6 +16,8 @@ if __name__=='__main__':
     o=Image.new('RGB',(1500,960),'#a9e0f7')
     for i,n in enumerate(TOPO):
         a=Image.open(f'docs/img/{n}-so.webp').convert('RGBA'); P=Image.new('RGBA',(a.width+600,a.height+800)); P.paste(a,(300,400),a)
+        if '--capacete' in sys.argv:
+            x,y,w=CAPACETE[n]; poe(P,a,'astronauta',x,y,w,0,.5,.51); P=P.crop(P.getbbox()); P.thumbnail((290,310)); o.paste(P,(i%5*300+5,i//5*320+5),P); continue
         x,y,w,g=PESCOCO[n]; k=['gravata','cachecol','medalha'][i%3]; poe(P,a,k,x,y,w*dict(gravata=1,cachecol=1.15,medalha=.8)[k],g,.5,dict(gravata=.5,cachecol=.3,medalha=.1)[k])
         x,y,r,l=OLHO[n]; k=['redondos','sol','estrela'][(i//3+i)%3]; poe(P,a,k,x,y,r*5.4,0,.25 if l>0 else .75,.5)
         P=P.crop(P.getbbox()); P.thumbnail((290,310)); o.paste(P,(i%5*300+5,i//5*320+5),P)

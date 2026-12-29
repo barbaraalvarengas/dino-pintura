@@ -50,11 +50,12 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 ### Prompt pintado
 > Agora pinte exatamente este mesmo desenho. Não redesenhe e não acrescente nenhuma linha ou parte: mantenha tudo idêntico, inclusive o cenário, com os mesmos contornos pretos grossos. Cores alegres e lisas, sem sombra, degradê ou textura. Pinte tudo, inclusive o céu e o chão. O dinossauro deve ter uma cor bem diferente do cenário. Mesmo tamanho de imagem, em PNG.
 
-## Em andamento: loja do Meu Dino
-Loja dentro do Meu Dino, paga com as moedinhas. Tudo se compra uma vez e fica para sempre, menos comida. Os desenhos chegam em folhas de 6 itens: `desenhos/ferramentas/loja.py` recorta em `docs/img/loja-<nome>.webp`. Preços sugeridos, ainda não confirmados por quem pediu:
-- **Cantinho** (arrasta e deixa onde quiser; desenhos prontos): flores 8, caminha 15, balanco 20, piscina 20, escorregador 25, casinha 40. Caminha: dorme nela. Balanço, piscina e escorregador dão alegria.
-- **Chapéus** (desenhos prontos: bone, festa, cowboy, pirata, astronauta, coroa; posição em cada dino: `TOPO` em `desenhos/ferramentas/prova.py`; o vidro do astronauta é transparente e o capacete deve cobrir a cabeça inteira): boné 8, festa 8, cowboy 12, pirata 15, astronauta 20, coroa 30.
-- **Óculos e pescoço** (desenhos prontos: redondos, sol, estrela, gravata, cachecol, medalha; posições: `OLHO` e `PESCOCO` em `desenhos/ferramentas/prova.py`): redondos 8, sol 10, estrela 12, gravata-borboleta 8, cachecol 10, medalha 20.
-- **Comidas especiais** (enchem mais e dão alegria; a simples continua 1): espetinho 3, camarão 3, melancia 3, sorvete 4, pizza 5, bolo 6. Os três últimos, todos comem.
-- **Brinquedos**: bolhas 10, bola de futebol 12, pipa 12, ursinho 15, tambor 15, skate 25.
-- **Cenários** (uma imagem cada; o campo é de graça): praia 20, floresta 25, neve 25, fundo do mar 30, vulcão 30, espaço 40.
+## Loja do Meu Dino
+- Catálogo, preços e posições no corpo: `loja.js`. Tela, provador, despensa, brinquedos, quintal e doença: `bicho.js`. Estado em `dino.loja` (`tem`, `usa`, `quintal`, `despensa`, `cenario`), separado de `dino.bicho`.
+- O primeiro toque mostra (e veste no provador), o segundo compra. Comida que ele não gosta não é cobrada. Tudo é para sempre, menos comida e remédio.
+- Doces (`doce: true`: sorvete e bolo) somam em `m.doce`, que baixa com comida de verdade e com o tempo (1 a cada 3 h). Três seguidos: `m.doente`, só passa com o remédio (4 moedinhas). No segundo doce ele avisa. Nunca morre.
+- Folha nova de 6 itens: `desenhos/ferramentas/loja.py` recorta em `docs/img/loja-<nome>.webp`; depois acrescente em `loja.js`. Chapéus, óculos e afins: confira nos 13 dinossauros com `desenhos/ferramentas/prova.py` (`--capacete` para o capacete). Os vidros dos óculos redondos e do capacete foram deixados transparentes à parte: não recorte de novo por cima.
+- Os cenários são **passeios**: a casa dele é a selva (`LOJA.LAR`, de graça) e só lá aparecem as coisas do quintal; nos outros há o botão CASA. Cenário novo: salve a imagem 4:3 em `docs/img/cena-<nome>.webp` e acrescente em `poe('cenario', ...)`. Prontos: praia 20, parque, neve e cachoeira 25, vulcão 30. Sugeridos, ainda sem imagem: fundo do mar 30, espaço 40.
+- As roupas usam a classe `roupa` (`peca` é do quebra-cabeça).
+- Teste: `loja:largura:altura:dino:parte` (a: comprar, vestir, comer, adoecer; b: brinquedos, quintal, cenário).
+- Barra de cuidados: modelo D (barra branca, figura solta e risquinho colorido), escolhido entre quatro. Ideia seguinte, ainda não pedida em definitivo: cômodos no estilo do Pou (cozinha, banheiro, quarto, sala de brinquedos), um por cuidado; aguardando as imagens.
