@@ -1,11 +1,11 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, speak, abre, mix } = Dino;
-const NIVEIS = [[4, 2], [4, 3], [5, 4], [6, 5]], SOMBRA = [.36, .24, .13, .05]; // colunas x linhas; força do desenho de fundo
+const NIVEIS = [[4, 2], [4, 3], [5, 4], [6, 5]]; // colunas x linhas
 const IW = 1600, IH = 1200, FIGURAS = PAGINAS.filter(d => d.foto); // tamanho interno da figura; só as já coloridas
 const imagem = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/${id}-cor.webp` });
 const lista = k => { try { return JSON.parse(ls.get(k)) || [] } catch { return [] } };
 let nv = Math.min(NIVEIS.length - 1, Math.max(0, parseInt(ls.get('dino.q.nv'), 10) || 0));
-let mesa = null, pecas = [], pega = null, vez = 0, relogio, espia, geo = null;
+let mesa = null, pecas = [], pega = null, vez = 0, relogio, geo = null;
 
 /* ---------- recorte das peças ---------- */
 // o encaixe entre duas peças é sempre o mesmo para as duas: um lado sai, o outro entra
@@ -40,8 +40,8 @@ imagem('rex3').then(i => { // figura do botão, na tela inicial
 }).catch(() => {});
 const menu = () => {
   $('#pecas').innerHTML = NIVEIS.map(([c, r], i) => `<button data-i="${i}" aria-pressed="${i === nv}" aria-label="${c * r} peças">${c * r}</button>`).join('');
-  const f = lista('dino.q.feitos');
-  $('#figuras').innerHTML = FIGURAS.map(d => `<button data-d="${d.id}" aria-label="${d.fala}">${capa(d)}${f.includes(d.id + ':' + nv) ? `<i>${STICKERS.estrela}</i>` : ''}<b>${d.nome}</b></button>`).join('');
+  const f = lista('dino.q.feitos'); // clarinha até montar (em qualquer nível); a estrela é do nível escolhido
+  $('#figuras').innerHTML = FIGURAS.map(d => `<button data-d="${d.id}"${f.some(k => k.startsWith(d.id + ':')) ? '' : ' class="falta"'} aria-label="${d.fala}">${capa(d)}${f.includes(d.id + ':' + nv) ? `<i>${STICKERS.estrela}</i>` : ''}<b>${d.nome}</b></button>`).join('');
 };
 $('#pecas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nv = +b.dataset.i; ls.set('dino.q.nv', nv); snd.tap(); menu() });
 $('#figuras').addEventListener('click', e => {
@@ -49,7 +49,7 @@ $('#figuras').addEventListener('click', e => {
   monta({ id: d.id, nv, s: Math.floor(Math.random() * 1e9), ordem: mix([...Array(c * r).keys()]), ok: [] });
 });
 $('#sair-q').addEventListener('click', () => { snd.tap(); abre('quebra') });
-const antes = Dino.aoAbrir; Dino.aoAbrir = v => { antes?.(v); vez++; clearTimeout(relogio); clearTimeout(espia); pega = null; if (v === 'quebra') menu(); if (v !== 'mesa-q') { $('#campo').innerHTML = ''; pecas = []; mesa = null } };
+const antes = Dino.aoAbrir; Dino.aoAbrir = v => { antes?.(v); vez++; clearTimeout(relogio); pega = null; if (v === 'quebra') menu(); if (v !== 'mesa-q') { $('#campo').innerHTML = ''; pecas = []; mesa = null } };
 
 /* ---------- mesa ---------- */
 const guarda = () => ls.set('dino.q.mesa', mesa && JSON.stringify(mesa));
@@ -68,7 +68,7 @@ const arruma = () => { // tabuleiro o maior possível, bandeja ao lado (deitado)
   let k = 0, l = 1; for (let c = 1; c <= n; c++) { const e = Math.min(1, T[2] / c / pw, T[3] / Math.ceil(n / c) / ph); if (e > k + .001) { k = e; l = c } }
   const li = Math.ceil(n / l), by = deitado ? (H - bh) / 2 : 4, bx = deitado ? 4 : (W - bw) / 2;
   geo = { C, R, bx, by, cw, ch, m, k, vagas: Array.from({ length: n }, (_, i) => [T[0] + T[2] * (i % l + .5) / l, T[1] + T[3] * (Math.floor(i / l) + .5) / li]) };
-  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;--f:${SOMBRA[mesa.nv]}`;
+  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;--c:${C};--r:${R}`;
   pecas.forEach(poe);
 };
 const monta = async m => {
@@ -87,7 +87,7 @@ $('#campo').addEventListener('pointerdown', e => {
   const alvo = e.target.closest('.peca'), solta = Dino.palm(e); if (!alvo || solta || e.button > 0) return;
   if (pega) { if (e.pointerType !== 'pen' || pega.tipo !== 'touch') return; larga(true) } // a caneta vale mais que a mão
   const p = pecas.find(p => p.n === alvo); if (!p || p.ok) return;
-  pega = { p, id: e.pointerId, tipo: e.pointerType, xy: onde(e) }; p.n.classList.add('mao'); snd.tap(); poe(p);
+  pega = { p, id: e.pointerId, tipo: e.pointerType, xy: onde(e) }; p.n.classList.add('mao'); $('#quadro').classList.remove('ver'); snd.tap(); poe(p);
 });
 window.addEventListener('pointermove', e => { if (pega?.id === e.pointerId) { pega.xy = onde(e); poe(pega.p) } });
 const larga = volta => {
@@ -99,12 +99,12 @@ const larga = volta => {
   poe(p); if (p.ok && pecas.every(p => p.ok)) fim();
 };
 for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (pega?.id === e.pointerId) larga(t === 'pointercancel') });
-$('#espia').addEventListener('click', () => { const q = $('#quadro'); if (!q || !mesa) return; snd.tap(); q.classList.add('ver'); clearTimeout(espia); espia = setTimeout(() => q.classList.remove('ver'), 2500) });
+$('#espia').addEventListener('click', () => { const q = $('#quadro'); if (!q || !mesa) return; snd.tap(); q.classList.toggle('ver') }); // fica até ele pegar uma peça (ou tocar no olho de novo)
 
 /* ---------- terminou ---------- */
 const fim = () => {
   const d = FIGURAS.find(d => d.id === mesa.id), k = mesa.id + ':' + mesa.nv, f = lista('dino.q.feitos'); if (!f.includes(k)) ls.set('dino.q.feitos', JSON.stringify([...f, k]));
-  ls.set('dino.q.mesa', null); clearTimeout(espia); $('#quadro').classList.add('pronto');
+  ls.set('dino.q.mesa', null); $('#quadro').classList.remove('ver'); $('#quadro').classList.add('pronto');
   const festa = Dino.ganhou(() => abre('quebra')); snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
 };
 
