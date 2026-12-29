@@ -14,7 +14,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 |---|---|
 | `index.src.html` | telas e CSS |
 | `app.js` | memória, som, pintura, álbum, toques da Pencil |
-| `palavras.js`, `palavras-dados.js` | tela inicial, coleção, ovo do martelinho, Palavrinhas |
+| `palavras.js`, `palavras-dados.js`, `palavras-novas.js` | tela inicial, coleção, ovo do martelinho, Palavrinhas |
 | `memoria.js`, `contas.js`, `quebra.js` | os outros jogos |
 | `bicho.js` | Meu Dino, o bichinho virtual: escolher, pintar, ovo do martelinho, nome e cuidados. Estado em `dino.bicho`; a pintura é a obra `bicho` do IndexedDB (não aparece no álbum). Nunca morre nem foge. Espécie nova: rode `desenhos/ferramentas/bicho.py` (gera `-bicho.png`) e marque boca, olho e comida em `TIPOS` |
 | moedinhas (`palavras.js`: `ganha`, `gasta`, `dino.moedas`) | 1 por acerto no Palavrinhas e nas Continhas; Memória e Quebra-cabeça pagam pelo tamanho. No Meu Dino, cada comida e cada banho custam 1; o resto é de graça |

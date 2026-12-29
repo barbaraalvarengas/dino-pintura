@@ -90,7 +90,7 @@ const proxima = () => {
   const pool = WORDS.filter(w => w.n <= nivel && !recentes.includes(w.t)), novas = pool.filter(w => w.n === nivel);
   const fonte = novas.length && Math.random() < .75 ? novas : pool;
   atual = fonte[Math.floor(Math.random() * fonte.length)];
-  recentes = [...recentes, atual.t].slice(-5); erros = 0; livre = true; vez++; ovo(); comecou();
+  recentes = [...recentes, atual.t].slice(-20); erros = 0; livre = true; vez++; ovo(); comecou();
   (modo === 'ler' ? ler : montar)();
 };
 const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva antes da festa
