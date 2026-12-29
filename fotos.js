@@ -11,6 +11,7 @@ const FOTOS = [
   { id: 'parassauro3', troca: 'parassauro' },
   { id: 'espino3', troca: 'espino' },
   { id: 'paqui3', troca: 'paqui' },
+  { id: 'raptor3', troca: 'raptor' },
 ];
 for (const f of FOTOS) {
   const i = DINOS.findIndex(d => d.id === f.troca), velho = DINOS[i], novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };
