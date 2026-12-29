@@ -125,7 +125,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #relogio{display:flex;align-items:center;gap:6px;margin-left:auto;align-self:center;height:clamp(44px,7vw,60px);padding:4px 12px 4px 6px;background:#fff;border:4px solid var(--ink);border-radius:clamp(12px,2.6vw,22px);box-shadow:0 5px 0 var(--ink);font-size:clamp(14px,2.2vw,22px);white-space:nowrap;flex:none}#relogio svg{width:clamp(26px,4vw,38px);height:clamp(26px,4vw,38px);flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 #maquina{position:fixed;inset:0;z-index:20;background:#3b3a68;color:#fff;overflow:auto;touch-action:none;text-align:center}#maquina[hidden],#falta[hidden]{display:none}body.maq{background:#3b3a68!important}
 #maquina-caixa{min-height:100%;box-sizing:border-box;padding:2vh 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px)}#maquina h2{margin:0;color:#fff;font-size:clamp(24px,4.6vw,46px);line-height:1.1}#maquina p{margin:0;font-size:20px}
-.maqui{position:relative;box-sizing:border-box;width:min(76vw,46vh);background:var(--coral);border:5px solid var(--ink);border-radius:32px;box-shadow:0 9px 0 var(--ink);padding:2vh 2.4vh;display:flex;flex-direction:column;gap:1.6vh;align-items:center}.maqui.ganhou{animation:pula .7s}
+.maqui{position:relative;box-sizing:border-box;width:min(76vw,46vh);background:var(--coral);border:5px solid var(--ink);border-radius:32px;box-shadow:0 9px 0 var(--ink);padding:2vh 2.4vh;display:flex;flex-direction:column;gap:1.6vh;align-items:center}.maqui.ganhou{animation:pula .7s}.maqui.ganhou .visor{animation:pisca .22s 6 alternate}@keyframes pisca{to{background:#ffc93c;color:var(--ink)}}.maqui.gira{animation:sacode .12s linear infinite alternate}@keyframes sacode{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 .visor{width:100%;background:#1d2b26;color:#8dff9c;border:4px solid var(--ink);border-radius:14px;font-size:min(6vh,12vw);line-height:1.35;font-weight:800}.janela{position:relative;box-sizing:border-box;width:100%;height:17vh;background:#c9ecf5;border:4px solid var(--ink);border-radius:14px;padding:4px}.janela svg{width:100%;height:100%}
 .fenda{width:46%;background:#ffc93c;border:4px solid var(--ink);border-radius:12px;padding:1.3vh 12%;box-sizing:border-box}.fenda i{display:block;height:8px;border-radius:4px;background:var(--ink)}
 .zzz{position:absolute;right:12%;top:2%;color:#3b3a68;font-weight:800}.zzz i{font-style:normal;font-size:min(4vh,30px);display:inline-block;animation:corre 1.1s ease-in-out infinite alternate}.zzz i:nth-child(2){animation-delay:.3s}.zzz i:nth-child(3){animation-delay:.6s;font-size:min(6vh,44px)}
@@ -611,7 +611,11 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
   } catch {}
 };
-const snd = { toc: n => { tone(210 + n * 45, 80, .1, 'square'); tone(900 + n * 120, 300, .05, 'triangle', .01) }, crac: () => { for (let i = 0; i < 5; i++) tone(500 + Math.random() * 900, 120, .06, 'square', i * .035) }, pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
+const snd = {
+  ficha: () => { tone(2100, 2000, .09, 'triangle'); tone(2700, 2600, .3, 'triangle', .07); [0, .16, .27, .35].forEach((a, i) => tone(1500 - i * 170, 1100 - i * 150, .06, 'square', .2 + a)) }, // a moeda bate e desce rolando
+  sobe: p => { tone(420 + p * 700, 470 + p * 760, .055, 'square'); tone(1500, 900, .02, 'triangle', .035) }, // um minuto a mais (p de 0 a 1)
+  premio: () => { [784, 988, 1175, 1568, 1175, 1568, 1976].forEach((f, i) => tone(f, f, .16, 'triangle', i * .085)); for (let i = 0; i < 9; i++) tone(2200 + (i % 3) * 380, 2100 + (i % 3) * 380, .1, 'triangle', .62 + i * .06) }, // sininhos e moedinhas
+  toc: n => { tone(210 + n * 45, 80, .1, 'square'); tone(900 + n * 120, 300, .05, 'triangle', .01) }, crac: () => { for (let i = 0; i < 5; i++) tone(500 + Math.random() * 900, 120, .06, 'square', i * .035) }, pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
 const speak = t => {
   if (mute || !window.speechSynthesis) return;
   try {
@@ -1542,10 +1546,19 @@ window.addEventListener('pagehide', guarda);
 /* ---------- colocar a ficha: arrastar ou só tocar ---------- */
 const coloca = n => {
   const k = fichas[+n.dataset.i]; if (!k || pondo) return;
-  pondo = true; fichas.splice(+n.dataset.i, 1); resta += VALE; manha = false; avisou = false; guarda(); // salva antes da animação
+  const de = Math.ceil(resta / 60); pondo = true; fichas.splice(+n.dataset.i, 1); resta += VALE; manha = false; avisou = false; guarda(); // salva antes da animação
   const f = $('#maquina .fenda').getBoundingClientRect(), s = n.querySelector('svg'), r = s.getBoundingClientRect(), x = f.left + f.width / 2 - r.left - r.width / 2, y = f.top + f.height / 2 - r.top - r.height / 2;
   n.classList.add('indo'); s.animate?.([{ transform: 'none' }, { transform: `translate(${x}px,${y}px)`, offset: .7 }, { transform: `translate(${x}px,${y}px) scaleX(.05)` }], { duration: 600, easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(() => { pondo = false; snd.yay(); speak(`${FICHAS[k][3]} Mais ${VALE / 60} minutos!`); if (!t.hidden) { mostra('maquina'); $('#maquina .maqui').classList.add('ganhou') } }, 620);
+  setTimeout(() => { // a ficha entrou: o visor sobe de minuto em minuto
+    snd.ficha(); n.style.visibility = 'hidden'; $('#maquina .maqui')?.classList.add('gira');
+    const ate = Math.ceil(resta / 60); let m = de;
+    setTimeout(function sobe() {
+      if (m < ate) { m++; const v = $('#maquina .visor'); if (v) v.textContent = m + ' min'; snd.sobe(1 - (ate - m) / (ate - de)); setTimeout(sobe, 75); return }
+      pondo = false; snd.premio(); relogio();
+      if (!t.hidden && t.className === 'maquina') { mostra('maquina'); $('#maquina .maqui').classList.add('ganhou') }
+      setTimeout(() => { if (!pondo) speak(`${FICHAS[k][3]} Mais ${VALE / 60} minutos!`) }, 1200);
+    }, 550);
+  }, 620);
 };
 const larga = () => { clearTimeout(dedo); $('#porta')?.classList.remove('on') };
 t.addEventListener('pointerdown', e => {

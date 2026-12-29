@@ -47,10 +47,19 @@ window.addEventListener('pagehide', guarda);
 /* ---------- colocar a ficha: arrastar ou só tocar ---------- */
 const coloca = n => {
   const k = fichas[+n.dataset.i]; if (!k || pondo) return;
-  pondo = true; fichas.splice(+n.dataset.i, 1); resta += VALE; manha = false; avisou = false; guarda(); // salva antes da animação
+  const de = Math.ceil(resta / 60); pondo = true; fichas.splice(+n.dataset.i, 1); resta += VALE; manha = false; avisou = false; guarda(); // salva antes da animação
   const f = $('#maquina .fenda').getBoundingClientRect(), s = n.querySelector('svg'), r = s.getBoundingClientRect(), x = f.left + f.width / 2 - r.left - r.width / 2, y = f.top + f.height / 2 - r.top - r.height / 2;
   n.classList.add('indo'); s.animate?.([{ transform: 'none' }, { transform: `translate(${x}px,${y}px)`, offset: .7 }, { transform: `translate(${x}px,${y}px) scaleX(.05)` }], { duration: 600, easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(() => { pondo = false; snd.yay(); speak(`${FICHAS[k][3]} Mais ${VALE / 60} minutos!`); if (!t.hidden) { mostra('maquina'); $('#maquina .maqui').classList.add('ganhou') } }, 620);
+  setTimeout(() => { // a ficha entrou: o visor sobe de minuto em minuto
+    snd.ficha(); n.style.visibility = 'hidden'; $('#maquina .maqui')?.classList.add('gira');
+    const ate = Math.ceil(resta / 60); let m = de;
+    setTimeout(function sobe() {
+      if (m < ate) { m++; const v = $('#maquina .visor'); if (v) v.textContent = m + ' min'; snd.sobe(1 - (ate - m) / (ate - de)); setTimeout(sobe, 75); return }
+      pondo = false; snd.premio(); relogio();
+      if (!t.hidden && t.className === 'maquina') { mostra('maquina'); $('#maquina .maqui').classList.add('ganhou') }
+      setTimeout(() => { if (!pondo) speak(`${FICHAS[k][3]} Mais ${VALE / 60} minutos!`) }, 1200);
+    }, 550);
+  }, 620);
 };
 const larga = () => { clearTimeout(dedo); $('#porta')?.classList.remove('on') };
 t.addEventListener('pointerdown', e => {
