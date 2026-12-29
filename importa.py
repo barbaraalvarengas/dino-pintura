@@ -18,6 +18,7 @@ l = papel(fl).convert('L'); d = ImageDraw.Draw(l)
 for a in aj.get('fecha', []): d.line([tuple(p) for p in a], fill=0, width=15, joint='curve')
 g = np.clip((np.asarray(l).astype(float) - 30) * 255 / 205, 0, 255)
 Image.fromarray((np.round(g / 17) * 17).astype('uint8')).quantize(16).save(f'{aqui}/docs/img/{nome}-linha.png', optimize=True)
+Image.open(f'{aqui}/docs/img/{nome}-linha.png').convert('L').resize((800, 600), Image.LANCZOS).quantize(16).save(f'{aqui}/docs/img/{nome}-mini.png', optimize=True)  # cartão em branco
 # pintado: regiões separadas pelas linhas escuras
 c = np.asarray(papel(fc)).copy(); escuro = c.max(2) < 95; lab, n = nd.label(~escuro)
 def regioes(pts): return np.isin(lab, [lab[y, x] for x, y in pts if lab[y, x]])

@@ -121,6 +121,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 /* no iPad pode sobrar uma faixa embaixo da tela, onde aparece a cor do body: ela acompanha cada jogo */
 [data-view=inicio],[data-view=quadros],[data-view=palavras],[data-view=memoria],[data-view=contas],[data-view=quebra],[data-view=pintar]{background:var(--jungle)}[data-view=jogo]{background:#ffe9a8}[data-view=mesa-mem]{background:#dccff7}[data-view=conta],[data-view=mesa-q]{background:#c9ecf5}
 body[data-view]:has(#nasceu:not([hidden])){background:var(--coral)}
+#dinos>div{position:relative}#dinos [data-d]{width:100%}#dinos .nova{position:absolute;top:10px;right:10px;width:58px;height:58px;padding:9px;border-width:4px;border-radius:50%;background:var(--sun);box-shadow:0 4px 0 var(--ink)}#dinos .nova svg{aspect-ratio:1;height:100%;fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">

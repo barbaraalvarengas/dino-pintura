@@ -317,11 +317,16 @@ const gallery = async () => {
   const all = (await store.all().catch(() => [])).sort((a, b) => b.t - a.t);
   $('#obras').innerHTML = all.map(o => `<div class="obra"><button data-id="${o.id}" aria-label="Continuar pintura"><img alt="" src="${o.thumb}"></button><button class="lixo" data-del="${o.id}" aria-label="Segure para apagar"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('');
   $('#galeria').hidden = !all.length;
+  // cada cartão mostra a última pintura dele; sem pintura, só as linhas
+  $('#dinos').innerHTML = PAGINAS.map(d => { const o = all.find(o => o.dino === d.id); return `<div><button data-d="${d.id}"${o ? ` data-obra="${o.id}"` : ''}>${o ? `<img alt="" src="${o.thumb}">` : capaBranca(d)}<b>${d.nome}</b></button>${o ? `<button class="nova" data-nova="${d.id}" aria-label="Pintar ${d.nome} de novo, em uma folha nova"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12.500 11.500v6M9.500 14.500h6"/></svg></button>` : ''}</div>` }).join('');
 };
 const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
 $('#casa').addEventListener('click', () => { snd.tap(); home() });
-$('#dinos').innerHTML = PAGINAS.map(d => `<button data-d="${d.id}">${capa(d)}<b>${d.nome}</b></button>`).join('');
-$('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
+$('#dinos').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === (b.dataset.d || b.dataset.nova)); snd.tap(); speak(d.fala);
+  const r = b.dataset.obra && await store.get(b.dataset.obra).catch(() => null); // já pintou: continua a mesma
+  await open(r || { id: 'o' + Date.now(), dino: d.id }); if (r) ls.set('dino.aberta', r.id);
+});
 $('#obras').addEventListener('click', async e => { const b = e.target.closest('[data-id]'); if (!b) return; snd.tap(); const r = await store.get(b.dataset.id); if (r) { await open(r); ls.set('dino.aberta', r.id) } });
 let hold; const letGo = () => { clearTimeout(hold); document.querySelectorAll('.lixo.on').forEach(n => n.classList.remove('on')) };
 $('#obras').addEventListener('pointerdown', e => { const b = e.target.closest('.lixo'); if (!b) return; b.classList.add('on'); hold = setTimeout(async () => { await store.del(b.dataset.del); snd.undo(); gallery() }, 1500) });

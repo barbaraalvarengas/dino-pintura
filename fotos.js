@@ -1,4 +1,4 @@
-// Desenhos prontos (imagens em docs/img): <id>-linha.png para pintar, <id>-cor.webp no cartão, <id>-so.webp só o bicho.
+// Desenhos prontos (imagens em docs/img): <id>-linha.png para pintar, <id>-mini.png no cartão ainda sem pintar, <id>-cor.webp no quebra-cabeça, <id>-so.webp só o bicho.
 // troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala. As cenas (festa etc.) só aparecem na Pintura.
 const FOTOS = [
   { id: 'rex3', troca: 'rex2' },
@@ -25,4 +25,5 @@ for (const f of FOTOS) {
   ANTIGOS.push(velho); PAGINAS[PAGINAS.indexOf(velho)] = novo;
   if (DINOS.includes(velho)) DINOS[DINOS.indexOf(velho)] = novo;
 }
+const capaBranca = d => d.foto ? `<img alt="" src="img/${d.id}-mini.png">` : dinoSVG(d, false);
 const capa = d => d.foto ? `<img alt="" src="img/${d.id}-cor.webp">` : dinoSVG(d, true);
