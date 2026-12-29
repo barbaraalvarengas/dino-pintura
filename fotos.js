@@ -1,5 +1,5 @@
 // Desenhos prontos (imagens em docs/img): <id>-linha.png para pintar, <id>-mini.png no cartão ainda sem pintar, <id>-cor.webp no quebra-cabeça, <id>-so.webp só o bicho.
-// troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala. As cenas (festa etc.) só aparecem na Pintura.
+// troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de fala (o nome completo). As cenas (festa etc.) só aparecem na Pintura.
 const FOTOS = [
   { id: 'rex3', troca: 'rex2' },
   { id: 'braquio3', troca: 'braquio2' },
@@ -13,8 +13,8 @@ const FOTOS = [
   { id: 'paqui3', troca: 'paqui' },
   { id: 'raptor3', troca: 'raptor' },
   { id: 'plesio3', troca: 'plesio' },
-  { id: 'diplodoco', nome: 'DIPLO', fala: 'Diplodoco' },
-  { id: 'alossauro', nome: 'ALO', fala: 'Alossauro' },
+  { id: 'diplodoco', fala: 'Diplodoco' },
+  { id: 'alossauro', fala: 'Alossauro' },
   { id: 'festa3', troca: 'festa' },
   { id: 'familia3', troca: 'familia' },
   { id: 'espaco3', troca: 'espaco' },
@@ -25,5 +25,6 @@ for (const f of FOTOS) {
   ANTIGOS.push(velho); PAGINAS[PAGINAS.indexOf(velho)] = novo;
   if (DINOS.includes(velho)) DINOS[DINOS.indexOf(velho)] = novo;
 }
+for (const d of DINOS) if (!/beb/i.test(d.fala)) d.nome = d.fala.toUpperCase(); // o nome de verdade, inteiro: ele conhece todos
 const capaBranca = d => d.foto ? `<img alt="" src="img/${d.id}-mini.png">` : dinoSVG(d, false);
 const capa = d => d.foto ? `<img alt="" src="img/${d.id}-cor.webp">` : dinoSVG(d, true);

@@ -49,7 +49,7 @@ const tone = (f, to, d, type = 'sine', at = 0) => {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
   } catch {}
 };
-const snd = { pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
+const snd = { toc: n => { tone(210 + n * 45, 80, .1, 'square'); tone(900 + n * 120, 300, .05, 'triangle', .01) }, crac: () => { for (let i = 0; i < 5; i++) tone(500 + Math.random() * 900, 120, .06, 'square', i * .035) }, pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
 const speak = t => {
   if (mute || !window.speechSynthesis) return;
   try {

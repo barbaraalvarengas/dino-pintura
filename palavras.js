@@ -71,12 +71,42 @@ const acertou = () => {
   setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
 let depois = null;
+/* o ovo gigante: ele bate com o martelinho até abrir */
+const GOLPES = 5, FENDAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84M131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M88 72L96 50L84 32', 'M109 98L122 122L106 142L120 166M96 50L116 40M58 122L38 130M122 122L146 130'];
+const MARTELO = '<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M74 88L88 74L184 170Q188 184 170 184Z" fill="#c98a4b"/><path d="M14 78L78 14Q86 8 94 16L112 34Q118 42 112 50L50 112Q42 118 34 112L16 94Q8 86 14 78Z" fill="#ff6a4d"/><path d="M30 62L66 98M62 30L98 66" fill="none"/></svg>';
+let golpes = 0, bateuEm = 0;
+const cascao = n => { // o ovo com n golpes
+  const ovo = PICS.ovo.replace('</svg>', FENDAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="13" stroke-linecap="butt"/>`).join('') + FENDAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="5"/>`).join('') + '</svg>');
+  $('#ovao .cima').innerHTML = $('#ovao .baixo').innerHTML = ovo;
+};
+const anda = (n, quadros, ms, o = {}) => n.animate?.(quadros, { duration: ms, easing: 'ease-out', ...o });
+$('#nasceu').addEventListener('pointerdown', e => { // vale tocar em qualquer lugar da tela: ainda falta mira
+  const tela = $('#nasceu'), agora = performance.now(); if (!tela.classList.contains('fechado') || agora - bateuEm < 130) return;
+  bateuEm = agora; const o = $('#ovao'), r = o.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+  if (Math.hypot(x - 50, y - 52) > 42) { x = 50; y = 45 }
+  golpes++; const m = $('#martelo'); m.classList.remove('espera'); m.style.left = x - 7 + '%'; m.style.top = y - 7 + '%'; // a cabeça do martelo cai no lugar do toque
+  anda(m, [{ transform: 'rotate(48deg)' }, { transform: 'rotate(-6deg)', offset: .35 }, { transform: 'rotate(26deg)' }], 230); m.style.transform = 'rotate(26deg)';
+  const f = 4 + golpes * 2; for (const n of o.querySelectorAll('.metade')) anda(n, [0, -1, 1, -.7, .7, -.3, 0].map(k => ({ transform: `translateX(${k * f}px) rotate(${k * f / 3}deg)` })), 320);
+  for (let i = 0; i < 6; i++) { const c = document.createElement('i'), a = Math.random() * 6.3, d = 60 + Math.random() * 90; c.className = 'casquinha'; c.style.left = x - 3 + '%'; c.style.top = y - 3 + '%'; o.append(c); anda(c, [{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 40}px) rotate(200deg)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(a) * d * 1.5}px,${Math.sin(a) * d + 170}px) rotate(420deg) scale(.5)`, opacity: 0 }], 700); setTimeout(() => c.remove(), 680) }
+  try { navigator.vibrate?.(35) } catch {}
+  snd.toc(golpes); if (golpes < GOLPES) cascao(golpes); else choca();
+});
+const choca = () => { // as duas metades voam e o dinossauro aparece
+  const t = $('#nasceu'), n = nasc(ultimo); snd.crac(); $('#martelo').remove(); t.classList.replace('fechado', 'abrindo'); festeja(n);
+  anda($('#ovao .cima'), [{ transform: 'none' }, { transform: 'translateY(-75%) rotate(-28deg)', opacity: 1, offset: .7 }, { transform: 'translateY(-95%) rotate(-40deg)', opacity: 0 }], 750, { fill: 'forwards' });
+  anda($('#ovao .baixo'), [{ transform: 'none' }, { transform: 'translateY(70%) rotate(8deg)', opacity: 1, offset: .7 }, { transform: 'translateY(90%) rotate(12deg)', opacity: 0 }], 750, { fill: 'forwards' });
+  setTimeout(() => t.classList.remove('abrindo'), 1700); // só então aparece a seta: quem está martelando rápido não pula a festa
+};
 const nasceu = f => {
-  depois = f;
-  const n = nasc(ultimo), cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
+  depois = f; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
+  $('#ovao').innerHTML = `<div class="metade baixo"></div><div class="metade cima"></div><div id="martelo" class="espera">${MARTELO}</div>`; cascao(0);
+  $('#brilho').innerHTML = ''; t.hidden = false; snd.boing(); speak('Bata no ovo!');
+};
+const festeja = n => {
+  const cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
   $('#bebe').innerHTML = n.svg; $('#nome').textContent = n.nome;
   $('#brilho').innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cores[i % 5]};animation-delay:${Math.random() * 1.2}s"></i>`).join('');
-  $('#nasceu').hidden = false; snd.yay(); speak('Nasceu! ' + n.fala);
+  snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
 Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
