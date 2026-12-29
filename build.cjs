@@ -1,7 +1,7 @@
 // Junta tudo em docs/ (para o GitHub Pages) e preview.html (página de teste no Claude).
 const fs = require('fs'), crypto = require('crypto'), r = f => fs.readFileSync(__dirname + '/' + f);
 fs.mkdirSync(__dirname + '/docs', { recursive: true });
-const html = r('index.src.html').toString().replace('__FONT__', () => r('baloo.woff2').toString('base64')).replace('__ART__', () => r('art.js') + '\n' + r('art-antiga.js') + '\n' + r('fotos.js')).replace('__APP__', () => ['app.js', 'palavras-dados.js', 'palavras.js', 'memoria.js', 'contas.js'].map(f => r(f)).join('\n') + '\nDino.start();');
+const html = r('index.src.html').toString().replace('__FONT__', () => r('baloo.woff2').toString('base64')).replace('__ART__', () => r('art.js') + '\n' + r('art-antiga.js') + '\n' + r('fotos.js')).replace('__APP__', () => ['app.js', 'palavras-dados.js', 'palavras.js', 'memoria.js', 'contas.js', 'quebra.js'].map(f => r(f)).join('\n') + '\nDino.start();');
 const v = crypto.createHash('sha1').update(html).update(Buffer.concat(fs.readdirSync(__dirname + '/docs/img').sort().map(f => r('docs/img/' + f)))).digest('hex').slice(0, 8);
 const imgs = fs.readdirSync(__dirname + '/docs/img').sort().map(f => `, 'img/${f}'`).join('');
 fs.writeFileSync(__dirname + '/docs/index.html', html);

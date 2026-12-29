@@ -16,18 +16,18 @@ body{background:var(--sun);color:var(--ink);font:800 17px/1.3 Baloo,'Arial Round
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid #2f62c9;outline-offset:3px}
-svg,.bicho,#dinos img{display:block;width:100%;height:100%;pointer-events:none}.bicho{object-fit:contain}
+svg,.bicho,:is(#dinos,#figuras) img{display:block;width:100%;height:100%;pointer-events:none}.bicho{object-fit:contain}
 main{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria,[data-view=contas] #contas{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem,[data-view=conta] #conta{display:flex}
+[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria,[data-view=contas] #contas,[data-view=quebra] #quebra{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem,[data-view=conta] #conta,[data-view=mesa-q] #mesa-q{display:flex}
 #cena{position:fixed;inset:0;z-index:-1}
 main.menu>*{max-width:1120px;margin-inline:auto}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 6px}
 h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;margin:22px auto 6px;color:#fff}
-#dinos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);margin-top:8px}
-#dinos button{background:#fff;border:5px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:0 7px 0 var(--ink)}
-#dinos button:active,.jogos button:active,.tool:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ink)}
-#dinos svg,#dinos img{height:auto;aspect-ratio:4/3}#dinos b{display:block;font-size:clamp(17px,2.9vw,30px);line-height:1.35;letter-spacing:.04em;border-top:5px solid var(--ink)}
-#dinos{padding-bottom:20px}#galeria{padding-bottom:20px}#obras{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 14px}
+:is(#dinos,#figuras){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);margin-top:8px}
+:is(#dinos,#figuras) button{background:#fff;border:5px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:0 7px 0 var(--ink)}
+:is(#dinos,#figuras) button:active,.jogos button:active,.tool:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ink)}
+:is(#dinos,#figuras) svg,:is(#dinos,#figuras) img{height:auto;aspect-ratio:4/3}:is(#dinos,#figuras) b{display:block;font-size:clamp(17px,2.9vw,30px);line-height:1.35;letter-spacing:.04em;border-top:5px solid var(--ink)}
+:is(#dinos,#figuras){padding-bottom:20px}#galeria{padding-bottom:20px}#obras{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 14px}
 .obra{position:relative;flex:none;width:200px}.obra img{display:block;width:200px;height:150px;border:4px solid var(--ink);border-radius:18px;background:#fff}
 .lixo{position:absolute;right:8px;bottom:8px;width:44px;height:44px;padding:9px;border-radius:50%;background:linear-gradient(var(--coral),var(--coral)) bottom/100% 0 no-repeat #fff;border:3px solid var(--ink);touch-action:none}
 .lixo.on{background-size:100% 100%;transition:background-size 1.5s linear}
@@ -58,7 +58,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #pintar{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--t:clamp(40px,11vw,76px)}
 #tools{flex-direction:row}.tool{border-radius:clamp(12px,2.6vw,22px);padding:clamp(4px,1vw,9px)}
 #panel,.stks#panel{--p:clamp(38px,9.4vw,76px);grid-template-columns:repeat(7,var(--p));justify-content:space-between}.stks#panel{grid-template-columns:repeat(6,var(--p))}
-#dinos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:is(#dinos,#figuras){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .volta,#sair,#ouvir{--t:60px}header>i{width:60px}
 .jogos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,28px);margin-top:14px}
 .jogos button{background:#fff;border:6px solid var(--ink);border-radius:32px;overflow:hidden;box-shadow:0 8px 0 var(--ink)}
@@ -108,11 +108,21 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #formula{flex:none;display:flex;justify-content:center;align-items:center;gap:.3em;font-size:min(11vh,12vw,84px);line-height:1.15}#formula i{font-style:normal;min-width:1.35em;text-align:center;border:5px dashed var(--ink);border-radius:.25em;background:#fff8;padding-top:.08em}#formula i.sim{border-style:solid}
 #respostas{flex:none;display:flex;justify-content:center;gap:clamp(12px,3vw,34px);padding-bottom:10px}#respostas button{width:min(20vw,17vh,140px);height:min(20vw,17vh,140px);background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);font-size:min(12vw,10vh,84px);line-height:1;padding-top:.08em}
 @media(max-width:500px){.cinco button{width:34px!important;height:38px!important;border-width:3px!important;font-size:18px!important}.cinco{gap:3px!important}.escolha{flex-direction:column;gap:0;font-size:14px}#memoria .volta,#contas .volta{--t:50px}#memoria h1,#contas h1{font-size:24px}}
+.jogos.cincojogos{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}main .cincojogos span{height:min(34vh,18vw)}.jogos.cincojogos b{font-size:clamp(12px,1.62vw,22px);line-height:2;letter-spacing:0;white-space:nowrap}.cincojogos .letra.letra{--l:min(6vh,3.6vw)}
+[data-go=quebra] span{background:#c9ecf5}.jogos span>canvas{display:block;max-width:100%;max-height:100%}
+:is(#dinos,#figuras) button{position:relative}#figuras i{position:absolute;top:6px;right:6px;width:22%;aspect-ratio:1}#figuras i svg{aspect-ratio:1}
+#mesa-q{flex-direction:column;background:#c9ecf5;touch-action:none;gap:8px}#mesa-q header{flex:none}#sair-q,#espia{--t:60px}
+#campo{flex:1;min-height:0;position:relative;touch-action:none}
+#quadro{position:absolute;background:#fff;border-radius:6px;outline:5px solid var(--ink)}#quadro img{display:block;width:100%;height:100%;opacity:var(--f);pointer-events:none;transition:opacity .3s}#quadro.ver img{opacity:1}
+.peca{position:absolute;left:0;top:0;z-index:2;touch-action:none;transition:transform .16s;cursor:grab;filter:drop-shadow(0 3px 0 #2b223055)}.peca.ok{z-index:1;pointer-events:none;filter:none}.peca.mao{z-index:5;transition:none;filter:drop-shadow(0 8px 5px #2b223066)}
+#quadro.ver{z-index:3}#quadro.pronto{z-index:4;animation:pula .7s}#quadro.pronto img{opacity:1}
+@media(orientation:portrait){.jogos.cincojogos{grid-template-columns:repeat(6,minmax(0,1fr))}.cincojogos button{grid-column:span 2}.cincojogos button:nth-child(n+4){grid-column:span 3}main .cincojogos span{height:19vh}.jogos.cincojogos b{font-size:clamp(12px,3.1vw,28px);line-height:1.8}.cincojogos .letra.letra{--l:min(5vh,7vw)}#quebra h1{font-size:clamp(20px,5vw,44px)}}
+@media(max-width:500px){#quebra .volta{--t:50px}#quebra .niveis button{width:38px;height:38px;font-size:18px;border-width:3px}#quebra .niveis{gap:3px}}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
 <header><h1>Vamos brincar?</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
-<div class="jogos quatro" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button></div>
+<div class="jogos quatro cincojogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button><button data-go="quebra"><span></span><b>QUEBRA-CABEÇA</b></button></div>
 <section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
 </main>
@@ -144,6 +154,14 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 <main id="conta">
 <header><button class="tool" id="sair-conta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div class="ovo-topo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir-conta" aria-label="Ouvir a conta"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
 <div id="grupos"></div><div id="formula"></div><div id="respostas"></div>
+</main>
+<main id="quebra" class="menu">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Quebra-cabeça</h1><div class="escolha"><span>Peças</span><div class="niveis" id="pecas" role="group" aria-label="Quantidade de peças"></div></div></header>
+<div id="figuras"></div>
+</main>
+<main id="mesa-q">
+<header><button class="tool" id="sair-q" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><i></i><button class="tool" id="espia" aria-label="Ver a figura"><svg viewBox="0 0 24 24"><path fill="#fff" d="M2 12Q12 1 22 12 12 23 2 12z"/><circle cx="12" cy="12" r="3.500" fill="#5bb8e8"/></svg></button></header>
+<div id="campo"></div>
 </main>
 <div id="nasceu" hidden><div id="brilho"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
 <main id="pintar">
@@ -1200,6 +1218,126 @@ const comeca = Dino.start;
 Dino.start = async () => {
   await comeca(); if (document.body.dataset.view !== 'inicio') return;
   let t = ls.get('dino.tela') || ''; if (t === 'contas') abre('contas'); else if (t.startsWith('conta:') && (t = t.slice(6)) in { ...OPS, tudo: 1 }) joga(t);
+};
+}
+
+{
+const $ = s => document.querySelector(s), { ls, snd, speak, abre, mix } = Dino;
+const NIVEIS = [[4, 2], [4, 3], [5, 4], [6, 5]], SOMBRA = [.36, .24, .13, .05]; // colunas x linhas; força do desenho de fundo
+const IW = 1600, IH = 1200, FIGURAS = PAGINAS.filter(d => d.foto); // tamanho interno da figura; só as já coloridas
+const imagem = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/${id}-cor.webp` });
+const lista = k => { try { return JSON.parse(ls.get(k)) || [] } catch { return [] } };
+let nv = Math.min(NIVEIS.length - 1, Math.max(0, parseInt(ls.get('dino.q.nv'), 10) || 0));
+let mesa = null, pecas = [], pega = null, vez = 0, relogio, espia, geo = null;
+
+/* ---------- recorte das peças ---------- */
+// o encaixe entre duas peças é sempre o mesmo para as duas: um lado sai, o outro entra
+const lado = (s, r, c, d) => { let h = s ^ (r * 73856093) ^ (c * 19349663) ^ (d * 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) & 1 ? 1 : -1 };
+const borda = (x, X, Y, dx, dy, L, u, s) => { // de (X,Y) andando L na direção (dx,dy); s>0 sai para fora
+  const p = (a, b) => [X + dx * a + dy * b * s, Y + dy * a - dx * b * s], m = L / 2;
+  if (s) {
+    x.lineTo(...p(m - .1 * u, 0));
+    x.bezierCurveTo(...p(m - .06 * u, .02 * u), ...p(m - .07 * u, .06 * u), ...p(m - .1 * u, .1 * u));
+    x.bezierCurveTo(...p(m - .2 * u, .27 * u), ...p(m + .2 * u, .27 * u), ...p(m + .1 * u, .1 * u));
+    x.bezierCurveTo(...p(m + .07 * u, .06 * u), ...p(m + .06 * u, .02 * u), ...p(m + .1 * u, 0));
+  }
+  x.lineTo(...p(L, 0));
+};
+const recorta = (img, C, R, s, r, c) => {
+  const w = IW / C, h = IH / R, u = Math.min(w, h), m = u * .25, n = document.createElement('canvas'); n.width = w + 2 * m; n.height = h + 2 * m;
+  const x = n.getContext('2d'); x.beginPath(); x.moveTo(m, m);
+  borda(x, m, m, 1, 0, w, u, r ? lado(s, r, c, 0) : 0);
+  borda(x, m + w, m, 0, 1, h, u, c < C - 1 ? lado(s, r, c + 1, 1) : 0);
+  borda(x, m + w, m + h, -1, 0, w, u, r < R - 1 ? -lado(s, r + 1, c, 0) : 0);
+  borda(x, m, m + h, 0, -1, h, u, c ? -lado(s, r, c, 1) : 0);
+  x.closePath(); x.save(); x.clip(); x.drawImage(img, m - c * w, m - r * h, IW, IH); x.restore();
+  x.strokeStyle = INK; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke();
+  return n;
+};
+
+/* ---------- escolher a figura ---------- */
+imagem('rex3').then(i => { // figura do botão, na tela inicial
+  const n = document.createElement('canvas'), x = n.getContext('2d'), w = IW / 2, h = IH / 2, m = h * .25; n.width = IW + 330; n.height = IH + 260;
+  for (const [r, c, a, b, g] of [[0, 0, 0, 0, 0], [1, 0, 0, 0, 0], [1, 1, 0, 0, 0], [0, 1, 170, -40, .14]]) { const p = recorta(i, 2, 2, 5, r, c); x.save(); x.translate(60 + c * w + w / 2 + a, 190 + r * h + h / 2 + b); x.rotate(g); x.drawImage(p, -w / 2 - m, -h / 2 - m); x.restore() }
+  $('[data-go=quebra] span').append(n);
+}).catch(() => {});
+const menu = () => {
+  $('#pecas').innerHTML = NIVEIS.map(([c, r], i) => `<button data-i="${i}" aria-pressed="${i === nv}" aria-label="${c * r} peças">${c * r}</button>`).join('');
+  const f = lista('dino.q.feitos');
+  $('#figuras').innerHTML = FIGURAS.map(d => `<button data-d="${d.id}" aria-label="${d.fala}">${capa(d)}${f.includes(d.id + ':' + nv) ? `<i>${STICKERS.estrela}</i>` : ''}<b>${d.nome}</b></button>`).join('');
+};
+$('#pecas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nv = +b.dataset.i; ls.set('dino.q.nv', nv); snd.tap(); menu() });
+$('#figuras').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = FIGURAS.find(d => d.id === b.dataset.d), [c, r] = NIVEIS[nv]; snd.tap(); speak(d.fala);
+  monta({ id: d.id, nv, s: Math.floor(Math.random() * 1e9), ordem: mix([...Array(c * r).keys()]), ok: [] });
+});
+$('#sair-q').addEventListener('click', () => { snd.tap(); abre('quebra') });
+const antes = Dino.aoAbrir; Dino.aoAbrir = v => { antes?.(v); vez++; clearTimeout(relogio); clearTimeout(espia); pega = null; if (v === 'quebra') menu(); if (v !== 'mesa-q') { $('#campo').innerHTML = ''; pecas = []; mesa = null } };
+
+/* ---------- mesa ---------- */
+const guarda = () => ls.set('dino.q.mesa', mesa && JSON.stringify(mesa));
+const poe = p => { // no lugar certo, na bandeja ou na mão
+  const { C, R, bx, by, cw, ch, m, vagas, k } = geo, n = p.n;
+  let x, y, e = 1;
+  if (p.ok) { x = bx + (p.c + .5) * cw; y = by + (p.r + .5) * ch } else if (pega?.p === p) [x, y] = pega.xy; else { [x, y] = vagas[p.vaga]; e = k }
+  n.style.width = cw + 2 * m + 'px'; n.style.height = ch + 2 * m + 'px';
+  n.style.transform = `translate(${x - cw / 2 - m}px,${y - ch / 2 - m}px) scale(${e})`;
+};
+const arruma = () => { // tabuleiro o maior possível, bandeja ao lado (deitado) ou embaixo (em pé)
+  const f = $('#campo'), W = f.clientWidth, H = f.clientHeight; if (!W || !H || !mesa) return;
+  const [C, R] = NIVEIS[mesa.nv], n = C * R, deitado = W > H, g = 14;
+  const bw = Math.floor(deitado ? Math.min(W * .6, (H - 8) * 4 / 3) : Math.min(W - 8, H * .56 * 4 / 3)), bh = bw * .75, cw = bw / C, ch = bh / R, m = Math.min(cw, ch) * .25;
+  const T = deitado ? [bw + g, 0, W - bw - g, H] : [0, bh + g, W, H - bh - g], pw = cw + 2 * m, ph = ch + 2 * m;
+  let k = 0, l = 1; for (let c = 1; c <= n; c++) { const e = Math.min(1, T[2] / c / pw, T[3] / Math.ceil(n / c) / ph); if (e > k + .001) { k = e; l = c } }
+  const li = Math.ceil(n / l), by = deitado ? (H - bh) / 2 : 4, bx = deitado ? 4 : (W - bw) / 2;
+  geo = { C, R, bx, by, cw, ch, m, k, vagas: Array.from({ length: n }, (_, i) => [T[0] + T[2] * (i % l + .5) / l, T[1] + T[3] * (Math.floor(i / l) + .5) / li]) };
+  const q = $('#quadro'); if (q) q.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;--f:${SOMBRA[mesa.nv]}`;
+  pecas.forEach(poe);
+};
+const monta = async m => {
+  abre('mesa-q'); const eu = vez; mesa = m; guarda(); $('#campo').innerHTML = `<div id="quadro"><img alt="" src="img/${m.id}-cor.webp"></div>`; pecas = []; arruma();
+  let img; try { img = await imagem(m.id) } catch { if (eu === vez) abre('quebra'); return }
+  if (eu !== vez) return;
+  const [C, R] = NIVEIS[m.nv];
+  pecas = m.ordem.map((i, vaga) => { const r = Math.floor(i / C), c = i % C, n = recorta(img, C, R, m.s, r, c), p = { i, r, c, vaga, n, ok: m.ok.includes(i) }; n.className = 'peca' + (p.ok ? ' ok' : ''); n.dataset.i = i; $('#campo').append(n); return p });
+  arruma(); if (pecas.every(p => p.ok)) fim();
+};
+new ResizeObserver(arruma).observe($('#campo'));
+
+/* ---------- arrastar ---------- */
+const onde = e => { const r = $('#campo').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
+$('#campo').addEventListener('pointerdown', e => {
+  const alvo = e.target.closest('.peca'), solta = Dino.palm(e); if (!alvo || solta || e.button > 0) return;
+  if (pega) { if (e.pointerType !== 'pen' || pega.tipo !== 'touch') return; larga(true) } // a caneta vale mais que a mão
+  const p = pecas.find(p => p.n === alvo); if (!p || p.ok) return;
+  pega = { p, id: e.pointerId, tipo: e.pointerType, xy: onde(e) }; p.n.classList.add('mao'); snd.tap(); poe(p);
+});
+window.addEventListener('pointermove', e => { if (pega?.id === e.pointerId) { pega.xy = onde(e); poe(pega.p) } });
+const larga = volta => {
+  const { p, xy } = pega, { bx, by, cw, ch } = geo; pega = null; p.n.classList.remove('mao');
+  const dx = Math.abs(xy[0] - bx - (p.c + .5) * cw), dy = Math.abs(xy[1] - by - (p.r + .5) * ch);
+  if (!volta && dx < cw * .5 && dy < ch * .5) { // perto do lugar: encaixa sozinha
+    p.ok = true; mesa.ok.push(p.i); p.n.classList.add('ok'); snd.pop(); guarda();
+  } else if (!volta && xy[0] > bx && xy[0] < bx + cw * geo.C && xy[1] > by && xy[1] < by + ch * geo.R) snd.undo();
+  poe(p); if (p.ok && pecas.every(p => p.ok)) fim();
+};
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => { if (pega?.id === e.pointerId) larga(t === 'pointercancel') });
+$('#espia').addEventListener('click', () => { const q = $('#quadro'); if (!q || !mesa) return; snd.tap(); q.classList.add('ver'); clearTimeout(espia); espia = setTimeout(() => q.classList.remove('ver'), 2500) });
+
+/* ---------- terminou ---------- */
+const fim = () => {
+  const d = FIGURAS.find(d => d.id === mesa.id), k = mesa.id + ':' + mesa.nv, f = lista('dino.q.feitos'); if (!f.includes(k)) ls.set('dino.q.feitos', JSON.stringify([...f, k]));
+  ls.set('dino.q.mesa', null); clearTimeout(espia); $('#quadro').classList.add('pronto');
+  const festa = Dino.ganhou(() => abre('quebra')); snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
+};
+
+/* ---------- reabrir a mesma mesa ---------- */
+const comeca = Dino.start;
+Dino.start = async () => {
+  await comeca(); if (document.body.dataset.view !== 'inicio') return;
+  const t = ls.get('dino.tela'); if (t !== 'quebra' && t !== 'mesa-q') return;
+  try { const m = t === 'mesa-q' && JSON.parse(ls.get('dino.q.mesa')); if (m && NIVEIS[m.nv] && FIGURAS.some(d => d.id === m.id)) return monta(m) } catch {}
+  abre('quebra');
 };
 }
 
