@@ -28,10 +28,18 @@ const menu = () => {
   $('#niveis').innerHTML = [1, 2, 3].map(n => `<button data-n="${n}" aria-pressed="${n === nivel}" aria-label="Nível ${n}">${n}</button>`).join('');
 };
 const colecao = () => {
-  const total = itens.length, vagas = Math.max(6, Math.ceil((total + 1) / 6) * 6);
+  const total = itens.length;
   $('#quantos').textContent = `${total} de ${COLLECT}`;
-  $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(itens[i]).fala}">${nasc(itens[i]).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
+  $('#colecao').innerHTML = Array.from({ length: Math.max(total, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(itens[i]).fala}">${nasc(itens[i]).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
+// todos os lugares de uma vez, do maior tamanho que couber sem rolar a tela
+const cabeColecao = () => {
+  const c = $('#colecao'), m = $('#inicio'), W = c.clientWidth, n = c.children.length; if (!W) return;
+  const H = m.clientHeight - (c.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop) - parseFloat(getComputedStyle(m).paddingBottom) - ($('#aviso').offsetHeight ? $('#aviso').offsetHeight + 40 : 0), g = 7; // o aviso de instalar só existe no navegador
+  let k = 4; for (; k < n; k++) { const w = (W - g * (k - 1)) / k; if ((w * .75 + g) * Math.ceil(n / k) <= H || (W - g * k) / (k + 1) < 46) break }
+  c.style.setProperty('--k', k);
+};
+new ResizeObserver(cabeColecao).observe($('#colecao')); window.addEventListener('resize', cabeColecao);
 const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
 $('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
