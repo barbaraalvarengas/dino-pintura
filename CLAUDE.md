@@ -59,3 +59,4 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 - As roupas usam a classe `roupa` (`peca` é do quebra-cabeça).
 - Teste: `loja:largura:altura:dino:parte` (a: comprar, vestir, comer, adoecer; b: brinquedos, quintal, cenário).
 - Barra de cuidados: modelo D (barra branca, figura solta e risquinho colorido), escolhido entre quatro. Ideia seguinte, ainda não pedida em definitivo: cômodos no estilo do Pou (cozinha, banheiro, quarto, sala de brinquedos), um por cuidado; aguardando as imagens.
+- Cômodos recebidos ficam em `desenhos/comodos/` até a troca de cômodos ser montada (aí vão para `docs/img/`). Já chegou: sala (com sofá; seria o cômodo principal). Faltam: cozinha, banheiro, quarto, sala de brinquedos.
