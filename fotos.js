@@ -1,5 +1,5 @@
 // Desenhos prontos (imagens em docs/img): <id>-linha.png para pintar, <id>-cor.webp no cartão, <id>-so.webp só o bicho.
-// troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala.
+// troca: o desenho antigo que ele substitui (que continua abrindo as pinturas já salvas). Sem troca: espécie nova, precisa de nome e fala. As cenas (festa etc.) só aparecem na Pintura.
 const FOTOS = [
   { id: 'rex3', troca: 'rex2' },
   { id: 'braquio3', troca: 'braquio2' },
@@ -15,9 +15,12 @@ const FOTOS = [
   { id: 'plesio3', troca: 'plesio' },
   { id: 'diplodoco', nome: 'DIPLO', fala: 'Diplodoco' },
   { id: 'alossauro', nome: 'ALO', fala: 'Alossauro' },
+  { id: 'festa3', troca: 'festa' },
 ];
 for (const f of FOTOS) {
-  const i = DINOS.findIndex(d => d.id === f.troca), velho = DINOS[i], novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };
-  if (velho) { ANTIGOS.push(velho); DINOS[i] = novo; PAGINAS[PAGINAS.indexOf(velho)] = novo } else { PAGINAS.splice(DINOS.length, 0, novo); DINOS.push(novo) }
+  const velho = PAGINAS.find(d => d.id === f.troca), novo = { nome: velho?.nome, fala: velho?.fala, ...f, base: velho?.base || f.troca || f.id, foto: true };
+  if (!velho) { PAGINAS.splice(DINOS.length, 0, novo); DINOS.push(novo); continue }
+  ANTIGOS.push(velho); PAGINAS[PAGINAS.indexOf(velho)] = novo;
+  if (DINOS.includes(velho)) DINOS[DINOS.indexOf(velho)] = novo;
 }
 const capa = d => d.foto ? `<img alt="" src="img/${d.id}-cor.webp">` : dinoSVG(d, true);
