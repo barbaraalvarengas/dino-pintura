@@ -7,7 +7,7 @@ a = [v for v in sys.argv[1:] if v != '--furos']; furos = '--furos' in sys.argv; 
 im = np.asarray(Image.open(f).convert('RGB')).astype(float); H, W = im.shape[:2]
 claro = im.min(2) > 225; l, k = nd.label(claro); t = np.bincount(l.ravel()); beira = set(np.unique(np.r_[l[0], l[-1], l[:, 0], l[:, -1]])) - {0}
 fundo = np.isin(l, [i for i in range(1, k + 1) if i in beira or (furos and t[i] > 150)])
-obj, n = nd.label(nd.binary_dilation(~fundo, iterations=3)); t = np.bincount(obj.ravel()); bons = [i for i in range(1, n + 1) if t[i] > 3000]
+obj, n = nd.label(nd.binary_dilation(~fundo, iterations=3)); t = np.bincount(obj.ravel()); bons = [i for i in range(1, n + 1) if t[i] > 900]
 # pedaços soltos do mesmo item (as bolhas de sabão): junta pelo quadro da folha em que estão
 for i in bons if len(bons) > len(nomes) else []:
     y, x = nd.center_of_mass(obj == i); q = int(y // (H / 2)) * 3 + int(x // (W / 3)); obj[obj == i] = n + 1 + q

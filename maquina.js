@@ -72,14 +72,14 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e =
   larga(); if (!mao || e.pointerId !== mao.id) return;
   const { n } = mao; mao = null; n.classList.remove('mao'); if (ev === 'pointerup' && n.isConnected) coloca(n); else n.style.transform = '';
 });
-$('#relogio').addEventListener('click', () => { teste = false; snd.tap(); mostra('maquina') });
+$('#relogio').addEventListener('click', () => { teste = false; Dino.testa?.(false); snd.tap(); mostra('maquina') });
 caixa.addEventListener('click', e => {
   const b = e.target.closest('[data-dar],[data-faz],[data-n]'); if (!b || pondo) return; const f = b.dataset.faz;
   if (b.dataset.dar) { if (fichas.length >= MAX) return; fichas.push(b.dataset.dar); snd.pop(); guarda(); mostra('adulto'); return }
   if (b.dataset.n) {
     digitos += b.dataset.n; snd.tap(); const p = $('#maquina .pontos'); [...p.children].forEach((n, i) => n.classList.toggle('on', i < digitos.length));
     if (digitos.length < CODIGO.length) return;
-    const certo = digitos === CODIGO; digitos = ''; if (certo) { teste = true; relogio(); snd.pop(); fecha() } else { snd.undo(); mostra('codigo') }
+    const certo = digitos === CODIGO; digitos = ''; if (certo) { teste = true; Dino.testa?.(true); relogio(); snd.pop(); fecha() } else { snd.undo(); mostra('codigo') }
     return;
   }
   snd.tap();

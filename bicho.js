@@ -17,8 +17,7 @@ const COMIDAS = {
   peixe: ['peixe', PICS.peixe], folha: ['folhas', STICKERS.folha],
   fruta: ['fruta', st(pt('M100 66C60 40 18 66 26 118C34 170 74 192 100 178C126 192 166 170 174 118C182 66 140 40 100 66Z', '#ff4b4b') + pt('M100 66Q98 40 112 22', 'none') + pt('M110 42Q136 12 160 30Q144 58 110 42Z', '#6cc24a'))],
 };
-const ESPONJA = st(pt('M22 78Q22 52 48 52H152Q178 52 178 78V138Q178 164 152 164H48Q22 164 22 138Z', '#ffd23f') + [[58, 88, 9], [100, 80, 7], [142, 92, 10], [76, 130, 8], [122, 128, 11], [156, 136, 6]].map(([x, y, r]) => pt(el(x, y, r), '#e0a92a')).join(''));
-const CHUVEIRO = st(pt('M150 20Q176 20 176 48V178', 'none') + pt('M150 20Q104 20 100 66', 'none') + pt('M48 104Q48 62 100 62T152 104Z', '#8c9bb0') + ['M64 124L58 144', 'M88 124L85 150', 'M112 124L115 150', 'M136 124L142 144'].map(d => `<path d="${d}" fill="none" stroke="#4aaee8" stroke-width="9"/>`).join(''));
+const figura = n => `<img alt="" draggable="false" src="img/loja-${n}.webp">`, ESPONJA = figura('esponja'), CHUVEIRO = figura('chuveiro');
 const BOLA = st(pt(el(100, 100, 78), '#ff4b4b') + pt('M100 22C62 62 62 138 100 178C138 138 138 62 100 22Z', '#fff') + pt(el(100, 100, 17), '#ffd23f'));
 const ESTRELINHA = st(pt('M100 20L122 78L180 100L122 122L100 180L78 122L20 100L78 78Z', '#ffd23f'));
 const TENDA = st(pt('M34 90H166V178H34Z', '#fff') + pt('M92 116H146V178H92Z', '#9a5f35') + pt('M46 112H80V146H46Z', '#8fd0f2') + pt('M34 26H166L188 78Q188 102 166 102T144 80Q144 102 122 102T100 80Q100 102 78 102T56 80Q56 102 34 102T12 78Z', '#ff5a5a') + pt('M70 26H100V80Q100 102 78 102T56 80ZM132 26H166L188 78Q188 102 166 102T144 80Z', '#fff'));
@@ -32,13 +31,12 @@ const CUIDA = {
 };
 const QUER = .5, CRESCE = 24, NAMAO = 20; // abaixo disto ele pede; cuidados até ficar grande; segundos para dormir tudo
 const Nome = () => m.nome[0] + m.nome.slice(1).toLowerCase(), anda = (n, q, ms, o = {}) => n.animate?.(q, { duration: ms, easing: 'ease-out', ...o });
-let m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
-if (!m || !TIPOS[m.dino]) m = null;
+let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
 const I = LOJA.ITENS, DOENTE = 2.5; // doces seguidos (menos o que o tempo já apagou) que dão dor de barriga
-let L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
-L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L }; const guardaL = () => ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
-let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
-const corpo = $('#b-corpo'), guarda = () => { salvo = performance.now(); if (m) ls.set('dino.bicho', JSON.stringify(m)) };
+let L = null; const leLoja = () => { L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L } }; leLoja(); // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
+const guardaL = () => Dino.infinito || ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
+let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
+const corpo = $('#b-corpo'), guarda = () => { salvo = performance.now(); if (m && !Dino.infinito) ls.set('dino.bicho', JSON.stringify(m)) };
 const passaTempo = () => { // também conta o tempo com o jogo fechado, mas nunca abaixo de zero
   const agora = Date.now(), h = Math.max(0, agora - m.t) / 36e5; m.t = agora;
   if (m.dorme) m.sono = Math.min(1, m.sono + h * 3600 / NAMAO);
@@ -79,21 +77,35 @@ const veste = u => ['pescoco', 'olho', 'cabeca'].map(k => {
   return `<div class="roupa p-${k}" style="left:${x}%;top:${y}%;width:${w * e}%;transform-origin:${ax * 100}% ${ay * 100}%;transform:translate(${-ax * 100}%,${-ay * 100}%) rotate(${g}deg)">${p.fig}</div>`;
 }).join('');
 const sobra = u => { const p = I[u.cabeca], a = foto.w / foto.h; if (!p) return 0; const [x, y, w] = p.id === 'astronauta' ? LOJA.CAPACETE[m.dino] : LOJA.TOPO[m.dino]; return Math.max(0, w / 100 * (p.id === 'astronauta' ? 1 : p.escala || 1) * a * p.r * (p.id === 'astronauta' ? .51 : .86) - y / 100) }; // quanto o chapéu passa do alto do desenho
-const cofre = () => { $('#b-moedas').innerHTML = `${Dino.MOEDA}<b>${Dino.moedas()}</b>`; $('#b-moedas').hidden = false };
+const cofre = () => { $('#b-moedas').innerHTML = `${Dino.MOEDA}<b>${Dino.infinito ? '∞' : Dino.moedas()}</b>`; $('#b-moedas').hidden = false };
 const semMoeda = () => { $('.b-tray').innerHTML = `<button class="b-ok" data-ir="1">${Dino.MOEDA} GANHAR MOEDINHAS</button>`; speak('Acabaram as moedinhas! Vamos jogar para ganhar mais?') };
 const medidores = () => { for (const k in CUIDA) $(`#cuidados [data-c=${k}] i`)?.style.setProperty('--v', m[k].toFixed(3)) };
 const tamanho = () => { // cresce com os cuidados
-  const q = $('#quintal'), p = $('#pet'); if (!q || !foto) return; const g = .62 + .38 * Math.min(1, m.xp / CRESCE), a = foto.w / foto.h, W = q.clientWidth, H = q.clientHeight; let w = Math.min(W * (q.querySelector('.movel') ? .5 : .74), Math.min(H * .7, H * .76 / (1 + sobra(L.usa))) * a) * g, x = W / 2, b = H * .21;
+  const q = $('#quintal'), p = $('#pet'); if (!q || !foto) return; const g = .62 + .38 * Math.min(1, m.xp / CRESCE), a = foto.w / foto.h, W = q.clientWidth, H = q.clientHeight; let w = Math.min(W * (q.querySelector('.movel') ? .5 : .74), Math.min(H * .66, H * .7 / (1 + sobra(L.usa))) * a) * g, x = W / 2, b = H * .21;
   for (const n of q.querySelectorAll('.movel')) { const i = I[n.dataset.m], [u, v] = L.quintal[i.id], h = Math.min(H * i.alto, W * .3 * i.r); n.style.cssText = `width:${h / i.r}px;height:${h}px;left:${u * W}px;top:${v * H}px;z-index:${v > .8 ? 1 : 'auto'}` }
   const cama = m.dorme && q.querySelector('[data-m=caminha]'); if (cama) { const [u, v] = L.quintal.caminha; w = Math.min(cama.offsetWidth * 1.02, cama.offsetHeight * .85 * a); x = u * W; b = H - v * H + cama.offsetHeight * .3 } // dorme na caminha
-  p.classList.toggle('na-cama', !!cama); p.style.left = x + 'px'; p.style.bottom = b + 'px'; p.style.width = w + 'px'; p.style.height = w / a + 'px';
+  const F = quadro(); for (const n of q.querySelectorAll('.toque')) { const [c, d, e, f] = K[L.cenario].toque[n.dataset.toque]; n.style.cssText = `left:${F.x + c * F.w}px;top:${F.y + d * F.h}px;width:${(e - c) * F.w}px;height:${(f - d) * F.h}px` }
+  const leito = m.dorme && K[L.cenario]?.cama; if (leito) { w = Math.min(leito[2] * F.w, .34 * F.h * a); x = Math.max(w / 2 + 4, F.x + leito[0] * F.w); b = H - F.y - leito[1] * F.h } // dorme na cama do quarto
+  p.classList.toggle('na-cama', !!(cama || leito)); p.style.left = x + 'px'; p.style.bottom = b + 'px'; p.style.width = w + 'px'; p.style.height = w / a + 'px';
 };
 new ResizeObserver(() => { tamanho(); manequim() }).observe(corpo);
-const emCasa = () => L.cenario === LOJA.LAR; // os cenários são passeios: as coisas do quintal ficam em casa
-const moveis = () => !emCasa() ? '' : Object.keys(L.quintal).sort((a, b) => L.quintal[a][1] - L.quintal[b][1]).map(k => `<button class="movel" data-m="${k}" aria-label="${I[k].nome}">${I[k].fig}</button>`).join('');
+const K = LOJA.COMODOS, emCasa = () => L.cenario in K; // o resto é passeio
+if (!K[L.cenario] && !I[L.cenario]) L.cenario = LOJA.LAR;
+const quadro = () => { const q = $('#quintal'), W = q.clientWidth, H = q.clientHeight, e = Math.max(W / 1448, H / 1086), [x, y] = K[L.cenario]?.pos || [50, 72]; return { w: 1448 * e, h: 1086 * e, x: (W - 1448 * e) * x / 100, y: (H - 1086 * e) * y / 100 } }; // onde o desenho do fundo cai na tela
+const muda = (k, lado = 0) => { vez++; L.cenario = k; guardaL(); casa(); if (lado) anda($('#quintal'), [{ transform: `translateX(${lado * 90}px)`, opacity: .2 }, { transform: 'none', opacity: 1 }], 260) };
+const setinha = lado => { // passa para o cômodo do lado
+  if (ocupado) return; if (m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`); return } const o = Object.keys(K), k = o[(o.indexOf(L.cenario) + lado + o.length) % o.length]; snd.tap(); muda(k, lado); pediuEm = performance.now(); speak(K[k].nome.toLowerCase());
+};
+const mexe = k => { // tocar nas coisas desenhadas no cômodo
+  if (ocupado) return; const c = { geladeira: 'fome', chuveiro: 'banho', cama: 'sono', bau: 'alegria' }[k]; if (c) return escolheModo(c, true);
+  if (m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`); return } if (modo) return; if (k === 'pia') return dentes(); if (k === 'armario') return abreArmario();
+  const Q = quadro(), [a, b, c2, d] = K[L.cenario].toque[k], x = Q.x + (a + c2) / 2 * Q.w, y = Math.max(40, Q.y + (b + (d - b) * .45) * Q.h); $('.balao')?.remove(); pose('pula', 560);
+  if (k === 'sofa') { snd.boing(); speak('Que sofá macio!'); voa(CORACAO, x, y) } else { [0, 160, 320].forEach(t => setTimeout(snd.agua, t)); for (let i = 0; i < 9; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${x + (i - 4) * 12}px;top:${y}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: `translate(${(i - 4) * 6}px,-40px)`, offset: .45 }, { transform: `translate(${(i - 4) * 9}px,30px)`, opacity: 0 }], 750); setTimeout(() => g.remove(), 730) } speak('Xixi no vaso! Muito bem!') } depoisPede();
+};
+const moveis = () => L.cenario !== 'selva' ? '' : Object.keys(L.quintal).sort((a, b) => L.quintal[a][1] - L.quintal[b][1]).map(k => `<button class="movel" data-m="${k}" aria-label="${I[k].nome}">${I[k].fig}</button>`).join('');
 const casa = () => {
-  $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = false; cofre(); modo = null; espuma = null; ocupado = false; pediu = null;
-  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${I[L.cenario].fundo}"><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div><div class="b-tray"></div>${emCasa() ? L.tem.some(i => I[i]?.aba === 'cenario') ? '<button class="b-ok b-passeio" data-loja="cenario">PASSEAR ▶</button>' : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
+  $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = !!Dino.infinito; cofre(); modo = null; espuma = null; ocupado = false; pediu = null;
+  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${(K[L.cenario] || I[L.cenario]).fundo};background-position:${(K[L.cenario]?.pos || [50, 72]).join('% ')}%"><div id="toques">${Object.keys(K[L.cenario]?.toque || {}).map(t => `<button class="toque" data-toque="${t}" aria-label="${t}"></button>`).join('')}</div><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div><div class="b-tray"></div>${emCasa() ? `<div class="b-comodo"><button data-lado="-1" aria-label="Cômodo anterior">◀</button><b>${K[L.cenario].nome}</b><button data-lado="1" aria-label="Próximo cômodo">▶</button></div>` : ''}${emCasa() ? /sala|selva/.test(L.cenario) && L.tem.some(i => I[i]?.aba === 'cenario') ? '<button class="b-ok b-passeio" data-loja="cenario">PASSEAR ▶</button>' : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
     <div id="cuidados">${Object.entries(CUIDA).map(([k, [n, f, c]]) => `<button data-c="${k}" aria-pressed="false" style="--c:${c}">${f}<span>${n}</span><i></i></button>`).join('')}<button data-loja="comida" style="--c:#ff4f93">${TENDA}<span>LOJA</span></button></div>`;
   tamanho(); passaTempo(); medidores(); humor(); if (m.dorme) deita(); else setTimeout(() => { if (modo === null && !m.dorme) pede() }, 1500);
 };
@@ -113,18 +125,19 @@ const cuidou = (k, antes, fala) => { // cuidado completo: festa e, se ele precis
   snd.yay(); pose('pula', 600); let cresceu = false; if (antes < .75) { m.xp++; cresceu = m.xp <= CRESCE && m.xp % 6 === 0 }
   guarda(); medidores(); humor(); tamanho(); speak(cresceu ? `${fala} E olha: ${Nome()} cresceu!` : fala); if (cresceu) setTimeout(snd.premio, 700);
 };
-const escolheModo = k => {
+const escolheModo = (k, aqui) => { // aqui: sem trocar de cômodo
   if (ocupado) return; if (m.doente && !m.dorme && (k === 'fome' || k === 'alegria')) k = 'remedio';
   if (k === 'remedio' && !L.despensa.xarope) { abreLoja('remedio', `${Nome()} está com dor de barriga! Vamos comprar o remédio?`); return }
+  const la = !aqui && !m.dorme && emCasa() && modo !== k && Object.keys(K).find(c => K[c].cuida === k); if (la && la !== L.cenario && !(k === 'alegria' && L.cenario === 'selva')) { const o = Object.keys(K); muda(la, Math.sign(o.indexOf(la) - o.indexOf(L.cenario))) } // cada cuidado no seu cômodo
   const eu = ++vez; if (m.dorme) { if (k === 'sono') acorda(); else { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`) } return }
-  snd.tap(); espuma = null; document.querySelectorAll('.espuma').forEach(n => n.remove()); modo = modo === k ? null : k; $('.balao')?.remove();
+  snd.tap(); espuma = null; enxagua = seca = false; document.querySelectorAll('.espuma,.pingo').forEach(n => n.remove()); modo = modo === k ? null : k; $('.balao')?.remove();
   document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === modo)); const t = $('.b-tray'); t.innerHTML = ''; $('#quintal').classList.toggle('no-banho', modo === 'banho');
   if (!modo) { setTimeout(() => { if (eu === vez && $('#quintal')) pede() }, 600); return }
   if (k === 'sono') { modo = null; document.querySelectorAll('#cuidados button').forEach(b => b.setAttribute('aria-pressed', false)); if (m.sono > .95) { pose('pula', 600); speak(`${Nome()} não está com sono!`); return } m.antes = m.sono; m.dorme = true; guarda(); snd.ninar(); speak(`Boa noite, ${Nome()}!`); deita(); return }
   if (k === 'remedio') { t.innerHTML = `<button class="b-item" data-cura="1" aria-label="Remédio">${XAROPE}</button>`; bandeja(); speak(`Dê o remédio para ${Nome()}!`); return }
   if ((k === 'fome' && !naDespensa().length || k === 'banho') && !Dino.moedas()) { semMoeda(); return } // brincar, dormir e carinho são de graça
   if (k === 'fome') { pratos(); speak(`O que ${Nome()} come?`) }
-  else if (k === 'banho') { enxagua = false; preparaEspuma(); t.innerHTML = `<button class="b-item" data-banho="1" aria-label="Esponja">${ESPONJA}</button>`; speak('Esfregue a espuma!') }
+  else if (k === 'banho') { enxagua = seca = false; preparaEspuma(); t.innerHTML = [['esponja', 'Esponja'], ['sabonete', 'Sabonete'], ['shampoo', 'Xampu']].map(([k, n]) => `<button class="b-item" data-banho="1" aria-label="${n}">${figura(k)}</button>`).join(''); speak('Esfregue a espuma!') }
   else { m.antesA = m.alegria; t.innerHTML = `<button class="b-item" data-bola="1" aria-label="Bola">${BOLA}</button>` + L.tem.filter(i => I[i]?.aba === 'brinca').map(i => `<button class="b-item" data-brinca="${i}" aria-label="${I[i].nome}">${I[i].fig}</button>`).join(''); speak(t.children.length > 1 ? 'Escolha um brinquedo!' : 'Jogue a bola!') }
   bandeja();
 };
@@ -175,13 +188,26 @@ const esfrega = (px, py) => {
   if (!espuma || ocupado) return; const p = $('#pet'), r = p.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
   for (const [i, n] of espuma) {
     const cx = (i % NX + .5) / NX, cy = (Math.floor(i / NX) + .5) / NY; if (Math.hypot(cx - x, (cy - y) / a) > perto) continue;
-    if (!enxagua && !n) { const b = document.createElement('div'); b.className = 'espuma'; b.style.cssText = `left:${cx * 100}%;top:${cy * 100}%;width:${15 + (i * 7 % 5)}%`; $('#pet .corpo').append(b); anda(b, [{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%)' }], 200); espuma.set(i, b); mudou = true }
-    else if (enxagua && n) { n.remove(); espuma.delete(i); mudou = true }
+    if (!enxagua && !seca && !n) { const b = document.createElement('div'); b.className = 'espuma'; b.style.cssText = `left:${cx * 100}%;top:${cy * 100}%;width:${15 + (i * 7 % 5)}%`; $('#pet .corpo').append(b); anda(b, [{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%)' }], 200); espuma.set(i, b); mudou = true }
+    else if ((enxagua || seca) && n) { n.remove(); espuma.delete(i); mudou = true }
   }
   if (enxagua) { const [lx, ly] = local({ clientX: px, clientY: py }); for (let i = 0; i < 2; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${lx + (Math.random() - .5) * 60}px;top:${ly + 20}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: 'translateY(110px)', opacity: 0 }], 420); setTimeout(() => g.remove(), 400) } }
   if (!mudou) return; enxagua ? snd.agua() : snd.bolha();
-  if (!enxagua && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; Dino.gasta(1); cofre(); for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
-  else if (enxagua && espuma.size <= 1) { for (const n of espuma.values()) n?.remove(); espuma = null; enxagua = false; solta(); $('.b-tray').innerHTML = ''; cuidou('banho', m.banho, `${Nome()} está limpinho!`); termina() }
+  if (!enxagua && !seca && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; Dino.gasta(1); cofre(); for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
+  else if (enxagua && espuma.size <= 1) { // limpo: falta secar
+    for (const n of espuma.values()) n?.remove(); enxagua = false; seca = true; banhoAntes = m.banho; m.banho = Math.max(m.banho, .92); guarda(); medidores(); solta(); espuma = new Map();
+    dentro.forEach((i, j) => { if (j % 2) return; const b = document.createElement('div'); b.className = 'pingo'; b.style.cssText = `left:${(i % NX + .5) / NX * 100}%;top:${(Math.floor(i / NX) + .5) / NY * 100}%`; $('#pet .corpo').append(b); espuma.set(i, b) });
+    $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Toalha">${figura('toalha')}</button>`; bandeja(); snd.pop(); speak('Agora seque com a toalha!');
+  } else if (seca && espuma.size <= 1) { for (const n of espuma.values()) n?.remove(); espuma = null; seca = false; solta(); $('.b-tray').innerHTML = ''; cuidou('banho', banhoAntes, `${Nome()} está limpinho!`); termina() }
+};
+
+/* dentes: na pia do banheiro, é de graça */
+const dentes = () => { vez++; $('.balao')?.remove(); modo = 'dentes'; escovou = 0; $('.b-tray').innerHTML = `<button class="b-item" data-escova="1" aria-label="Escova de dentes">${figura('escova')}</button>`; bandeja(); snd.agua(); speak('Vamos escovar os dentes!') };
+const escova = (px, py) => {
+  if (modo !== 'dentes') return; const [bx, by] = ponto('boca'), [x, y] = local({ clientX: px, clientY: py }); if (Math.hypot(x - bx, y - by) > Math.max(70, $('#pet').offsetWidth * .2)) return;
+  if (++escovou % 5 === 0) { snd.bolha(); const b = document.createElement('div'), r = TIPOS[m.dino].boca; b.className = 'espuma'; b.style.cssText = `left:${r[0] + (escovou * 7 % 13) - 6}%;top:${r[1] + (escovou * 5 % 11) - 5}%;width:${5 + escovou % 4}%`; $('#pet .corpo').append(b) }
+  if (escovou < 60) return; solta(); document.querySelectorAll('.espuma').forEach(n => n.remove()); $('.b-tray').innerHTML = ''; for (let i = 0; i < 5; i++) setTimeout(() => { if ($('#quintal')) voa(ESTRELINHA, bx + (i - 2) * 26, by - 10) }, i * 90);
+  m.alegria = Math.min(1, m.alegria + .05); guarda(); medidores(); snd.yay(); pose('pula', 560); speak('Dentes limpinhos!'); termina();
 };
 
 /* bola: ele cabeceia de volta */
@@ -224,7 +250,7 @@ const RUMO = { // caminho pelo desenho (x e pé, de 0 a 1), giro e tamanho; larg
   casinha: { larg: .42, ms: 3600, p: [[.47, 1.02], [.47, .9, 0, .7], [.47, .86, 0, .01], [.47, .86, 0, .01], [.47, .86, 0, .01], [.47, 1.02]] },
 };
 const visita = k => {
-  if (ocupado || modo) return; if (k === 'caminha') return escolheModo('sono'); if (m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`); return } if (m.doente) return escolheModo('remedio');
+  if (ocupado || modo) return; if (k === 'caminha') return escolheModo('sono', true); if (m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`); return } if (m.doente) return escolheModo('remedio');
   const [x, y] = ponto('olho'); if (k === 'flores') { $('.balao')?.remove(); pose('pula', 560); snd.pop(); voa(CORACAO, x, y - 20); speak('Que cheirinho bom!'); m.alegria = Math.min(1, m.alegria + .02); medidores(); depoisPede(); return }
   $('.balao')?.remove(); ocupado = true; const eu = ++vez, R = RUMO[k], n = $(`[data-m=${k}]`), p = $('#pet'), q = $('#quintal'), w = n.offsetWidth, h = n.offsetHeight, [u, v] = L.quintal[k], W = q.clientWidth, H = q.clientHeight, s = Math.min(w * R.larg / p.offsetWidth, h * R.larg * 1.3 / p.offsetHeight), em = (t, g) => setTimeout(() => { if (eu === vez && q.isConnected) g() }, t);
   const casaDele = { transform: 'translate(-50%) translate(0px,0px) rotate(0deg) scale(1)' }, quadros = R.p.map(([a, b, g = 0, z = 1]) => ({ transform: `translate(-50%) translate(${u * W - w / 2 + a * w - W / 2}px,${v * H - h + b * h - H * .79}px) rotate(${g}deg) scale(${s * z})` })); p.classList.add('indo'); anda(p, [casaDele, ...quadros, casaDele], R.ms, { easing: 'ease-in-out' }); snd.boing();
@@ -238,13 +264,13 @@ const visita = k => {
 let aba = 'comida', quer = null, querEm = 0;
 const manequim = () => { // o provador: mostra como fica antes de comprar
   const c = $('.manequim'); if (!c || !foto) return; const i = I[quer], u = i?.usa ? { ...L.usa, [i.usa]: i.id } : L.usa, P = $('.provador'), a = foto.w / foto.h, v = $('.provador .b-ok'); let w = P.clientWidth * .8, h = P.clientHeight - v.offsetHeight - 40; if (getComputedStyle(P).flexDirection === 'row') { w = P.clientWidth - v.offsetWidth - 90; h = P.clientHeight - 24 }
-  w = Math.min(w, h / (1 + sobra(u)) * a); c.style.width = w + 'px'; c.style.height = w / a + 'px'; c.innerHTML = `<img alt="" src="${foto.img}">${veste(u)}`; P.style.backgroundImage = I[i?.aba === 'cenario' ? i.id : L.cenario].fundo;
+  w = Math.min(w, h / (1 + sobra(u)) * a); c.style.width = w + 'px'; c.style.height = w / a + 'px'; c.innerHTML = `<img alt="" src="${foto.img}">${veste(u)}`; P.style.backgroundImage = (i?.aba === 'cenario' ? i : K[L.cenario] || I[L.cenario]).fundo;
 };
 const vitrine = () => {
   document.querySelectorAll('.loja nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); cofre();
-  $('.prateleira').innerHTML = Object.values(I).filter(i => i.aba === aba).map(i => {
+  $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && L.tem.includes(i.id) : i.aba === aba).map(i => {
     const meu = !i.preco || L.tem.includes(i.id), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
-    const placa = meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
+    const placa = meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id || !i.preco && emCasa() ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
     return `<button data-item="${i.id}" class="${meu ? 'meu' : falta > 0 ? 'caro' : ''}${quer === i.id ? ' quer' : ''}">${i.fig}<span>${i.nome}</span>${i.alegra ? `<em>${CORACAO.repeat(Math.max(1, Math.round(i.alegra * 6.7)))}</em>` : ''}<b>${placa}</b>${n ? `<u>${n}</u>` : ''}</button>`;
   }).join(''); manequim();
 };
@@ -253,11 +279,12 @@ const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
   corpo.innerHTML = `<div class="loja"><div class="provador cena"><div class="manequim"></div><button class="b-ok" data-volta="1">◀ VOLTAR</button></div><div class="balcao"><nav>${Object.entries(LOJA.ABAS).map(([k, n]) => `<button data-aba="${k}">${Object.values(I).find(i => i.aba === k).fig}<span>${n}</span></button>`).join('')}</nav><div class="prateleira"></div></div></div>`;
   vitrine(); speak(fala);
 };
-const vai = k => { vez++; L.cenario = k; guardaL(); casa(); pediuEm = performance.now(); speak(k === LOJA.LAR ? 'Lar, doce lar!' : `Oba! ${Nome()} foi passear ${I[k].la}!`) };
+const abreArmario = () => { if (!L.tem.some(i => I[i]?.usa)) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
+const vai = k => { muda(k); pediuEm = performance.now(); speak(k === LOJA.LAR ? 'Lar, doce lar!' : `Oba! ${Nome()} foi passear ${I[k].la}!`) };
 const escolheItem = k => {
   const i = I[k], nome = i.fala || i.nome.toLowerCase();
   if (!i.preco || L.tem.includes(k)) {
-    quer = null; snd.tap(); if (i.aba === 'cenario') { vai(k); return } if (i.usa) { if (L.usa[i.usa] === k) delete L.usa[i.usa]; else { L.usa[i.usa] = k; speak('Que lindo!') } } else if (i.aba === 'quintal') { if (L.quintal[k]) { delete L.quintal[k]; speak('Guardei!') } else { L.quintal[k] = [...i.lugar]; speak('Coloquei na casa dele!') } } else speak(`${nome}! Já é seu!`);
+    quer = null; snd.tap(); if (i.aba === 'cenario') { vai(k); return } if (i.usa) { if (L.usa[i.usa] === k) delete L.usa[i.usa]; else { L.usa[i.usa] = k; speak('Que lindo!') } } else if (i.aba === 'quintal') { if (L.quintal[k]) { delete L.quintal[k]; speak('Guardei!') } else { L.quintal[k] = [...i.lugar]; L.cenario = 'selva'; speak('Coloquei no quintal!') } } else speak(`${nome}! Já é seu!`);
     guardaL(); vitrine(); return;
   }
   if (i.come && !TIPOS[m.dino].come.includes(i.come)) { snd.undo(); quer = null; vitrine(); speak(`Eca! ${Nome()} não gosta de ${nome}.`); return }
@@ -267,7 +294,7 @@ const escolheItem = k => {
   if (falta > 0) { snd.undo(); speak(`${falta > 1 ? `Faltam ${falta} moedinhas` : 'Falta uma moedinha'}! Vamos jogar para ganhar mais?`); return }
   if (performance.now() - querEm < 700 || !Dino.gasta(i.preco)) return; // toque duplo sem querer não compra
   quer = null; snd.premio();
-  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else { L.tem.push(k); if (i.usa) L.usa[i.usa] = k; if (i.aba === 'quintal') L.quintal[k] = [...i.lugar] }
+  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else { L.tem.push(k); if (i.usa) L.usa[i.usa] = k; if (i.aba === 'quintal') { L.quintal[k] = [...i.lugar]; L.cenario = 'selva' } }
   guardaL(); vitrine(); if (i.aba === 'cenario') { vai(k); return } if (k === 'xarope') { const eu = vez; speak('Remédio de verdade, só um adulto pode dar!'); setTimeout(() => { if (eu === vez) { casa(); escolheModo('remedio') } }, 3200) } else speak(i.aba === 'comida' ? `Oba! Guardei para ${Nome()} comer!` : `Oba! ${nome}! É seu!`);
 };
 
@@ -285,26 +312,28 @@ corpo.addEventListener('pointerdown', e => {
   const mv = e.target.closest('.movel'); if (mv) { if (!modo && !ocupado) leva = { n: mv, k: mv.dataset.m, id: e.pointerId, x: e.clientX, y: e.clientY, de: L.quintal[mv.dataset.m], andou: false }; return }
   const n = e.target.closest('.b-item');
   if (n) { if (ocupado) return; mao = { n, id: e.pointerId, x: e.clientX, y: e.clientY, andou: false }; n.classList.add('mao'); snd.tap(); return }
-  if (!modo && !m.dorme && !e.target.closest('.balao,.b-passeio')) { const [x, y] = local(e); carinho = { id: e.pointerId, x, y, d: 40, n: 0 } }
+  if (!modo && !m.dorme && !e.target.closest('.balao,.b-passeio,.b-comodo,.toque')) { const [x, y] = local(e); carinho = { id: e.pointerId, x, y, d: 40, n: 0 } }
 });
 window.addEventListener('pointermove', e => {
   if (leva?.id === e.pointerId) { const q = $('#quintal'), dx = e.clientX - leva.x, dy = e.clientY - leva.y; if (Math.hypot(dx, dy) > 12) leva.andou = true; if (!q || !leva.andou || !leva.n.isConnected) return; const v = (n, a, b) => Math.min(b, Math.max(a, n)); L.quintal[leva.k] = [v(leva.de[0] + dx / q.clientWidth, .06, .94), v(leva.de[1] + dy / q.clientHeight, .5, .99)]; leva.n.classList.add('levando'); leva.n.style.left = L.quintal[leva.k][0] * q.clientWidth + 'px'; leva.n.style.top = L.quintal[leva.k][1] * q.clientHeight + 'px'; return }
   if (carinho?.id === e.pointerId) { if ($('#pet')) acaricia(e); return }
   if (!mao || e.pointerId !== mao.id) return; const dx = e.clientX - mao.x, dy = e.clientY - mao.y; if (Math.hypot(dx, dy) > 12) mao.andou = true; mao.n.style.transform = `translate(${dx}px,${dy}px)`;
-  if (mao.n.dataset.banho) for (const c of e.getCoalescedEvents?.() || [e]) esfrega(c.clientX, c.clientY);
+  if (mao.n.dataset.banho) for (const c of e.getCoalescedEvents?.() || [e]) { esfrega(c.clientX, c.clientY); if (!mao) break } else if (mao.n.dataset.escova) for (const c of e.getCoalescedEvents?.() || [e]) { escova(c.clientX, c.clientY); if (!mao) break }
 });
 for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => {
   if (leva?.id === e.pointerId) { const { k, andou } = leva; leva = null; if (!$('#moveis')) return; if (andou) { guardaL(); snd.pop(); $('#moveis').innerHTML = moveis(); tamanho() } else if (t === 'pointerup') visita(k); return }
   if (carinho?.id === e.pointerId) { if (carinho.n) guarda(); carinho = null }
   if (!mao || e.pointerId !== mao.id) return; const { n, andou } = mao, r = $('#pet')?.getBoundingClientRect(), c = n.getBoundingClientRect(); mao.n.classList.remove('mao'); mao = null;
   const x = c.left + c.width / 2, y = c.top + c.height / 2, perto = r && x > r.left - 60 && x < r.right + 60 && y > r.top - 60 && y < r.bottom; // tocar também vale; arrastar precisa chegar nele
-  if (t === 'pointerup' && n.isConnected && !ocupado && (!andou || perto || n.dataset.bola || n.dataset.brinca)) { if (n.dataset.brinca) brinca(n); else if (n.dataset.cura) cura(n); else if (n.dataset.come) oferece(n.dataset.come, n); else if (n.dataset.bola) joga(n); else if (!andou) speak(enxagua ? 'Passe a água nele!' : 'Esfregue ele com a esponja!') }
+  if (t === 'pointerup' && n.isConnected && !ocupado && (!andou || perto || n.dataset.bola || n.dataset.brinca)) { if (n.dataset.brinca) brinca(n); else if (n.dataset.cura) cura(n); else if (n.dataset.come) oferece(n.dataset.come, n); else if (n.dataset.bola) joga(n); else if (!andou) speak(n.dataset.escova ? 'Leve a escova até a boca dele!' : seca ? 'Passe a toalha nele!' : enxagua ? 'Passe a água nele!' : 'Esfregue ele com a esponja!') }
   n.style.transform = '';
 });
 corpo.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.novo) { snd.tap(); const d = ELES.find(d => d.id === b.dataset.novo); m = { dino: d.id, nome: '' }; guarda(); await pintar(); speak(`${d.fala}! Agora pinte ele!`) }
   else if (b.dataset.ir) { snd.tap(); abre('inicio') }
+  else if (b.dataset.lado) setinha(+b.dataset.lado);
+  else if (b.dataset.toque) mexe(b.dataset.toque);
   else if (b.dataset.lar) { if (ocupado) return; if (m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`); return } snd.tap(); vai(LOJA.LAR) }
   else if (b.dataset.loja) { if (b.dataset.loja === 'cenario' && m.dorme) { snd.undo(); speak(`Shhh! ${Nome()} está dormindo.`) } else abreLoja(b.dataset.loja, b.dataset.loja === 'cenario' ? 'Onde vamos passear?' : undefined) }
   else if (b.dataset.volta) { snd.tap(); vez++; casa() }
@@ -325,9 +354,11 @@ const leFoto = async () => { // a figura pintada, a cor da pele perto do olho e 
 };
 const antes = Dino.aoAbrir; Dino.aoAbrir = v => {
   antes?.(v); vez++; mao = carinho = leva = null; ocupado = false; espuma = null; modo = null; corpo.innerHTML = ''; $('#b-moedas').hidden = true; if (v === 'inicio') cartaz();
-  if (v !== 'bicho') return; const eu = vez; $('#b-nome').textContent = '';
+  if (v !== 'bicho') return; for (const k in K) new Image().src = `img/cena-${k}.webp`; const eu = vez; $('#b-nome').textContent = '';
   leFoto().then(() => { if (eu !== vez) return; if (!m) escolhe(); else if (!foto) pintar(); else if (!m.nome) (m.nasceu ? nomeia : nasce)(); else casa() });
 };
+// teste do adulto (código da maquininha): moedinhas infinitas, e nada do que acontece com o bichinho fica guardado
+Dino.testa = sim => { if (sim) guarda(); Dino.infinito = sim; if (!sim) { leBicho(); leLoja() } if (document.body.dataset.view === 'bicho') Dino.aoAbrir('bicho') };
 setInterval(() => {
   if (document.body.dataset.view !== 'bicho' || !$('#quintal') || document.hidden) return; passaTempo(); medidores(); if (!ocupado && !espuma) humor(); if (performance.now() - salvo > 8000) guarda();
   if (m.dorme && m.sono >= 1) acorda(); else if (!modo && !m.dorme && !ocupado && !$('.balao') && performance.now() - pediuEm > 20000) pede();

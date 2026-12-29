@@ -52,11 +52,11 @@ $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCa
 /* ---------- moedinhas: ganha nos jogos, gasta com o Meu Dino ---------- */
 const MOEDA = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#ffc93c" stroke="#2b2230" stroke-width="6"/><circle cx="50" cy="50" r="32" fill="#ffe08a" stroke="#d9971e" stroke-width="4"/><g fill="#d9971e"><ellipse cx="50" cy="60" rx="13" ry="10"/><circle cx="33" cy="47" r="6"/><circle cx="44" cy="37" r="6.500"/><circle cx="57" cy="37" r="6.500"/><circle cx="68" cy="47" r="6"/></g></svg>`;
 let moedas = Math.max(0, num('dino.moedas', 5)); // começa com 5 de presente
-const ganha = n => {
-  moedas += n; ls.set('dino.moedas', moedas);
+const ganha = n => { // Dino.infinito: teste do adulto, não mexe no que é da criança
+  if (!Dino.infinito) { moedas += n; ls.set('dino.moedas', moedas) }
   setTimeout(() => { document.querySelector('.ganhou-moeda')?.remove(); const e = document.createElement('div'); e.className = 'ganhou-moeda'; e.innerHTML = `${MOEDA}<b>+${n}</b>`; document.body.append(e); snd.moeda(); setTimeout(() => e.remove(), 1500) }, 650);
 };
-const gasta = n => { if (moedas < n) return false; moedas -= n; ls.set('dino.moedas', moedas); return true };
+const gasta = n => { if (Dino.infinito) return true; if (moedas < n) return false; moedas -= n; ls.set('dino.moedas', moedas); return true };
 
 /* ---------- ovo que vai rachando ---------- */
 const RACHAS = ['M36 84L50 74L66 96L88 72L109 98L131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M109 98L122 122L106 142L120 166M88 72L96 50L84 32'];
@@ -146,7 +146,7 @@ const festeja = n => {
   snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => moedas, comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => Dino.infinito ? Infinity : moedas, comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
