@@ -270,8 +270,8 @@ const vitrine = () => {
   document.querySelectorAll('.loja nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); cofre();
   $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && L.tem.includes(i.id) : i.aba === aba).map(i => {
     const meu = !i.preco || L.tem.includes(i.id), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
-    const placa = meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id || !i.preco && emCasa() ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
-    return `<button data-item="${i.id}" class="${meu ? 'meu' : falta > 0 ? 'caro' : ''}${quer === i.id ? ' quer' : ''}">${i.fig}<span>${i.nome}</span>${i.alegra ? `<em>${CORACAO.repeat(Math.max(1, Math.round(i.alegra * 6.7)))}</em>` : ''}<b>${placa}</b>${n ? `<u>${n}</u>` : ''}</button>`;
+    const placa = eca(i) ? 'NÃO COME' : meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id || !i.preco && emCasa() ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
+    return `<button data-item="${i.id}" class="${eca(i) ? 'eca' : meu ? 'meu' : falta > 0 ? 'caro' : ''}${quer === i.id ? ' quer' : ''}">${i.fig}<span>${i.nome}</span>${i.alegra ? `<em>${CORACAO.repeat(Math.max(1, Math.round(i.alegra * 6.7)))}</em>` : ''}<b>${placa}</b>${n ? `<u>${n}</u>` : ''}</button>`;
   }).join(''); manequim();
 };
 const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
@@ -281,13 +281,14 @@ const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
 };
 const abreArmario = () => { if (!L.tem.some(i => I[i]?.usa)) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
 const vai = k => { muda(k); pediuEm = performance.now(); speak(k === LOJA.LAR ? 'Lar, doce lar!' : `Oba! ${Nome()} foi passear ${I[k].la}!`) };
+const eca = i => !!i.come && !TIPOS[m.dino].come.includes(i.come); // comida que a espécie dele não come
 const escolheItem = k => {
   const i = I[k], nome = i.fala || i.nome.toLowerCase();
   if (!i.preco || L.tem.includes(k)) {
     quer = null; snd.tap(); if (i.aba === 'cenario') { vai(k); return } if (i.usa) { if (L.usa[i.usa] === k) delete L.usa[i.usa]; else { L.usa[i.usa] = k; speak('Que lindo!') } } else if (i.aba === 'quintal') { if (L.quintal[k]) { delete L.quintal[k]; speak('Guardei!') } else { L.quintal[k] = [...i.lugar]; L.cenario = 'selva'; speak('Coloquei no quintal!') } } else speak(`${nome}! Já é seu!`);
     guardaL(); vitrine(); return;
   }
-  if (i.come && !TIPOS[m.dino].come.includes(i.come)) { snd.undo(); quer = null; vitrine(); speak(`Eca! ${Nome()} não gosta de ${nome}.`); return }
+  if (eca(i)) { snd.undo(); quer = null; vitrine(); anda($(`[data-item=${k}]`), [0, -9, 9, -7, 7, 0].map(x => ({ transform: `translateX(${x}px)` })), 420); speak(`Eca! ${Nome()} não come ${nome}. Ele gosta de ${TIPOS[m.dino].come.map(c => COMIDAS[c][0]).join(' e ')}.`); return }
   if (k === 'xarope' && !m.doente) { snd.undo(); speak(`${Nome()} não está doente. Não precisa de remédio!`); return }
   const falta = i.preco - Dino.moedas(), conta = `${i.preco} moedinhas`;
   if (quer !== k) { quer = k; querEm = performance.now(); snd.tap(); vitrine(); speak(`${nome}! Custa ${conta}.${falta > 0 ? falta > 1 ? ` Faltam ${falta}.` : ' Falta uma.' : ''}`); return } // o primeiro toque só mostra
