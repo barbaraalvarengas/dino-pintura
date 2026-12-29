@@ -43,8 +43,9 @@ $('#sair').addEventListener('click', () => { snd.tap(); abre('palavras') });
 $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCase()) });
 
 /* ---------- ovo que vai rachando ---------- */
-const RACHAS = ['M62 60L80 78L96 58L112 82L128 62', 'M112 82L108 112L132 124L122 150M80 78L70 104L86 122'];
-const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
+const RACHAS = ['M36 84L50 74L66 96L88 72L109 98L131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M109 98L122 122L106 142L120 166M88 72L96 50L84 32'];
+const rachado = n => PICS.ovo.replace('</svg>', RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="14" stroke-linecap="butt"/>`).join('') + RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="6"/>`).join('') + '</svg>');
+const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = rachado(racha) };
 
 /* ---------- rodada ---------- */
 const joga = m => { modo = m; abre('jogo'); ls.set('dino.tela', m); $('#nasceu').hidden = true; proxima() };

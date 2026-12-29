@@ -372,7 +372,7 @@ const st = b => `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400
 const pt = (d, f) => `<path d="${d}" fill="${f}"/>`;
 const STICKERS = {
   vulcao: st(pt('M70 62C50 40 70 18 88 30C92 8 122 8 122 30C146 20 156 46 132 62Z', '#ff7a3a') + pt('M12 180L72 62Q100 74 128 62L188 180Z', '#8b6bb8') + pt('M72 62Q100 74 128 62L142 90Q136 122 124 96Q116 88 112 116Q104 146 94 112Q86 90 76 106Q64 118 60 86Z', '#ffb03a')),
-  ovo: st(pt('M100 14C145 14 172 82 172 122C172 162 140 186 100 186C60 186 28 162 28 122C28 82 55 14 100 14Z', '#fff6dc') + pt(el(80, 70, 15), '#ff7a6b') + pt(el(128, 104, 19), '#5bb8e8') + pt(el(76, 138, 20), '#6cc24a')),
+  ovo: st(`<g stroke="none"><path d="M96 196C66.4 194.7 45 181.5 30.7 155.6C13.7 125 20.2 81.3 48 39C79.7 -9.1 124.1 -7.8 154.7 42.2C179.9 83.4 185.7 123 171 152.9C156.5 182.2 130 197.4 96 196Z" fill="${INK}"/><path d="M94.1 190.5C73.3 189.2 56.1 180.6 43.9 165.4C41.9 163 42.3 161.8 46.5 156.4C64.3 133.7 98.2 139.3 107.2 166.5C109.7 173.9 109.3 186.3 106.4 190.2C106.1 190.5 98.1 190.7 94.1 190.5ZM110.1 189.9C117.3 171 106.2 147.4 87 140.8C69.6 134.9 48.7 143.3 40.5 159.5C40 160.4 40.1 160.5 38.5 158C34.4 151.5 31 143.7 29 136.3C28.4 133.7 28.3 133.8 30.2 134.6C52 143.8 82.5 123 80.4 100.4C78.5 80.1 57.9 63.7 40 68.2C38.9 68.5 38 68.7 38 68.7C37.9 68.7 40.4 63.1 42.5 59C62.4 19.4 86.7 2.9 112.8 11.4C117.3 12.9 117.5 13 116.2 13.9C96.9 26.2 95.4 52.3 113.1 66.5C128.3 78.6 150.6 76 157.4 61.2C158 60 157.9 59.9 158.9 62C171.1 87.9 175.8 111.9 172.3 131C171.7 134.4 169.5 142.5 169.1 143C169.1 143 168.8 142.7 168.4 142.4C157.3 131.9 138.6 134 127.6 147.1C116.8 160 120.4 176.6 135.2 181.7C136.6 182.2 136.7 182.1 133.8 183.5C127.4 186.6 121.3 188.5 114.1 189.6C110.1 190.2 110 190.2 110.1 189.9ZM138.5 179.5C114.9 172.5 124.3 139.8 150.2 138.8C158.6 138.5 168.9 143.8 167.2 147.7C161.7 160.6 153.1 171.2 142.3 178.6C140.1 180.1 140.3 180 138.5 179.5ZM36.9 133.2C31.9 132.4 27.7 130.4 27.4 128.9C24.8 114.2 27.4 95.5 34.8 76.2C36.2 72.7 36.2 72.7 37.6 72.1C46.7 68.3 57.6 71 66.2 79.3C77.9 90.5 80.4 105 72.6 116.6C65.2 127.7 49.2 135.1 36.9 133.2ZM140.8 131.2C161.3 128.1 173.2 111.5 165.8 96.6C156.1 77.5 126.1 80.1 115.4 101.1C106.4 118.6 119.8 134.5 140.8 131.2ZM133.2 128.2C118.5 126.9 111.9 115.3 118.5 102.3C128.7 82.3 158.8 81.9 164.1 101.6C167.8 115.8 151.6 129.8 133.2 128.2ZM131.4 70.6C103.8 67.1 94.4 34.2 116.3 17.8C120 15 120.5 14.8 122 15.7C133.2 21.8 146 36.8 154.9 53.9C155.9 55.8 155.9 55.8 155.4 57.1C152.1 66.6 142.4 72.1 131.4 70.6ZM84.3 69.7C99.4 66.6 100.7 43.3 86 39.5C74.2 36.5 61.2 53.8 67.8 63.7C70.9 68.4 78.1 71 84.3 69.7ZM78.4 66.5C69.4 64.4 66.9 57.7 72.1 49.6C77.8 41 87.8 40.4 91.8 48.4C96.2 57.4 87.9 68.7 78.4 66.5Z" fill="#fdeec0"/><path d="M94.1 190.5C73.3 189.2 56.1 180.6 43.9 165.4C42 163.1 42 163.2 44.4 159.4C57.4 138.7 85.8 136.3 100.6 154.6C108.5 164.3 110.9 176.4 107.3 187.8C106.4 190.7 104.2 191.1 94.1 190.5ZM131.4 70.6C103.8 67.1 94.4 34.2 116.3 17.8C120 15 120.5 14.8 122 15.7C133.2 21.8 146 36.8 154.9 53.9C155.9 55.8 155.9 55.8 155.4 57.1C152.1 66.6 142.4 72.1 131.4 70.6Z" fill="#84c808"/><path d="M139.7 179.8C126.6 176.6 121.3 165.7 127.1 154C134.5 138.9 154.9 133.9 165.7 144.4C167.9 146.5 167.8 146.2 166.8 148.5C161.9 159.5 155.2 168.5 146.3 175.6C144.5 177 140.4 179.9 140.1 179.9C140.1 179.9 139.8 179.8 139.7 179.8ZM37.8 133.2C31.3 132.5 27.7 130.6 27.2 127.6C25 113.2 27.7 95 34.9 76.1C36.2 72.8 36.3 72.6 38 72C58.5 64.1 83.1 89.2 75.7 110.5C70.8 124.3 52.9 135 37.8 133.2Z" fill="#ff8000"/><path d="M133.2 128.2C118.5 126.9 111.9 115.3 118.5 102.3C128.7 82.3 158.8 81.9 164.1 101.6C167.8 115.8 151.6 129.8 133.2 128.2ZM78.4 66.5C69.4 64.4 66.9 57.7 72.1 49.6C76.9 42.2 84.9 40.5 89.9 45.8C97.8 54 89.4 69.1 78.4 66.5Z" fill="#26b4ff"/><path d="M53.7 60.1C51 59.5 50.2 56.3 52 52.9C54.6 48 60.5 49.4 59.3 54.7C58.5 58 55.9 60.5 53.7 60.1ZM60.7 48.4C59.8 48.3 59.6 48.2 59 47.7C57 45.9 57.6 42.9 61 37C68.3 24.5 79.6 16.1 86.5 18C89.9 19 89.2 21.8 84.7 25C77.9 29.7 72.4 35.3 67.4 42.4C64.4 46.7 64 47.2 62.9 47.8C62.1 48.3 61.2 48.5 60.7 48.4Z" fill="#fff"/></g>`),
   folha: st(pt('M24 176C10 80 80 20 178 22C184 120 120 186 24 176Z', '#57b04a') + pt('M24 176L128 72M72 128L72 84M72 128L118 130M100 100L100 62M100 100L140 100', 'none')),
   estrela: st(pt('M100 14L126 70L186 78L142 120L153 182L100 152L47 182L58 120L14 78L74 70Z', '#ffd23f') + `<path d="M80 100v8M120 100v8M86 124q14 14 28 0" fill="none"/>`),
   cartola: st(pt('M52 140L46 34Q100 14 154 34L148 140Z', '#4a4066') + pt('M50 104Q100 122 150 104L148 140Q100 156 52 140Z', '#ff5a5a') + pt('M14 140Q20 124 52 136Q100 154 148 136Q180 124 186 140Q170 178 100 178Q30 178 14 140Z', '#4a4066')),
@@ -599,14 +599,16 @@ const doUndo = () => {
   snd.undo(); touch();
 };
 
-/* ---------- balde ---------- */
-const fill = (x, y) => {
-  x = Math.round(x); y = Math.round(y);
-  const open = (a, b) => a >= 0 && b >= 0 && a < W && b < H && wall[b * W + a] < 128;
+/* ---------- parte do desenho: tudo que está cercado pelas mesmas linhas ---------- */
+const open_ = (a, b) => a >= 0 && b >= 0 && a < W && b < H && wall[b * W + a] < 128;
+let parte = null; // última parte usada, para não procurar de novo a cada traço
+const acharParte = (x, y) => {
+  x = Math.round(x); y = Math.round(y); const open = open_;
   if (!open(x, y)) { // tocou em cima da linha: acha o espaço mais próximo
     let hit; for (let r = 2; r < 44 && !hit; r += 2) for (let a = 0; a < 16; a++) { const i = Math.round(x + r * Math.cos(a * Math.PI / 8)), j = Math.round(y + r * Math.sin(a * Math.PI / 8)); if (open(i, j)) { hit = [i, j]; break } }
-    if (!hit) return; [x, y] = hit;
+    if (!hit) return null; [x, y] = hit;
   }
+  if (parte?.wall === wall && parte.seen[y * W + x]) return parte;
   const seen = new Uint8Array(W * H), st = [x, y]; let x0 = W, y0 = H, x1 = 0, y1 = 0;
   while (st.length) {
     const b = st.pop(); let a = st.pop(); const row = b * W;
@@ -621,11 +623,21 @@ const fill = (x, y) => {
     if (a > x1) x1 = a;
   }
   const w = Math.max(1, x1 - x0), h = y1 - y0 + 1, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mx = m.getContext('2d'), d = mx.createImageData(w, h);
-  const [r, g, bl] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), q = new Uint32Array(d.data.buffer), v = (255 << 24 | bl << 16 | g << 8 | r) >>> 0;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = v;
+  const q = new Uint32Array(d.data.buffer);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = 0xff000000;
   mx.putImageData(d, 0, 0);
-  for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) px.drawImage(m, x0 + i, y0 + j); // entra um pouco por baixo da linha
-  commit(x0 - 5, y0 - 5, x1 + 6, y1 + 6); snd.pop();
+  if (parte) parte.m.width = parte.m.height = 0; // devolve a memória
+  const g = Object.assign(document.createElement('canvas'), { width: w + 8, height: h + 8 }), gx = g.getContext('2d');
+  for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) gx.drawImage(m, 4 + i, 4 + j); // entra um pouco por baixo da linha
+  return parte = { wall, seen, m: g, x: x0 - 4, y: y0 - 4, w: w + 8, h: h + 8 };
+};
+
+/* ---------- balde ---------- */
+const fill = (x, y) => {
+  const p = acharParte(x, y); if (!p) return;
+  const c = Object.assign(document.createElement('canvas'), { width: p.w, height: p.h }), cx = c.getContext('2d');
+  cx.drawImage(p.m, 0, 0); cx.globalCompositeOperation = 'source-in'; cx.fillStyle = color; cx.fillRect(0, 0, p.w, p.h);
+  px.drawImage(c, p.x, p.y); commit(p.x - 1, p.y - 1, p.x + p.w + 1, p.y + p.h + 1); snd.pop();
 };
 
 /* ---------- pincel, borracha e Apple Pencil ---------- */
@@ -634,16 +646,29 @@ const palm = e => e.pointerType === 'touch' && (penDown || performance.now() - p
 const pos = e => { const r = paint.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H] };
 const width = e => (tool === 'borracha' ? size * 1.5 : size) * (e.pointerType === 'pen' && e.pressure > 0 ? .45 + 1.1 * e.pressure : 1);
 const cancelStroke = () => { stroke = null; restore() };
-const extend = (x, y, w) => {
-  const s = stroke, mx = (s.x + x) / 2, my = (s.y + y) / 2;
+const tinta = Object.assign(document.createElement('canvas'), { width: W, height: H }), tx = tinta.getContext('2d');
+// o traço só aparece dentro da parte onde começou, mesmo que a mão escape
+const extend = (x, y, w, fim) => {
+  const s = stroke;
+  if (!s.p) { // começou em cima da linha: espera entrar em uma parte
+    if (!fim && !open_(Math.round(x), Math.round(y))) { Object.assign(s, { x, y, mx: x, my: y }); return }
+    s.p = acharParte(x, y); if (!s.p) return;
+  }
+  const mx = (s.x + x) / 2, my = (s.y + y) / 2;
   s.w += (w - s.w) * .4;
-  px.save(); px.globalCompositeOperation = tool === 'borracha' ? 'destination-out' : 'source-over';
-  px.strokeStyle = color; px.lineWidth = s.w; px.lineCap = px.lineJoin = 'round';
-  px.beginPath(); px.moveTo(s.mx, s.my); px.quadraticCurveTo(s.x, s.y, mx, my); px.stroke(); px.restore();
+  const f = s.w / 2 + 2, X = Math.max(0, Math.floor(Math.min(s.mx, s.x, mx) - f)), Y = Math.max(0, Math.floor(Math.min(s.my, s.y, my) - f));
+  const L = Math.min(W, Math.ceil(Math.max(s.mx, s.x, mx) + f)) - X, A = Math.min(H, Math.ceil(Math.max(s.my, s.y, my) + f)) - Y;
+  if (L > 0 && A > 0) {
+    tx.save(); tx.beginPath(); tx.rect(X, Y, L, A); tx.clip(); tx.clearRect(X, Y, L, A);
+    tx.strokeStyle = color; tx.lineWidth = s.w; tx.lineCap = tx.lineJoin = 'round';
+    tx.beginPath(); tx.moveTo(s.mx, s.my); tx.quadraticCurveTo(s.x, s.y, mx, my); tx.stroke();
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(s.p.m, s.p.x, s.p.y); tx.restore();
+    px.save(); px.globalCompositeOperation = s.tool === 'borracha' ? 'destination-out' : 'source-over'; px.drawImage(tinta, X, Y, L, A, X, Y, L, A); px.restore();
+  }
   const p = s.w + 4; s.b = [Math.min(s.b[0], s.x - p, mx - p), Math.min(s.b[1], s.y - p, my - p), Math.max(s.b[2], s.x + p, mx + p), Math.max(s.b[3], s.y + p, my + p)];
   Object.assign(s, { x, y, mx, my });
 };
-const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w); stroke = null; commit(...s.b) };
+const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w, true); stroke = null; if (s.p) commit(...s.b) };
 paint.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); if (stroke && stroke.type === 'touch') cancelStroke() }
   if (palm(e) || stroke || e.button > 0) return;
@@ -927,8 +952,9 @@ $('#sair').addEventListener('click', () => { snd.tap(); abre('palavras') });
 $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCase()) });
 
 /* ---------- ovo que vai rachando ---------- */
-const RACHAS = ['M62 60L80 78L96 58L112 82L128 62', 'M112 82L108 112L132 124L122 150M80 78L70 104L86 122'];
-const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
+const RACHAS = ['M36 84L50 74L66 96L88 72L109 98L131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M109 98L122 122L106 142L120 166M88 72L96 50L84 32'];
+const rachado = n => PICS.ovo.replace('</svg>', RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="14" stroke-linecap="butt"/>`).join('') + RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="6"/>`).join('') + '</svg>');
+const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = rachado(racha) };
 
 /* ---------- rodada ---------- */
 const joga = m => { modo = m; abre('jogo'); ls.set('dino.tela', m); $('#nasceu').hidden = true; proxima() };

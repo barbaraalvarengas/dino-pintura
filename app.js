@@ -102,14 +102,16 @@ const doUndo = () => {
   snd.undo(); touch();
 };
 
-/* ---------- balde ---------- */
-const fill = (x, y) => {
-  x = Math.round(x); y = Math.round(y);
-  const open = (a, b) => a >= 0 && b >= 0 && a < W && b < H && wall[b * W + a] < 128;
+/* ---------- parte do desenho: tudo que está cercado pelas mesmas linhas ---------- */
+const open_ = (a, b) => a >= 0 && b >= 0 && a < W && b < H && wall[b * W + a] < 128;
+let parte = null; // última parte usada, para não procurar de novo a cada traço
+const acharParte = (x, y) => {
+  x = Math.round(x); y = Math.round(y); const open = open_;
   if (!open(x, y)) { // tocou em cima da linha: acha o espaço mais próximo
     let hit; for (let r = 2; r < 44 && !hit; r += 2) for (let a = 0; a < 16; a++) { const i = Math.round(x + r * Math.cos(a * Math.PI / 8)), j = Math.round(y + r * Math.sin(a * Math.PI / 8)); if (open(i, j)) { hit = [i, j]; break } }
-    if (!hit) return; [x, y] = hit;
+    if (!hit) return null; [x, y] = hit;
   }
+  if (parte?.wall === wall && parte.seen[y * W + x]) return parte;
   const seen = new Uint8Array(W * H), st = [x, y]; let x0 = W, y0 = H, x1 = 0, y1 = 0;
   while (st.length) {
     const b = st.pop(); let a = st.pop(); const row = b * W;
@@ -124,11 +126,21 @@ const fill = (x, y) => {
     if (a > x1) x1 = a;
   }
   const w = Math.max(1, x1 - x0), h = y1 - y0 + 1, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mx = m.getContext('2d'), d = mx.createImageData(w, h);
-  const [r, g, bl] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), q = new Uint32Array(d.data.buffer), v = (255 << 24 | bl << 16 | g << 8 | r) >>> 0;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = v;
+  const q = new Uint32Array(d.data.buffer);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = 0xff000000;
   mx.putImageData(d, 0, 0);
-  for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) px.drawImage(m, x0 + i, y0 + j); // entra um pouco por baixo da linha
-  commit(x0 - 5, y0 - 5, x1 + 6, y1 + 6); snd.pop();
+  if (parte) parte.m.width = parte.m.height = 0; // devolve a memória
+  const g = Object.assign(document.createElement('canvas'), { width: w + 8, height: h + 8 }), gx = g.getContext('2d');
+  for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) gx.drawImage(m, 4 + i, 4 + j); // entra um pouco por baixo da linha
+  return parte = { wall, seen, m: g, x: x0 - 4, y: y0 - 4, w: w + 8, h: h + 8 };
+};
+
+/* ---------- balde ---------- */
+const fill = (x, y) => {
+  const p = acharParte(x, y); if (!p) return;
+  const c = Object.assign(document.createElement('canvas'), { width: p.w, height: p.h }), cx = c.getContext('2d');
+  cx.drawImage(p.m, 0, 0); cx.globalCompositeOperation = 'source-in'; cx.fillStyle = color; cx.fillRect(0, 0, p.w, p.h);
+  px.drawImage(c, p.x, p.y); commit(p.x - 1, p.y - 1, p.x + p.w + 1, p.y + p.h + 1); snd.pop();
 };
 
 /* ---------- pincel, borracha e Apple Pencil ---------- */
@@ -137,16 +149,29 @@ const palm = e => e.pointerType === 'touch' && (penDown || performance.now() - p
 const pos = e => { const r = paint.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H] };
 const width = e => (tool === 'borracha' ? size * 1.5 : size) * (e.pointerType === 'pen' && e.pressure > 0 ? .45 + 1.1 * e.pressure : 1);
 const cancelStroke = () => { stroke = null; restore() };
-const extend = (x, y, w) => {
-  const s = stroke, mx = (s.x + x) / 2, my = (s.y + y) / 2;
+const tinta = Object.assign(document.createElement('canvas'), { width: W, height: H }), tx = tinta.getContext('2d');
+// o traço só aparece dentro da parte onde começou, mesmo que a mão escape
+const extend = (x, y, w, fim) => {
+  const s = stroke;
+  if (!s.p) { // começou em cima da linha: espera entrar em uma parte
+    if (!fim && !open_(Math.round(x), Math.round(y))) { Object.assign(s, { x, y, mx: x, my: y }); return }
+    s.p = acharParte(x, y); if (!s.p) return;
+  }
+  const mx = (s.x + x) / 2, my = (s.y + y) / 2;
   s.w += (w - s.w) * .4;
-  px.save(); px.globalCompositeOperation = tool === 'borracha' ? 'destination-out' : 'source-over';
-  px.strokeStyle = color; px.lineWidth = s.w; px.lineCap = px.lineJoin = 'round';
-  px.beginPath(); px.moveTo(s.mx, s.my); px.quadraticCurveTo(s.x, s.y, mx, my); px.stroke(); px.restore();
+  const f = s.w / 2 + 2, X = Math.max(0, Math.floor(Math.min(s.mx, s.x, mx) - f)), Y = Math.max(0, Math.floor(Math.min(s.my, s.y, my) - f));
+  const L = Math.min(W, Math.ceil(Math.max(s.mx, s.x, mx) + f)) - X, A = Math.min(H, Math.ceil(Math.max(s.my, s.y, my) + f)) - Y;
+  if (L > 0 && A > 0) {
+    tx.save(); tx.beginPath(); tx.rect(X, Y, L, A); tx.clip(); tx.clearRect(X, Y, L, A);
+    tx.strokeStyle = color; tx.lineWidth = s.w; tx.lineCap = tx.lineJoin = 'round';
+    tx.beginPath(); tx.moveTo(s.mx, s.my); tx.quadraticCurveTo(s.x, s.y, mx, my); tx.stroke();
+    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(s.p.m, s.p.x, s.p.y); tx.restore();
+    px.save(); px.globalCompositeOperation = s.tool === 'borracha' ? 'destination-out' : 'source-over'; px.drawImage(tinta, X, Y, L, A, X, Y, L, A); px.restore();
+  }
   const p = s.w + 4; s.b = [Math.min(s.b[0], s.x - p, mx - p), Math.min(s.b[1], s.y - p, my - p), Math.max(s.b[2], s.x + p, mx + p), Math.max(s.b[3], s.y + p, my + p)];
   Object.assign(s, { x, y, mx, my });
 };
-const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w); stroke = null; commit(...s.b) };
+const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w, true); stroke = null; if (s.p) commit(...s.b) };
 paint.addEventListener('pointerdown', e => {
   if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); if (stroke && stroke.type === 'touch') cancelStroke() }
   if (palm(e) || stroke || e.button > 0) return;
