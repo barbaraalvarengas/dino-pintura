@@ -31,11 +31,13 @@ const CUIDA = {
 };
 const QUER = .5, CRESCE = 24, NAMAO = 20; // abaixo disto ele pede; cuidados até ficar grande; segundos para dormir tudo
 const Nome = () => m.nome[0] + m.nome.slice(1).toLowerCase(), anda = (n, q, ms, o = {}) => n.animate?.(q, { duration: ms, easing: 'ease-out', ...o });
-let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
+const TURMA = 3; let outros = [], retratos = {}; // até 3 dinos: m é o que está na tela, outros esperam descansando (dino.outros); cada um tem a sua pintura (obra) e a sua roupa (usa)
+let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null; try { outros = JSON.parse(ls.get('dino.outros')) || [] } catch { outros = [] } outros = outros.filter(o => TIPOS[o?.dino]) }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
 const I = LOJA.ITENS, DOENTE = 2.5; // doces seguidos (menos o que o tempo já apagou) que dão dor de barriga
 let L = null; const leLoja = () => { L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L } }; leLoja(); // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
 const guardaL = () => Dino.infinito || ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
 let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
+const obraDe = o => o.obra || 'bicho', guardaOutros = () => Dino.infinito || ls.set('dino.outros', JSON.stringify(outros));
 const corpo = $('#b-corpo'), guarda = () => { salvo = performance.now(); if (m && !Dino.infinito) ls.set('dino.bicho', JSON.stringify(m)) };
 const passaTempo = () => { // também conta o tempo com o jogo fechado, mas nunca abaixo de zero
   const agora = Date.now(), h = Math.max(0, agora - m.t) / 36e5; m.t = agora;
@@ -48,9 +50,9 @@ const passaTempo = () => { // também conta o tempo com o jogo fechado, mas nunc
 const cartaz = () => { const s = $('[data-go=bicho] span'); s.innerHTML = foto ? `<img class="bicho" alt="" src="${foto.img}">` : only(ELES[0], 'filter:hue-rotate(200deg)') };
 
 /* ---------- 1: escolher   2: pintar   3: o ovo racha e o bebê nasce   4: nome ---------- */
-const escolhe = () => {
-  $('#b-nome').textContent = 'Escolha seu dino!'; $('#b-pinta').hidden = true;
-  corpo.innerHTML = `<div class="b-escolha">${ELES.map(d => `<button data-novo="${d.id}">${only(d)}${d.nome}</button>`).join('')}</div>`; speak('Escolha o seu dinossauro!');
+const escolhe = () => { // com m, é um amigo novo
+  $('#b-nome').textContent = m ? 'Mais um dino!' : 'Escolha seu dino!'; $('#b-pinta').hidden = true; $('#b-moedas').hidden = true;
+  corpo.innerHTML = `${m ? '<button class="b-ok b-desiste" data-volta="1">◀ VOLTAR</button>' : ''}<div class="b-escolha">${ELES.map(d => `<button data-novo="${d.id}">${only(d)}${d.nome}</button>`).join('')}</div>`; speak(m ? 'Escolha mais um dinossauro!' : 'Escolha o seu dinossauro!');
 };
 const nomeia = () => {
   $('#b-nome').textContent = 'Qual é o nome dele?'; $('#b-pinta').hidden = false; let n = m.nome || '';
@@ -66,7 +68,7 @@ const nasce = () => { // o ovo do martelinho, com o bebê das cores que ele pint
   const eu = vez; $('#b-nome').textContent = ''; $('#b-pinta').hidden = true;
   Dino.nasceu(() => { m.nasceu = true; guarda(); if (eu === vez) nomeia() }, { nome: 'BEBÊ', fala: 'O seu bebê!', svg: `<img class="bicho" alt="" src="${foto.img}">` });
 };
-const pintar = async () => { const r = await Dino.obra('bicho'); await Dino.pinta(r && r.dino === m.dino ? r : { id: 'bicho', dino: m.dino, bicho: true }); if (!r) speak('Pinte o seu dinossauro!') };
+const pintar = async () => { const r = await Dino.obra(obraDe(m)); await Dino.pinta(r && r.dino === m.dino ? r : { id: obraDe(m), dino: m.dino, bicho: true }); if (!r) speak('Pinte o seu dinossauro!') };
 
 /* ---------- a casinha ---------- */
 /* roupa: cada peça vai no lugar certo do corpo, também no provador da loja */
@@ -110,9 +112,16 @@ const mexe = k => { // tocar nas coisas desenhadas no cômodo
   if (k === 'sofa') { snd.boing(); speak('Que sofá macio!'); voa(CORACAO, x, y) } else { [0, 160, 320].forEach(t => setTimeout(snd.agua, t)); for (let i = 0; i < 9; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${x + (i - 4) * 12}px;top:${y}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: `translate(${(i - 4) * 6}px,-40px)`, offset: .45 }, { transform: `translate(${(i - 4) * 9}px,30px)`, opacity: 0 }], 750); setTimeout(() => g.remove(), 730) } speak('Xixi no vaso! Muito bem!') } depoisPede();
 };
 const moveis = () => L.cenario !== 'selva' ? '' : Object.keys(L.quintal).sort((a, b) => L.quintal[a][1] - L.quintal[b][1]).map(k => `<button class="movel" data-m="${k}" aria-label="${I[k].nome}">${I[k].fig}</button>`).join('');
+const turma = () => `<div class="b-turma">${outros.map(o => `<button data-amigo="${obraDe(o)}" aria-label="${o.nome}">${retratos[obraDe(o)] ? `<img alt="" src="${retratos[obraDe(o)]}">` : only(DINOS.find(d => d.id === o.dino))}<b>${o.nome || '?'}</b></button>`).join('')}${outros.length < TURMA - 1 ? '<button data-mais="1" aria-label="Mais um dinossauro">+</button>' : ''}</div>`;
+const troca = async k => { // quem chega vem do descanso: não passou fome enquanto esperava
+  const i = outros.findIndex(o => obraDe(o) === k); if (i < 0 || ocupado || mao) return; const eu = ++vez, o = outros[i], agora = Date.now(); ocupado = true; snd.pop(); passaTempo();
+  outros[i] = { ...m, usa: L.usa }; const { usa, ...novo } = o; m = novo; L.usa = usa || {}; if (m.dorme) { m.sono = Math.min(1, m.sono + Math.max(0, agora - m.t) / 1e3 / NAMAO); L.cenario = 'quarto' } m.t = agora; guardaOutros(); guarda(); guardaL();
+  await leFoto(); if (eu !== vez) return; ocupado = false; if (!foto) return pintar(); if (!m.nome) return (m.nasceu ? nomeia : nasce)();
+  casa(); pediuEm = performance.now(); anda($('#pet .corpo'), [{ transform: 'scale(.6)', opacity: .2 }, { transform: 'scale(1.06)', offset: .7 }, { transform: 'none' }], 420); speak(m.dorme ? `Shhh! ${Nome()} está dormindo.` : `Oi! Eu sou ${Nome()}!`);
+};
 const casa = () => {
   $('#b-nome').textContent = m.nome; $('#b-pinta').hidden = !!Dino.infinito; cofre(); modo = null; espuma = null; ocupado = false; pediu = null;
-  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${(K[L.cenario] || I[L.cenario]).fundo};background-position:${(K[L.cenario]?.pos || [50, 72]).join('% ')}%"><div id="toques">${Object.keys(K[L.cenario]?.toque || {}).map(t => `<button class="toque" data-toque="${t}" aria-label="${t}"></button>`).join('')}</div><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div><div class="b-tray"></div>${emCasa() ? `<div class="b-comodo"><button data-lado="-1" aria-label="Cômodo anterior">◀</button><b>${K[L.cenario].nome}</b><button data-lado="1" aria-label="Próximo cômodo">▶</button></div>` : ''}${emCasa() ? /sala|selva/.test(L.cenario) && L.tem.some(i => I[i]?.aba === 'cenario') ? '<button class="b-ok b-passeio" data-loja="cenario">PASSEAR ▶</button>' : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
+  corpo.innerHTML = `<div id="quintal" class="cena" style="background-image:${(K[L.cenario] || I[L.cenario]).fundo};background-position:${(K[L.cenario]?.pos || [50, 72]).join('% ')}%"><div id="toques">${Object.keys(K[L.cenario]?.toque || {}).map(t => `<button class="toque" data-toque="${t}" aria-label="${t}"></button>`).join('')}</div><div id="moveis">${moveis()}</div><div id="pet"><div class="corpo"><img alt="" src="${foto.img}"><div class="lama" style="-webkit-mask-image:url(${foto.img});mask-image:url(${foto.img})"></div>${veste(L.usa)}</div></div><div class="noite"></div>${turma()}<div class="b-tray"></div>${emCasa() ? `<div class="b-comodo"><button data-lado="-1" aria-label="Cômodo anterior">◀</button><b>${K[L.cenario].nome}</b><button data-lado="1" aria-label="Próximo cômodo">▶</button></div>` : ''}${emCasa() ? /sala|selva/.test(L.cenario) && L.tem.some(i => I[i]?.aba === 'cenario') ? '<button class="b-ok b-passeio" data-loja="cenario">PASSEAR ▶</button>' : '' : `<button class="b-ok b-passeio" data-lar="1">${CASINHA}CASA</button>`}</div>
     <div id="cuidados">${Object.entries(CUIDA).map(([k, [n, f, c]]) => `<button data-c="${k}" aria-pressed="false" style="--c:${c}">${f}<span>${n}</span><i></i></button>`).join('')}<button data-loja="comida" style="--c:#ff4f93">${TENDA}<span>LOJA</span></button></div>`;
   tamanho(); passaTempo(); medidores(); humor(); if (m.dorme) deita(); else setTimeout(() => { if (modo === null && !m.dorme) pede() }, 1500);
 };
@@ -320,7 +329,7 @@ corpo.addEventListener('pointerdown', e => {
   const mv = e.target.closest('.movel'); if (mv) { if (!modo && !ocupado) leva = { n: mv, k: mv.dataset.m, id: e.pointerId, x: e.clientX, y: e.clientY, de: L.quintal[mv.dataset.m], andou: false }; return }
   const n = e.target.closest('.b-item');
   if (n) { if (ocupado) return; mao = { n, id: e.pointerId, x: e.clientX, y: e.clientY, andou: false }; n.classList.add('mao'); snd.tap(); return }
-  if (!modo && !m.dorme && !e.target.closest('.balao,.b-passeio,.b-comodo,.toque')) { const [x, y] = local(e); carinho = { id: e.pointerId, x, y, d: 40, n: 0 } }
+  if (!modo && !m.dorme && !e.target.closest('.balao,.b-turma,.b-passeio,.b-comodo,.toque')) { const [x, y] = local(e); carinho = { id: e.pointerId, x, y, d: 40, n: 0 } }
 });
 window.addEventListener('pointermove', e => {
   if (leva?.id === e.pointerId) { const q = $('#quintal'), dx = e.clientX - leva.x, dy = e.clientY - leva.y; if (Math.hypot(dx, dy) > 12) leva.andou = true; if (!q || !leva.andou || !leva.n.isConnected) return; const v = (n, a, b) => Math.min(b, Math.max(a, n)); L.quintal[leva.k] = [v(leva.de[0] + dx / q.clientWidth, .06, .94), v(leva.de[1] + dy / q.clientHeight, .5, .99)]; leva.n.classList.add('levando'); leva.n.style.left = L.quintal[leva.k][0] * q.clientWidth + 'px'; leva.n.style.top = L.quintal[leva.k][1] * q.clientHeight + 'px'; return }
@@ -338,7 +347,11 @@ for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, e => 
 });
 corpo.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.novo) { snd.tap(); const d = ELES.find(d => d.id === b.dataset.novo); m = { dino: d.id, nome: '' }; guarda(); await pintar(); speak(`${d.fala}! Agora pinte ele!`) }
+  if (b.dataset.novo) { snd.tap(); const d = ELES.find(d => d.id === b.dataset.novo); if (m) { // amigo novo: o atual fica descansando
+      const usadas = [m, ...outros].map(obraDe), obra = ['bicho', 'bicho2', 'bicho3'].find(o => !usadas.includes(o)); if (!obra || Dino.infinito) return; vez++; guarda(); outros.push({ ...m, usa: L.usa }); guardaOutros(); m = { dino: d.id, nome: '', obra }; L.usa = {}; L.cenario = LOJA.LAR; guardaL();
+    } else m = { dino: d.id, nome: '' }; guarda(); await pintar(); speak(`${d.fala}! Agora pinte ele!`) }
+  else if (b.dataset.amigo) troca(b.dataset.amigo);
+  else if (b.dataset.mais) { if (ocupado || mao) return; if (Dino.infinito) { snd.undo(); speak('Para ter mais um dinossauro, saia do teste primeiro.'); return } snd.tap(); vez++; modo = null; espuma = null; escolhe() }
   else if (b.dataset.ir) { snd.tap(); abre('inicio') }
   else if (b.dataset.lado) setinha(+b.dataset.lado);
   else if (b.dataset.toque) mexe(b.dataset.toque);
@@ -353,7 +366,8 @@ $('#b-pinta').addEventListener('click', () => { if (ocupado || !m) return; snd.t
 
 /* ---------- abrir a tela ---------- */
 const leFoto = async () => { // a figura pintada, a cor da pele perto do olho e quais quadradinhos são corpo
-  const r = m && await Dino.obra('bicho'); if (!r?.img || r.dino !== m.dino) { foto = null; return }
+  retratos = {}; for (const o of outros) { const r = await Dino.obra(obraDe(o)); if (r?.img && r.dino === o.dino) retratos[obraDe(o)] = r.img }
+  const r = m && await Dino.obra(obraDe(m)); if (!r?.img || r.dino !== m.dino) { foto = null; return }
   foto = { img: r.img, w: r.w, h: r.h }; const i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = r.img }); const c = document.createElement('canvas'); c.width = r.w; c.height = r.h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
   const T = TIPOS[m.dino], d = x.getImageData(0, 0, r.w, r.h).data, le = (a, b) => { const k = (Math.min(r.h - 1, Math.max(0, Math.round(b))) * r.w + Math.min(r.w - 1, Math.max(0, Math.round(a)))) * 4; return d.slice(k, k + 4) }, conta = {};
   for (const f of [1.35, 1.55, 1.8]) for (let a = 0; a < 24; a++) { const [R, G, B, A] = le(T.olho[0] / 100 * r.w + Math.cos(a / 3.82) * T.r / 100 * r.w * f, T.olho[1] / 100 * r.h + Math.sin(a / 3.82) * T.r / 100 * r.w * f); if (A > 250 && !(R < 60 && G < 52 && B < 66)) { const k = `rgb(${R},${G},${B})`; conta[k] = (conta[k] || 0) + 1 } }
