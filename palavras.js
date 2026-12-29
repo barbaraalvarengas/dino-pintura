@@ -1,12 +1,13 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, speak, palm, go } = Dino;
-const STEPS = 3, UP = 8, COLLECT = 24; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
+const STEPS = 3, UP = 8, COLLECT = DINOS.length * 4; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
+if (ls.get('dino.versao') !== '2') { for (const k of ['colecao', 'racha', 'sobe', 'nivel']) ls.set('dino.' + k, null); ls.set('dino.versao', '2') } // recomeça do zero, uma vez só
 const num = (k, d) => { const n = parseInt(ls.get(k), 10); return Number.isFinite(n) ? n : d };
 let nivel = Math.min(3, Math.max(1, num('dino.nivel', 1))), sobe = num('dino.sobe', 0), ovos = num('dino.colecao', 0), racha = num('dino.racha', 0) % STEPS;
 let modo = 'ler', atual, recentes = [], erros = 0, livre = false, vez = 0;
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
 const twin = (a, b) => TWINS.some(t => t.includes(a) && t.includes(b));
-const nasc = n => { const d = DINOS[n % DINOS.length], giro = Math.floor(n / DINOS.length) % 4 * 80; return { nome: d.nome === 'OVO' ? 'BEBÊ' : d.nome, fala: d.fala, svg: only(d).replace('<svg ', `<svg style="filter:hue-rotate(${giro}deg)" `) } };
+const nasc = n => { const d = DINOS[n % DINOS.length], giro = Math.floor(n / DINOS.length) % 4 * 80; return { nome: d.nome, fala: d.fala, svg: only(d).replace('<svg ', `<svg style="filter:hue-rotate(${giro}deg)" `) } };
 
 /* ---------- menus ---------- */
 const tiles = t => [...t].map(c => `<i class="letra" style="font-style:normal">${c}</i>`).join('');
@@ -17,6 +18,7 @@ document.querySelector('[data-modo=montar] span').innerHTML = `<div class="mini"
 const menu = () => {
   $('#niveis').innerHTML = [1, 2, 3].map(n => `<button data-n="${n}" aria-pressed="${n === nivel}" aria-label="Nível ${n}">${n}</button>`).join('');
   const total = Math.min(ovos, COLLECT), vagas = Math.max(6, Math.ceil((total + 1) / 6) * 6);
+  $('#quantos').textContent = `${total} de ${COLLECT}`;
   $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(i).fala}">${nasc(i).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
 const abre = v => { vez++; if (v === 'palavras') menu(); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
@@ -93,6 +95,7 @@ $('#cena-jogo').addEventListener('pointerdown', e => {
   const b = e.target.closest('.letra'); if (!b || !livre || pega || palm(e) || b.classList.contains('usada')) return;
   try { b.setPointerCapture(e.pointerId) } catch {}
   pega = { b, id: e.pointerId, x: e.clientX, y: e.clientY, longe: false }; b.classList.add('pega');
+  b.getAnimations?.().forEach(a => a.cancel()); // se ainda estava tremendo, a letra passa a seguir o dedo
 });
 window.addEventListener('pointermove', e => {
   if (!pega || e.pointerId !== pega.id) return;

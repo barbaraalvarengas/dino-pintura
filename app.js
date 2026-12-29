@@ -251,7 +251,7 @@ $('#undo').addEventListener('click', doUndo);
 
 /* ---------- abrir, voltar, galeria ---------- */
 const open = async rec => {
-  const d = DINOS.find(d => d.id === rec.dino); if (!d) return home();
+  const d = [...PAGINAS, ...ANTIGOS].find(d => d.id === rec.dino); if (!d) return home();
   await loadStickers;
   const art = await toImg(dinoSVG(d, false));
   lx.clearRect(0, 0, W, H); lx.drawImage(art, 0, 0, W, H);
@@ -271,8 +271,8 @@ const gallery = async () => {
 };
 const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
 $('#casa').addEventListener('click', () => { snd.tap(); home() });
-$('#dinos').innerHTML = DINOS.map(d => `<button data-d="${d.id}">${dinoSVG(d, true)}<b>${d.nome}</b></button>`).join('');
-$('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = DINOS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
+$('#dinos').innerHTML = PAGINAS.map(d => `<button data-d="${d.id}">${dinoSVG(d, true)}<b>${d.nome}</b></button>`).join('');
+$('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = PAGINAS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
 $('#obras').addEventListener('click', async e => { const b = e.target.closest('[data-id]'); if (!b) return; snd.tap(); const r = await store.get(b.dataset.id); if (r) { await open(r); ls.set('dino.aberta', r.id) } });
 let hold; const letGo = () => { clearTimeout(hold); document.querySelectorAll('.lixo.on').forEach(n => n.classList.remove('on')) };
 $('#obras').addEventListener('pointerdown', e => { const b = e.target.closest('.lixo'); if (!b) return; b.classList.add('on'); hold = setTimeout(async () => { await store.del(b.dataset.del); snd.undo(); gallery() }, 1500) });
