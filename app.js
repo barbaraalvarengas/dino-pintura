@@ -1,0 +1,311 @@
+{
+const $ = s => document.querySelector(s), W = 1600, H = 1200;
+const paper = $('#paper'), paint = $('#paint'), lines = $('#lines'), layer = $('#layer'), panel = $('#panel');
+const mk = () => Object.assign(document.createElement('canvas'), { width: W, height: H });
+const back = mk(); // cópia da pintura antes do traço atual
+paint.width = lines.width = W; paint.height = lines.height = H;
+const px = paint.getContext('2d', { willReadFrequently: true }), bx = back.getContext('2d', { willReadFrequently: true }), lx = lines.getContext('2d');
+const COLORS = ['#ff4b4b', '#ff8a2b', '#ffd23f', '#6cc24a', '#2f8f4e', '#4cc9b0', '#5bb8e8', '#2f62c9', '#8d5fd3', '#ff8fbd', '#9a5f35', '#f5cfa0', '#8c8c99', '#2b2230'];
+const NAMES = ['vermelho', 'laranja', 'amarelo', 'verde', 'verde escuro', 'turquesa', 'azul claro', 'azul', 'roxo', 'rosa', 'marrom', 'bege', 'cinza', 'preto'];
+const SIZES = [18, 42, 84];
+const embedded = window.top !== window.self;
+const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+
+/* ---------- memória do iPad ---------- */
+const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} } };
+const mem = new Map();
+const dbp = new Promise(ok => {
+  try {
+    const r = indexedDB.open('dino-pintura', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('obras', { keyPath: 'id' });
+    r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null);
+  } catch { ok(null) }
+});
+const op = async (mode, fn, alt) => {
+  const db = await dbp; if (!db) return alt();
+  return new Promise((ok, no) => {
+    const t = db.transaction('obras', mode), q = fn(t.objectStore('obras'));
+    t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
+  });
+};
+const store = {
+  put: o => op('readwrite', s => s.put(o), () => mem.set(o.id, o)),
+  get: id => op('readonly', s => s.get(id), () => mem.get(id)),
+  del: id => op('readwrite', s => s.delete(id), () => mem.delete(id)),
+  all: () => op('readonly', s => s.getAll(), () => [...mem.values()]),
+};
+try { navigator.storage?.persist?.() } catch {}
+
+/* ---------- som e voz ---------- */
+let ac, mute = ls.get('dino.mudo') === '1';
+const tone = (f, to, d, type = 'sine', at = 0) => {
+  if (mute) return;
+  try {
+    ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch {}
+};
+const snd = { pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
+const speak = t => {
+  if (mute || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = .85;
+    const v = speechSynthesis.getVoices().find(v => /^pt[-_]BR/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+};
+
+/* ---------- estado ---------- */
+let cur = null, tool = 'balde', color = COLORS[3], size = SIZES[1], stickers = [], sel = -1, undo = [], wall = null, dirty = false, timer, chain = Promise.resolve();
+const imgs = {};
+const toImg = svg => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
+const loadStickers = Promise.all(Object.entries(STICKERS).map(async ([k, v]) => { imgs[k] = await toImg(v) }));
+
+/* ---------- salvar ---------- */
+const compose = (w, h) => {
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.scale(w / W, h / H); x.drawImage(paint, 0, 0); x.drawImage(lines, 0, 0);
+  for (const s of stickers) { x.save(); x.translate(s.x, s.y); x.rotate(s.r); x.drawImage(imgs[s.k], -s.w / 2, -s.w / 2, s.w, s.w); x.restore() }
+  return c;
+};
+const save = () => {
+  clearTimeout(timer); if (!dirty || !cur) return chain;
+  dirty = false;
+  const rec = { id: cur.id, dino: cur.dino, stickers: JSON.parse(JSON.stringify(stickers)), thumb: compose(480, 360).toDataURL('image/jpeg', .85), t: Date.now() };
+  const blob = new Promise(ok => paint.toBlob(ok, 'image/png'));
+  chain = chain.then(async () => { rec.png = await (await blob).arrayBuffer(); await store.put(rec) }).catch(() => { dirty = true });
+  return chain;
+};
+const touch = () => { dirty = true; ls.set('dino.aberta', cur.id); clearTimeout(timer); timer = setTimeout(save, 350); $('#undo').disabled = !undo.length };
+
+/* ---------- desfazer ---------- */
+const remember = e => { undo.push(e); let b = 0; for (let i = undo.length - 1; i >= 0; i--) { b += undo[i].img ? undo[i].img.data.length : 200; if (b > 9e7 && i < undo.length - 1) { undo.splice(0, i + 1); break } } };
+const commit = (x0, y0, x1, y1) => {
+  x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+  if (x1 <= x0 || y1 <= y0) return;
+  remember({ img: bx.getImageData(x0, y0, x1 - x0, y1 - y0), x: x0, y: y0 });
+  bx.clearRect(x0, y0, x1 - x0, y1 - y0); bx.drawImage(paint, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0); touch();
+};
+const restore = () => { px.clearRect(0, 0, W, H); px.drawImage(back, 0, 0) };
+const snapStickers = () => JSON.stringify(stickers);
+const doUndo = () => {
+  if (stroke) cancelStroke();
+  const e = undo.pop(); if (!e) return;
+  if (e.img) { px.putImageData(e.img, e.x, e.y); bx.putImageData(e.img, e.x, e.y) } else { stickers = JSON.parse(e.s); sel = -1; drawStickers() }
+  snd.undo(); touch();
+};
+
+/* ---------- balde ---------- */
+const fill = (x, y) => {
+  x = Math.round(x); y = Math.round(y);
+  const open = (a, b) => a >= 0 && b >= 0 && a < W && b < H && wall[b * W + a] < 128;
+  if (!open(x, y)) { // tocou em cima da linha: acha o espaço mais próximo
+    let hit; for (let r = 2; r < 44 && !hit; r += 2) for (let a = 0; a < 16; a++) { const i = Math.round(x + r * Math.cos(a * Math.PI / 8)), j = Math.round(y + r * Math.sin(a * Math.PI / 8)); if (open(i, j)) { hit = [i, j]; break } }
+    if (!hit) return; [x, y] = hit;
+  }
+  const seen = new Uint8Array(W * H), st = [x, y]; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  while (st.length) {
+    const b = st.pop(); let a = st.pop(); const row = b * W;
+    if (seen[row + a]) continue;
+    while (a > 0 && wall[row + a - 1] < 128 && !seen[row + a - 1]) a--;
+    let up = false, dn = false; if (a < x0) x0 = a; if (b < y0) y0 = b; if (b > y1) y1 = b;
+    for (; a < W && wall[row + a] < 128 && !seen[row + a]; a++) {
+      seen[row + a] = 1;
+      if (b > 0) { const o = wall[row - W + a] < 128 && !seen[row - W + a]; if (o && !up) st.push(a, b - 1); up = o }
+      if (b < H - 1) { const o = wall[row + W + a] < 128 && !seen[row + W + a]; if (o && !dn) st.push(a, b + 1); dn = o }
+    }
+    if (a > x1) x1 = a;
+  }
+  const w = Math.max(1, x1 - x0), h = y1 - y0 + 1, m = Object.assign(document.createElement('canvas'), { width: w, height: h }), mx = m.getContext('2d'), d = mx.createImageData(w, h);
+  const [r, g, bl] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)), q = new Uint32Array(d.data.buffer), v = (255 << 24 | bl << 16 | g << 8 | r) >>> 0;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (seen[(j + y0) * W + i + x0]) q[j * w + i] = v;
+  mx.putImageData(d, 0, 0);
+  for (const [i, j] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [3, 3], [-3, 3], [3, -3], [-3, -3]]) px.drawImage(m, x0 + i, y0 + j); // entra um pouco por baixo da linha
+  commit(x0 - 5, y0 - 5, x1 + 6, y1 + 6); snd.pop();
+};
+
+/* ---------- pincel, borracha e Apple Pencil ---------- */
+let stroke = null, penAt = -1e9, penDown = false;
+const palm = e => e.pointerType === 'touch' && (penDown || performance.now() - penAt < 5000 || Math.max(e.width, e.height) > 110);
+const pos = e => { const r = paint.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H] };
+const width = e => (tool === 'borracha' ? size * 1.5 : size) * (e.pointerType === 'pen' && e.pressure > 0 ? .45 + 1.1 * e.pressure : 1);
+const cancelStroke = () => { stroke = null; restore() };
+const extend = (x, y, w) => {
+  const s = stroke, mx = (s.x + x) / 2, my = (s.y + y) / 2;
+  s.w += (w - s.w) * .4;
+  px.save(); px.globalCompositeOperation = tool === 'borracha' ? 'destination-out' : 'source-over';
+  px.strokeStyle = color; px.lineWidth = s.w; px.lineCap = px.lineJoin = 'round';
+  px.beginPath(); px.moveTo(s.mx, s.my); px.quadraticCurveTo(s.x, s.y, mx, my); px.stroke(); px.restore();
+  const p = s.w + 4; s.b = [Math.min(s.b[0], s.x - p, mx - p), Math.min(s.b[1], s.y - p, my - p), Math.max(s.b[2], s.x + p, mx + p), Math.max(s.b[3], s.y + p, my + p)];
+  Object.assign(s, { x, y, mx, my });
+};
+const endStroke = () => { const s = stroke; if (!s) return; if (s.tool === 'balde') { stroke = null; fill(s.x, s.y); return } extend(s.x, s.y, s.w); stroke = null; commit(...s.b) };
+paint.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') { penDown = true; penAt = performance.now(); if (stroke && stroke.type === 'touch') cancelStroke() }
+  if (palm(e) || stroke || e.button > 0) return;
+  if (tool === 'adesivo') { select(-1); return }
+  try { paint.setPointerCapture(e.pointerId) } catch {}
+  const [x, y] = pos(e), w = width(e);
+  stroke = { id: e.pointerId, type: e.pointerType, tool, x, y, mx: x, my: y, w, b: [x, y, x, y] };
+  if (tool !== 'balde') extend(x + .1, y, w);
+});
+paint.addEventListener('pointermove', e => {
+  if (e.pointerType === 'pen' && penDown) penAt = performance.now();
+  if (!stroke || e.pointerId !== stroke.id || stroke.tool === 'balde') return;
+  const ev = e.getCoalescedEvents?.() || []; for (const c of ev.length ? ev : [e]) extend(...pos(c), width(c));
+});
+const up = e => {
+  if (e.pointerType === 'pen') { penDown = false; penAt = performance.now() }
+  if (!stroke || e.pointerId !== stroke.id) return;
+  if (e.type === 'pointercancel') cancelStroke(); else endStroke();
+};
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, up);
+
+/* ---------- adesivos ---------- */
+const place = (n, s) => { n.style.cssText = `left:${s.x / W * 100}%;top:${s.y / H * 100}%;width:${s.w / W * 100}%;transform:translate(-50%,-50%) rotate(${s.r}rad)` };
+const drawStickers = () => {
+  layer.innerHTML = stickers.map((s, i) => `<div class="stk${i === sel ? ' sel' : ''}" data-i="${i}">${STICKERS[s.k]}<button class="rm" aria-label="Tirar adesivo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="gr" aria-label="Aumentar e girar"><svg viewBox="0 0 24 24"><path d="M5 12V5h7M19 12v7h-7M5 5l14 14"/></svg></button></div>`).join('');
+  [...layer.children].forEach((n, i) => place(n, stickers[i]));
+};
+const select = i => { sel = i; [...layer.children].forEach((n, j) => n.classList.toggle('sel', j === i)) };
+let drag = null; const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const base = () => {
+  const s = drag.s, p = [...drag.pts.values()];
+  drag.o = { x: s.x, y: s.y, w: s.w, r: s.r, p: p.map(q => [...q]) };
+};
+const startDrag = (e, i, mode, before) => {
+  drag = { i, s: stickers[i], mode, before, pts: new Map([[e.pointerId, pos(e)]]), moved: false }; base();
+};
+layer.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') { penDown = true; penAt = performance.now() }
+  if (palm(e)) return;
+  const n = e.target.closest('.stk'); if (!n) return;
+  if (drag) { if (drag.mode === 'move' && drag.pts.size < 2) { drag.pts.set(e.pointerId, pos(e)); base() } return }
+  const i = +n.dataset.i;
+  if (e.target.closest('.rm')) { remember({ s: snapStickers() }); stickers.splice(i, 1); sel = -1; drawStickers(); snd.undo(); touch(); return }
+  const mode = e.target.closest('.gr') ? 'size' : 'move', before = snapStickers();
+  select(i); startDrag(e, i, mode, before);
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || !drag.pts.has(e.pointerId)) return;
+  const q = pos(e); drag.pts.set(e.pointerId, q);
+  const { s, o } = drag, p = [...drag.pts.values()];
+  if (!drag.moved && Math.hypot(q[0] - o.p[0][0], q[1] - o.p[0][1]) < 6 && p.length < 2) return;
+  drag.moved = true;
+  const turn = (a, b, c, d) => { const l0 = Math.hypot(...a.map((v, i) => v - b[i])), l1 = Math.hypot(...c.map((v, i) => v - d[i])); s.w = clamp(o.w * l1 / Math.max(l0, 1), 90, 1100); s.r = o.r + Math.atan2(d[1] - c[1], d[0] - c[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]) };
+  if (drag.mode === 'size') turn([o.x, o.y], o.p[0], [o.x, o.y], q);
+  else {
+    const c = a => a.reduce((m, v) => [m[0] + v[0] / a.length, m[1] + v[1] / a.length], [0, 0]), a = c(o.p), b = c(p);
+    s.x = o.x + b[0] - a[0]; s.y = o.y + b[1] - a[1];
+    if (!drag.fresh) { s.x = clamp(s.x, 20, W - 20); s.y = clamp(s.y, 20, H - 20) }
+    if (p.length > 1) turn(o.p[0], o.p[1], p[0], p[1]);
+  }
+  place(layer.children[drag.i], s);
+});
+const dropSticker = e => {
+  if (e.pointerType === 'pen') { penDown = false; penAt = performance.now() }
+  if (!drag || !drag.pts.has(e.pointerId)) return;
+  drag.pts.delete(e.pointerId); if (drag.pts.size) { base(); return }
+  const d = drag, s = d.s; drag = null; layer.classList.remove('fresh');
+  if (d.fresh) {
+    if (s.x < 0 || s.y < 0 || s.x > W || s.y > H) { s.x = W / 2 + (Math.random() - .5) * 500; s.y = H / 2 + (Math.random() - .5) * 300 } // só tocou: cai no meio do papel
+    snd.boing();
+  }
+  if (d.fresh || d.moved) { remember({ s: d.before }); touch() }
+  drawStickers();
+};
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, dropSticker);
+
+/* ---------- painel de cores e adesivos ---------- */
+const drawPanel = () => {
+  panel.className = tool === 'adesivo' ? 'stks' : 'cols';
+  panel.innerHTML = tool === 'adesivo'
+    ? Object.keys(STICKERS).map(k => `<button class="pick" data-k="${k}" aria-label="Adesivo ${k}">${STICKERS[k]}</button>`).join('')
+    : `<div class="sizes">${SIZES.map((s, i) => `<button data-s="${s}" aria-pressed="${s === size}" aria-label="Pincel ${['fino', 'médio', 'grosso'][i]}"><i style="width:${10 + i * 12}px;height:${10 + i * 12}px;background:${tool === 'borracha' ? '#fff' : color}"></i></button>`).join('')}</div>` +
+      COLORS.map((c, i) => `<button class="cor" data-c="${c}" style="--c:${c}" aria-pressed="${c === color}" aria-label="${NAMES[i]}"></button>`).join('');
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === tool));
+  $('#tip').style.setProperty('--c', color); layer.classList.toggle('on', tool === 'adesivo');
+};
+panel.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'pen') { penDown = true; penAt = performance.now() }
+  const b = e.target.closest('.pick'); if (!b || drag || stickers.length > 59) return;
+  const before = snapStickers(), [x, y] = pos(e);
+  stickers.push({ k: b.dataset.k, x, y, w: 300, r: 0 }); sel = stickers.length - 1; layer.classList.add('fresh'); drawStickers();
+  try { b.releasePointerCapture(e.pointerId) } catch {}
+  startDrag(e, sel, 'move', before); drag.fresh = true;
+});
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) { color = b.dataset.c; if (tool === 'borracha') tool = 'pincel'; ls.set('dino.cor', color) }
+  else if (b.dataset.s) { size = +b.dataset.s; if (tool === 'balde') tool = 'pincel' } else return;
+  snd.tap(); drawPanel();
+});
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { tool = b.dataset.tool; sel = -1; drawStickers(); snd.tap(); drawPanel() }));
+$('#undo').addEventListener('click', doUndo);
+
+/* ---------- abrir, voltar, galeria ---------- */
+const open = async rec => {
+  const d = DINOS.find(d => d.id === rec.dino); if (!d) return home();
+  await loadStickers;
+  const art = await toImg(dinoSVG(d, false));
+  lx.clearRect(0, 0, W, H); lx.drawImage(art, 0, 0, W, H);
+  const im = lx.getImageData(0, 0, W, H), a = im.data; wall = new Uint8Array(W * H);
+  for (let i = 0, j = 0; i < a.length; i += 4, j++) { const v = a[i + 3] ? clamp(Math.round((255 - a[i + 1]) * 255 / 221), 0, 255) : 0; a[i] = 43; a[i + 1] = 34; a[i + 2] = 48; a[i + 3] = v; wall[j] = v }
+  lx.putImageData(im, 0, 0);
+  px.clearRect(0, 0, W, H);
+  if (rec.png) { const u = URL.createObjectURL(new Blob([rec.png], { type: 'image/png' })), i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = u }); try { px.drawImage(i, 0, 0) } catch {} URL.revokeObjectURL(u) }
+  bx.clearRect(0, 0, W, H); bx.drawImage(paint, 0, 0);
+  cur = { id: rec.id, dino: rec.dino }; stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
+  $('#undo').disabled = true; drawStickers(); drawPanel(); document.body.dataset.view = 'pintar'; fit();
+};
+const gallery = async () => {
+  const all = (await store.all().catch(() => [])).sort((a, b) => b.t - a.t);
+  $('#obras').innerHTML = all.map(o => `<div class="obra"><button data-id="${o.id}" aria-label="Continuar pintura"><img alt="" src="${o.thumb}"></button><button class="lixo" data-del="${o.id}" aria-label="Segure para apagar"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('');
+  $('#galeria').hidden = !all.length;
+};
+const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); document.body.dataset.view = 'inicio' };
+$('#casa').addEventListener('click', () => { snd.tap(); home() });
+$('#dinos').innerHTML = DINOS.map(d => `<button data-d="${d.id}">${dinoSVG(d, true)}<b>${d.nome}</b></button>`).join('');
+$('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = DINOS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
+$('#obras').addEventListener('click', async e => { const b = e.target.closest('[data-id]'); if (!b) return; snd.tap(); const r = await store.get(b.dataset.id); if (r) { await open(r); ls.set('dino.aberta', r.id) } });
+let hold; const letGo = () => { clearTimeout(hold); document.querySelectorAll('.lixo.on').forEach(n => n.classList.remove('on')) };
+$('#obras').addEventListener('pointerdown', e => { const b = e.target.closest('.lixo'); if (!b) return; b.classList.add('on'); hold = setTimeout(async () => { await store.del(b.dataset.del); snd.undo(); gallery() }, 1500) });
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, letGo);
+
+/* ---------- guardar no app Fotos ---------- */
+const foto = $('#foto'); foto.hidden = embedded;
+foto.addEventListener('click', () => compose(W, H).toBlob(async b => {
+  const f = new File([b], 'dino.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
+    else { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: 'dino.png' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000) }
+    snd.yay();
+  } catch {}
+}));
+
+/* ---------- som, tamanho, gestos ---------- */
+const drawMute = () => $('#som').setAttribute('aria-pressed', !mute);
+$('#som').addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() }); drawMute();
+const fit = () => { const m = $('#mesa'), w = m.clientWidth - 12, h = m.clientHeight - 12, k = Math.min(w / W, h / H); paper.style.width = Math.floor(W * k) + 'px'; paper.style.height = Math.floor(H * k) + 'px' };
+const ro = new ResizeObserver(fit); ro.observe($('#mesa'));
+$('#pintar').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+$('#mesa').addEventListener('touchstart', e => { if (!e.target.closest('button')) e.preventDefault() }, { passive: false });
+for (const t of ['gesturestart', 'contextmenu', 'dragstart', 'selectstart', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false });
+const leave = () => { if (stroke) endStroke(); save() };
+document.addEventListener('visibilitychange', () => { if (document.hidden) leave() }); window.addEventListener('pagehide', leave);
+
+/* ---------- instalar e funcionar sem internet ---------- */
+const aviso = $('#aviso');
+if (!embedded && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  if (!standalone) aviso.textContent = 'Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.';
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { if (standalone) aviso.textContent = 'Pronto para usar sem internet' }).catch(() => {});
+}
+
+/* ---------- começar: volta para a pintura que estava aberta ---------- */
+const c0 = ls.get('dino.cor'); if (COLORS.includes(c0)) color = c0;
+(async () => { const id = ls.get('dino.aberta'), r = id && await store.get(id).catch(() => null); if (r) await open(r); else await home() })();
+}
