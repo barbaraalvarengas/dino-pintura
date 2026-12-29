@@ -14,12 +14,25 @@ const standalone = navigator.standalone || matchMedia('(display-mode: standalone
 
 /* ---------- memória do iPad ---------- */
 const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} } };
+/* recomeça do zero, uma vez só: apaga o que foi feito nos testes antes de entregar o jogo. Só mude o número se for para apagar tudo de novo! */
+if (ls.get('dino.versao') !== '3') {
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('dino.')) localStorage.removeItem(k) } catch {}
+  ls.set('dino.versao', '3'); ls.set('dino.zerar', Date.now()); // as pinturas saem logo abaixo
+}
 const mem = new Map();
 const dbp = new Promise(ok => {
   try {
     const r = indexedDB.open('dino-pintura', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('obras', { keyPath: 'id' });
-    r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null);
+    r.onsuccess = () => {
+      const db = r.result, ate = +ls.get('dino.zerar'); if (!ate) return ok(db);
+      try { // só as pinturas de antes da limpeza
+        const t = db.transaction('obras', 'readwrite'), c = t.objectStore('obras').openCursor();
+        c.onsuccess = () => { const k = c.result; if (!k) return; if (!(k.value.t > ate)) k.delete(); k.continue() };
+        t.oncomplete = () => { ls.set('dino.zerar', null); ok(db) }; t.onerror = t.onabort = () => ok(db);
+      } catch { ok(db) }
+    };
+    r.onerror = r.onblocked = () => ok(null);
   } catch { ok(null) }
 });
 const op = async (mode, fn, alt) => {

@@ -1,7 +1,6 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, speak, palm, go } = Dino;
 const STEPS = 3, UP = 8, COLLECT = DINOS.length * 4; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
-if (ls.get('dino.versao') !== '2') { for (const k of ['colecao', 'racha', 'sobe', 'nivel']) ls.set('dino.' + k, null); ls.set('dino.versao', '2') } // recomeça do zero, uma vez só
 const num = (k, d) => { const n = parseInt(ls.get(k), 10); return Number.isFinite(n) ? n : d };
 let nivel = Math.min(3, Math.max(1, num('dino.nivel', 1))), sobe = num('dino.sobe', 0), racha = num('dino.racha', 0) % STEPS;
 let modo = 'ler', atual, recentes = [], erros = 0, livre = false, vez = 0;
