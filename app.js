@@ -1,3 +1,4 @@
+const Dino = { go: v => { document.body.dataset.view = v } }; // o que os jogos compartilham
 {
 const $ = s => document.querySelector(s), W = 1600, H = 1200;
 const paper = $('#paper'), paint = $('#paint'), lines = $('#lines'), layer = $('#layer'), panel = $('#panel');
@@ -57,6 +58,8 @@ const speak = t => {
     speechSynthesis.speak(u);
   } catch {}
 };
+
+Object.assign(Dino, { ls, snd, speak, palm: e => palm(e) });
 
 /* ---------- estado ---------- */
 let cur = null, tool = 'balde', color = COLORS[3], size = SIZES[1], stickers = [], sel = -1, undo = [], wall = null, dirty = false, timer, chain = Promise.resolve();
@@ -259,14 +262,14 @@ const open = async rec => {
   if (rec.png) { const u = URL.createObjectURL(new Blob([rec.png], { type: 'image/png' })), i = new Image(); await new Promise(ok => { i.onload = i.onerror = ok; i.src = u }); try { px.drawImage(i, 0, 0) } catch {} URL.revokeObjectURL(u) }
   bx.clearRect(0, 0, W, H); bx.drawImage(paint, 0, 0);
   cur = { id: rec.id, dino: rec.dino }; stickers = rec.stickers || []; sel = -1; undo = []; dirty = false; tool = 'balde';
-  $('#undo').disabled = true; drawStickers(); drawPanel(); document.body.dataset.view = 'pintar'; fit();
+  $('#undo').disabled = true; drawStickers(); drawPanel(); Dino.go('pintar'); fit();
 };
 const gallery = async () => {
   const all = (await store.all().catch(() => [])).sort((a, b) => b.t - a.t);
   $('#obras').innerHTML = all.map(o => `<div class="obra"><button data-id="${o.id}" aria-label="Continuar pintura"><img alt="" src="${o.thumb}"></button><button class="lixo" data-del="${o.id}" aria-label="Segure para apagar"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`).join('');
   $('#galeria').hidden = !all.length;
 };
-const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); document.body.dataset.view = 'inicio' };
+const home = async () => { if (stroke) endStroke(); await save(); cur = null; ls.set('dino.aberta', null); await gallery(); Dino.go('quadros') };
 $('#casa').addEventListener('click', () => { snd.tap(); home() });
 $('#dinos').innerHTML = DINOS.map(d => `<button data-d="${d.id}">${dinoSVG(d, true)}<b>${d.nome}</b></button>`).join('');
 $('#dinos').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = DINOS.find(d => d.id === b.dataset.d); snd.tap(); speak(d.fala); open({ id: 'o' + Date.now(), dino: d.id }) });
@@ -302,10 +305,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) leave
 const aviso = $('#aviso');
 if (!embedded && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   if (!standalone) aviso.textContent = 'Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.';
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { if (standalone) aviso.textContent = 'Pronto para usar sem internet' }).catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(r => { const ve = () => r.update().catch(() => {}); ve(); document.addEventListener('visibilitychange', () => { if (!document.hidden) ve() }) }).then(() => navigator.serviceWorker.ready).then(() => { if (standalone) aviso.textContent = 'Pronto para usar sem internet' }).catch(() => {});
 }
 
 /* ---------- começar: volta para a pintura que estava aberta ---------- */
 const c0 = ls.get('dino.cor'); if (COLORS.includes(c0)) color = c0;
-(async () => { const id = ls.get('dino.aberta'), r = id && await store.get(id).catch(() => null); if (r) await open(r); else await home() })();
+Dino.start = async () => { const id = ls.get('dino.aberta'), r = id && await store.get(id).catch(() => null); if (r) await open(r); else { await gallery(); Dino.go('inicio') } };
 }

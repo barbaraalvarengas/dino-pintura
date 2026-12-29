@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Dino Pintura</title>
-<meta name="claude:search" content="Jogo infantil de colorir dinossauros. A criança escolhe entre seis dinossauros, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. É um livro de colorir para tablet.">
+<meta name="claude:search" content="Jogos infantis de dinossauros. Em Pintar, a criança escolhe entre seis dinossauros, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. Em Palavrinhas, lê e monta palavras em português e choca ovos de dinossauro.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dino Pintura"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,14 +18,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 button:focus-visible{outline:4px solid #2f62c9;outline-offset:3px}
 svg{display:block;width:100%;height:100%;pointer-events:none}
 main{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-[data-view=inicio] #inicio{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}
+[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo{display:flex}
 #cena{position:fixed;inset:0;z-index:-1}
-#inicio>:not(#cena){max-width:1120px;margin-inline:auto}
-header{display:flex;align-items:center;justify-content:space-between;padding:4px 6px}
+main.menu>*{max-width:1120px;margin-inline:auto}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 6px}
 h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;margin:22px auto 6px;color:#fff}
 #dinos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);margin-top:8px}
 #dinos button{background:#fff;border:5px solid var(--ink);border-radius:26px;overflow:hidden;box-shadow:0 7px 0 var(--ink)}
-#dinos button:active,.tool:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ink)}
+#dinos button:active,.jogos button:active,.tool:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ink)}
 #dinos svg{height:auto;aspect-ratio:4/3}#dinos b{display:block;font-size:clamp(19px,3.2vw,32px);line-height:1.35;letter-spacing:.04em;border-top:5px solid var(--ink)}
 #galeria{padding-bottom:20px}#obras{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 14px}
 .obra{position:relative;flex:none;width:200px}.obra img{display:block;width:200px;height:150px;border:4px solid var(--ink);border-radius:18px;background:#fff}
@@ -59,13 +59,55 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #tools{flex-direction:row}.tool{border-radius:clamp(12px,2.6vw,22px);padding:clamp(4px,1vw,9px)}
 #panel,.stks#panel{--p:clamp(38px,9.4vw,76px);grid-template-columns:repeat(7,var(--p));justify-content:space-between}.stks#panel{grid-template-columns:repeat(6,var(--p))}
 #dinos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.volta,#sair,#ouvir{--t:60px}header>i{width:60px}
+.jogos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,28px);margin-top:14px}
+.jogos button{background:#fff;border:6px solid var(--ink);border-radius:32px;overflow:hidden;box-shadow:0 8px 0 var(--ink)}
+.jogos span{display:flex;align-items:center;justify-content:center;gap:2%;height:min(46vh,34vw);padding:4%}.jogos span>svg{flex:0 1 auto;width:auto;max-width:100%;height:100%}
+.jogos b{display:block;border-top:6px solid var(--ink);font-size:clamp(19px,4vw,42px);line-height:1.5;letter-spacing:.03em}
+[data-go=quadros] span{background:#bdeaf2}[data-go=palavras] span,[data-modo=montar] span{background:#ffd9c9}[data-modo=ler] span{background:#ffe9a8}
+#palavras .jogos span{height:min(34vh,30vw)}
+.letra{display:grid;place-items:center;background:#fff;border:4px solid var(--ink);border-radius:20%;box-shadow:0 5px 0 var(--ink);width:var(--l);height:var(--l);font-size:calc(var(--l)*.7);line-height:1;padding-top:.08em}
+.jogos .letra{--l:min(11vh,9.5vw)}.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10%;height:100%;width:100%}.mini>svg{height:52%;width:auto}.mini>div{display:flex;gap:6px}
+#niveis{display:flex;gap:6px}#niveis button{width:52px;height:52px;border:4px solid var(--ink);border-radius:50%;background:#fff;font-size:24px;line-height:1}#niveis [aria-pressed=true]{background:var(--coral)}
+#colecao{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding-bottom:20px}#colecao>*{aspect-ratio:4/3;border-radius:18px;padding:4px;background:#ffffff40}#colecao .tem{background:#fff;border:4px solid var(--ink);width:100%}
+#jogo{flex-direction:column;background:#ffe9a8}#jogo header{flex:none}#ovo{width:74px;height:74px}#ovo.treme{animation:treme .5s}
+#cena-jogo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px}
+.palavra{background:#fff;border:6px solid var(--ink);border-radius:30px;padding:.12em .5em 0;font-size:min(20vh,calc(78vw/var(--n)),150px);line-height:1.25;letter-spacing:.06em}
+.figs{display:flex;justify-content:center;gap:clamp(10px,2vw,24px);width:100%}.figs button{flex:0 1 270px;aspect-ratio:1;max-height:42vh;background:#fff;border:6px solid var(--ink);border-radius:30px;box-shadow:0 8px 0 var(--ink);padding:3%}
+.nao{opacity:.35;animation:treme .45s}.sim{background:#c9f2b4!important;animation:pula .6s}
+.foto{height:min(34vh,60vw);aspect-ratio:1.2}.sim.foto{background:none!important}
+.casas,.letras{display:flex;justify-content:center;gap:var(--g);--g:clamp(5px,1.2vw,14px);--l:min(15vh,110px,calc((92vw - var(--g)*var(--n))/var(--n)))}
+.casas>i{display:grid;place-items:center;width:var(--l);height:var(--l);border:4px dashed var(--ink);border-radius:20%;background:#fff8;font-style:normal;font-size:calc(var(--l)*.7);line-height:1;padding-top:.08em;color:transparent}.casas>i.dica{color:#2b223040}.casas>i.ok{border-style:solid;background:#c9f2b4;color:var(--ink)}
+.letras .letra{touch-action:none;position:relative;font-size:calc(var(--l)*.7)}.letras .usada{visibility:hidden}.letras .pega{z-index:5;cursor:grabbing}
+#nasceu{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:var(--coral)}
+#bebe{width:min(70vw,78vh);animation:pula .8s}#nome{font-size:clamp(34px,8vw,80px);line-height:1;color:#fff;letter-spacing:.04em}
+#segue{width:92px;height:92px;padding:18px;border-radius:50%;background:var(--sun);border:5px solid var(--ink);box-shadow:0 6px 0 var(--ink)}#segue svg{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#brilho{position:absolute;inset:0;overflow:hidden;pointer-events:none}#brilho i{position:absolute;top:-30px;width:18px;height:26px;border-radius:5px;animation:cai 2.6s linear both}
+@keyframes treme{20%,60%{transform:translateX(-9px) rotate(-3deg)}40%,80%{transform:translateX(9px) rotate(3deg)}}@keyframes pula{0%{transform:scale(.8)}50%{transform:scale(1.08)}}@keyframes cai{to{transform:translateY(115vh) rotate(500deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#brilho{display:none}}
+@media(orientation:portrait){#inicio .jogos{grid-template-columns:minmax(0,1fr)}#inicio .jogos span{height:28vh}#colecao{grid-template-columns:repeat(4,minmax(0,1fr))}.jogos .letra{--l:min(9vh,9vw)}header{gap:8px}#palavras h1{font-size:clamp(24px,6.4vw,56px)}}
+@media(max-width:500px){#niveis button{width:44px;height:44px}#palavras .volta{--t:50px}}
 </style></head><body data-view="">
-<main id="inicio">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
-<header><h1>Dino Pintura</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<main id="inicio" class="menu">
+<header><h1>Vamos brincar?</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
+<div class="jogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button></div>
+<p id="aviso"></p>
+</main>
+<main id="quadros" class="menu">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Pintar</h1><i></i></header>
 <div id="dinos"></div>
 <section id="galeria" hidden><h2>Minhas pinturas</h2><div id="obras"></div></section>
-<p id="aviso"></p>
+</main>
+<main id="palavras" class="menu">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Palavrinhas</h1><div id="niveis" role="group" aria-label="Nível"></div></header>
+<div class="jogos"><button data-modo="ler"><span></span><b>LER</b></button><button data-modo="montar"><span></span><b>MONTAR</b></button></div>
+<section><h2>Meus dinossauros</h2><div id="colecao"></div></section>
+</main>
+<main id="jogo">
+<header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
+<div id="cena-jogo"></div>
+<div id="nasceu" hidden><div id="brilho"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
 </main>
 <main id="pintar">
 <nav id="tools">

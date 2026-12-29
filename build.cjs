@@ -1,7 +1,7 @@
 // Junta tudo em docs/ (para o GitHub Pages) e preview.html (página de teste no Claude).
 const fs = require('fs'), crypto = require('crypto'), r = f => fs.readFileSync(__dirname + '/' + f);
 fs.mkdirSync(__dirname + '/docs', { recursive: true });
-const html = r('index.src.html').toString().replace('__FONT__', () => r('baloo.woff2').toString('base64')).replace('__ART__', () => r('art.js')).replace('__APP__', () => r('app.js'));
+const html = r('index.src.html').toString().replace('__FONT__', () => r('baloo.woff2').toString('base64')).replace('__ART__', () => r('art.js')).replace('__APP__', () => ['app.js', 'palavras-dados.js', 'palavras.js'].map(f => r(f)).join('\n') + '\nDino.start();');
 const v = crypto.createHash('sha1').update(html).digest('hex').slice(0, 8);
 fs.writeFileSync(__dirname + '/docs/index.html', html);
 fs.writeFileSync(__dirname + '/preview.html', html.replace(/<!--SITE-->.*?<!--\/SITE-->/s, ''));
