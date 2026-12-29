@@ -24,7 +24,7 @@ const colecao = () => {
   $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(i).fala}">${nasc(i).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
 const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
-$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.textContent.toLowerCase()); abre(b.dataset.go) });
+$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
 $('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(+b.dataset.i).fala) } });
@@ -34,7 +34,7 @@ $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCa
 
 /* ---------- ovo que vai rachando ---------- */
 const RACHAS = ['M62 60L80 78L96 58L112 82L128 62', 'M112 82L108 112L132 124L122 150M80 78L70 104L86 122'];
-const ovo = () => { $('#ovo').innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
+const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
 
 /* ---------- rodada ---------- */
 const joga = m => { modo = m; abre('jogo'); ls.set('dino.tela', m); $('#nasceu').hidden = true; proxima() };
@@ -45,14 +45,18 @@ const proxima = () => {
   recentes = [...recentes, atual.t].slice(-5); erros = 0; livre = true; vez++; ovo();
   (modo === 'ler' ? ler : montar)();
 };
+const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva antes da festa
+  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) ovos++;
+  ls.set('dino.racha', racha); ls.set('dino.colecao', ovos); if (!choca) ovo();
+  for (const o of document.querySelectorAll('.ovo-topo')) { o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme') }
+  return choca;
+};
 const acertou = () => {
   livre = false; const minha = vez, palavra = atual.t.toLowerCase();
   if (erros === 0 && nivel < 3 && ++sobe >= UP) { nivel++; sobe = 0; ls.set('dino.nivel', nivel) }
   ls.set('dino.sobe', sobe);
-  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) ovos++; // salva antes da festa
-  ls.set('dino.racha', racha); ls.set('dino.colecao', ovos);
+  const choca = quebra();
   snd.yay(); setTimeout(() => { if (minha === vez) speak(palavra) }, 350);
-  if (!choca) ovo(); const o = $('#ovo'); o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme');
   setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
 let depois = null;
@@ -64,7 +68,7 @@ const nasceu = f => {
   $('#nasceu').hidden = false; snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { abre, mix, twin, nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */

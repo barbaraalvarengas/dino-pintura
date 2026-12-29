@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Dino Pintura</title>
-<meta name="claude:search" content="Jogos infantis de dinossauros. Em Pintar, a criança escolhe entre doze dinossauros e quatro cenas, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. Em Palavrinhas, lê e monta palavras em português e choca ovos de dinossauro. Em Memória, encontra pares de dinossauros ou de figura e palavra.">
+<meta name="claude:search" content="Jogos infantis de dinossauros. Em Pintar, a criança escolhe entre doze dinossauros e quatro cenas, pinta com balde ou pincel, cola adesivos e guarda as pinturas numa galeria. Tem botões grandes e cenário pré-histórico colorido. Em Palavrinhas, lê e monta palavras em português e choca ovos de dinossauro. Em Memória, encontra pares de dinossauros ou de figura e palavra. Em Continhas, soma, subtrai e multiplica contando ovos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dino Pintura"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cu
 button:focus-visible{outline:4px solid #2f62c9;outline-offset:3px}
 svg{display:block;width:100%;height:100%;pointer-events:none}
 main{position:fixed;inset:0;display:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem{display:flex}
+[data-view=inicio] #inicio,[data-view=quadros] #quadros,[data-view=palavras] #palavras,[data-view=memoria] #memoria,[data-view=contas] #contas{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}[data-view=pintar] #pintar{display:grid}[data-view=jogo] #jogo,[data-view=mesa-mem] #mesa-mem,[data-view=conta] #conta{display:flex}
 #cena{position:fixed;inset:0;z-index:-1}
 main.menu>*{max-width:1120px;margin-inline:auto}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 6px}
@@ -65,7 +65,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .jogos span{display:flex;align-items:center;justify-content:center;gap:2%;height:min(46vh,34vw);padding:4%}.jogos span>svg{flex:0 1 auto;width:auto;max-width:100%;height:100%}
 .jogos b{display:block;border-top:6px solid var(--ink);font-size:clamp(19px,4vw,42px);line-height:1.5;letter-spacing:.03em}
 [data-go=quadros] span{background:#bdeaf2}[data-go=palavras] span,[data-modo=montar] span{background:#ffd9c9}[data-modo=ler] span{background:#ffe9a8}
-#inicio .jogos{grid-template-columns:repeat(3,minmax(0,1fr))}#inicio .jogos span{height:min(38vh,24vw)}#inicio .jogos b{font-size:clamp(17px,3vw,34px)}#inicio .jogos .letra{--l:min(9vh,6vw)}
+.jogos.quatro{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}main .quatro span{height:min(36vh,21vw)}.jogos.quatro b{font-size:clamp(14px,2.05vw,25px);line-height:1.9;letter-spacing:.01em}.quatro .letra.letra{--l:min(7vh,4.4vw)}
 #palavras .jogos span,#memoria .jogos span{height:min(50vh,34vw)}
 [data-go=memoria] span,[data-mem=dinos] span{background:#dccff7}[data-mem=palavras] span{background:#c9f2b4}
 .duas{display:flex;justify-content:center;gap:5%;width:100%;height:100%;align-items:center}.duas .carta{flex:0 1 44%;aspect-ratio:1;font-size:min(3.4vw,40px)}
@@ -78,7 +78,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 .jogos .letra{--l:min(11vh,9.5vw)}.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10%;height:100%;width:100%}.mini>svg{height:52%;width:auto}.mini>div{display:flex;gap:6px}
 .escolha{display:flex;align-items:center;gap:10px;font-size:20px}.niveis{display:flex;gap:6px}.niveis button{width:52px;height:52px;border:4px solid var(--ink);border-radius:50%;background:#fff;font-size:24px;line-height:1}.niveis [aria-pressed=true]{background:var(--coral)}
 #colecao{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding-bottom:20px}#colecao>*{aspect-ratio:4/3;border-radius:18px;padding:4px;background:#ffffff40}#colecao .tem{background:#fff;border:4px solid var(--ink);width:100%}
-#jogo{flex-direction:column;background:#ffe9a8}#jogo header{flex:none}#ovo{width:74px;height:74px}#ovo.treme{animation:treme .5s}
+#jogo{flex-direction:column;background:#ffe9a8}#jogo header{flex:none}.ovo-topo{width:74px;height:74px}.ovo-topo.treme{animation:treme .5s}
 #cena-jogo{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px}
 .palavra{background:#fff;border:6px solid var(--ink);border-radius:30px;padding:.12em .5em 0;font-size:min(20vh,calc(78vw/var(--n)),150px);line-height:1.25;letter-spacing:.06em}
 .figs{display:flex;justify-content:center;gap:clamp(10px,2vw,24px);width:100%}.figs button{flex:0 1 270px;aspect-ratio:1;max-height:42vh;background:#fff;border:6px solid var(--ink);border-radius:30px;box-shadow:0 8px 0 var(--ink);padding:3%}
@@ -93,14 +93,26 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #brilho{position:absolute;inset:0;overflow:hidden;pointer-events:none}#brilho i{position:absolute;top:-30px;width:18px;height:26px;border-radius:5px;animation:cai 2.6s linear both}
 @keyframes treme{20%,60%{transform:translateX(-9px) rotate(-3deg)}40%,80%{transform:translateX(9px) rotate(3deg)}}@keyframes pula{0%{transform:scale(.8)}50%{transform:scale(1.08)}}@keyframes cai{to{transform:translateY(115vh) rotate(500deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}#brilho{display:none}}
-@media(orientation:portrait){#inicio .jogos{grid-template-columns:minmax(0,1fr)}#inicio .jogos span{height:17vh}#inicio .jogos .letra{--l:5vh}#inicio .duas .carta{flex:none;height:88%}#colecao{grid-template-columns:repeat(4,minmax(0,1fr))}.jogos .letra{--l:min(9vh,9vw)}header{gap:8px}#palavras h1{font-size:clamp(24px,6.4vw,56px)}}
+@media(orientation:portrait){.jogos.quatro{grid-template-columns:repeat(2,minmax(0,1fr))}main .quatro span{height:21vh}.jogos.quatro b{font-size:clamp(14px,4vw,30px);line-height:1.7}.quatro .letra.letra{--l:min(6vh,11vw)}#colecao{grid-template-columns:repeat(4,minmax(0,1fr))}.jogos .letra{--l:min(9vh,9vw)}header{gap:8px}#palavras h1{font-size:clamp(24px,6.4vw,56px)}}
 @media(max-width:500px){.niveis button{width:44px;height:44px}#palavras .volta{--t:50px}}
-@media(max-width:500px){.cinco button{width:34px!important;height:38px!important;border-width:3px!important;font-size:18px!important}.cinco{gap:3px!important}.escolha{flex-direction:column;gap:0;font-size:14px}#memoria .volta{--t:50px}#memoria h1{font-size:24px}}
+#conta{flex-direction:column;background:#c9ecf5;gap:1.4vh}#conta header{flex:none}#sair-conta,#ouvir-conta{--t:60px}
+[data-go=contas] span,[data-conta=mais] span{background:#c9f2b4}[data-conta=menos] span{background:#ffd9c9}[data-conta=vezes] span{background:#ffe9a8}[data-conta=tudo] span{background:#dccff7}
+.soma{display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%;font-size:min(6vw,64px);line-height:1}.soma svg{flex:0 1 38%;height:auto;max-height:80%}
+#grupos{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:12px 18px;overflow:hidden}
+.grupo{display:grid;grid-template-columns:repeat(var(--c),var(--i));gap:6px;padding:14px 18px;border:5px solid var(--ink);border-radius:34px 34px 80px 80px;background:repeating-linear-gradient(24deg,#0000 0 13px,#8a562c66 13px 16px),repeating-linear-gradient(-31deg,#0000 0 17px,#e8b98066 17px 21px),#b57a4a;box-shadow:inset 0 0 0 8px #8f5b30;padding-bottom:26px}.grupo.prato{border-radius:44px;padding-bottom:14px;background:#fff;box-shadow:inset 0 0 0 7px #e3e6f0}
+.sinal{font-size:64px;line-height:1}
+.item{position:relative;width:var(--i);height:var(--i)}.item b{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--i)*.46);line-height:1;color:#fff;-webkit-text-stroke:calc(var(--i)*.09) var(--ink);paint-order:stroke fill}
+.item.conta{animation:pula .3s}.chega .item{animation:chega .5s both}.item.ido{animation:some .5s;opacity:.2;pointer-events:none}
+@keyframes chega{from{transform:translateX(60vw)}}@keyframes some{from{opacity:1}to{opacity:0;transform:translateX(30vw) scale(.4)}}
+.guloso{width:min(26vw,34vh)}.guloso.nhac{animation:pula .5s 3}
+#formula{flex:none;display:flex;justify-content:center;align-items:center;gap:.3em;font-size:min(11vh,12vw,84px);line-height:1.15}#formula i{font-style:normal;min-width:1.35em;text-align:center;border:5px dashed var(--ink);border-radius:.25em;background:#fff8;padding-top:.08em}#formula i.sim{border-style:solid}
+#respostas{flex:none;display:flex;justify-content:center;gap:clamp(12px,3vw,34px);padding-bottom:10px}#respostas button{width:min(20vw,17vh,140px);height:min(20vw,17vh,140px);background:#fff;border:6px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);font-size:min(12vw,10vh,84px);line-height:1;padding-top:.08em}
+@media(max-width:500px){.cinco button{width:34px!important;height:38px!important;border-width:3px!important;font-size:18px!important}.cinco{gap:3px!important}.escolha{flex-direction:column;gap:0;font-size:14px}#memoria .volta,#contas .volta{--t:50px}#memoria h1,#contas h1{font-size:24px}}
 </style></head><body data-view="">
 <svg id="cena" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#ffc93c" d="M0 0h1200v800H0z"/><circle cx="960" cy="190" r="150" fill="#ffe08a"/><path fill="#ff9d5c" d="M0 470L250 170q50 30 100 0L640 470l180-150 380 210v270H0z"/><path fill="#ff6a4d" d="M250 170q50 30 100 0l46 48q-26 60-52 8-24-14-40 46-20 30-34-34-14-20-46-40z"/><path fill="#2f9d74" d="M0 480q180-80 380-20t420-10 400 0v350H0z"/><path fill="#12705b" d="M0 590q260-70 560-10t640-20v240H0z"/></svg>
 <main id="inicio" class="menu">
 <header><h1>Vamos brincar?</h1><button id="som" class="tool" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></header>
-<div class="jogos" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button></div>
+<div class="jogos quatro" id="jogos"><button data-go="quadros"><span></span><b>PINTAR</b></button><button data-go="palavras"><span></span><b>PALAVRINHAS</b></button><button data-go="memoria"><span></span><b>MEMÓRIA</b></button><button data-go="contas"><span></span><b>CONTINHAS</b></button></div>
 <section><h2>Meus dinossauros <span id="quantos"></span></h2><div id="colecao"></div></section>
 <p id="aviso"></p>
 </main>
@@ -114,7 +126,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 <div class="jogos"><button data-modo="ler"><span></span><b>LER</b></button><button data-modo="montar"><span></span><b>MONTAR</b></button></div>
 </main>
 <main id="jogo">
-<header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
+<header><button class="tool" id="sair" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="ovo" class="ovo-topo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir" aria-label="Ouvir a palavra"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
 <div id="cena-jogo"></div>
 </main>
 <main id="memoria" class="menu">
@@ -124,6 +136,14 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 <main id="mesa-mem">
 <header><button class="tool" id="sair-mem" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div id="achados"></div><i></i></header>
 <div id="cartas"></div>
+</main>
+<main id="contas" class="menu">
+<header><button class="tool volta" aria-label="Início"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M3 12L12 4l9 8M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg></button><h1>Continhas</h1><div class="escolha"><span>Até</span><div class="niveis" id="ate" role="group" aria-label="Contas até"></div></div></header>
+<div class="jogos quatro"><button data-conta="mais"><span></span><b>JUNTAR</b></button><button data-conta="menos"><span></span><b>TIRAR</b></button><button data-conta="vezes"><span></span><b>MULTIPLICAR</b></button><button data-conta="tudo"><span></span><b>MISTURAR</b></button></div>
+</main>
+<main id="conta">
+<header><button class="tool" id="sair-conta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7M7 12h13"/></svg></button><div class="ovo-topo" aria-label="Ovo da vez"></div><button class="tool" id="ouvir-conta" aria-label="Ouvir a conta"><svg viewBox="0 0 24 24"><path fill="#ffc93c" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg></button></header>
+<div id="grupos"></div><div id="formula"></div><div id="respostas"></div>
 </main>
 <div id="nasceu" hidden><div id="brilho"></div><div id="bebe"></div><b id="nome"></b><button id="segue" aria-label="Continuar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div>
 <main id="pintar">
@@ -858,7 +878,7 @@ const colecao = () => {
   $('#colecao').innerHTML = Array.from({ length: Math.min(vagas, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(i).fala}">${nasc(i).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
 const abre = v => { vez++; if (v === 'palavras') menu(); if (v === 'inicio') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'quadros' ? null : v); go(v) };
-$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.textContent.toLowerCase()); abre(b.dataset.go) });
+$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
 $('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(+b.dataset.i).fala) } });
@@ -868,7 +888,7 @@ $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCa
 
 /* ---------- ovo que vai rachando ---------- */
 const RACHAS = ['M62 60L80 78L96 58L112 82L128 62', 'M112 82L108 112L132 124L122 150M80 78L70 104L86 122'];
-const ovo = () => { $('#ovo').innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
+const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = PICS.ovo.replace('</svg>', RACHAS.slice(0, racha).map(d => `<path d="${d}" fill="none" stroke-width="8"/>`).join('') + '</svg>') };
 
 /* ---------- rodada ---------- */
 const joga = m => { modo = m; abre('jogo'); ls.set('dino.tela', m); $('#nasceu').hidden = true; proxima() };
@@ -879,14 +899,18 @@ const proxima = () => {
   recentes = [...recentes, atual.t].slice(-5); erros = 0; livre = true; vez++; ovo();
   (modo === 'ler' ? ler : montar)();
 };
+const quebra = () => { // racha mais um pouco o ovo; diz se ele chocou. Salva antes da festa
+  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) ovos++;
+  ls.set('dino.racha', racha); ls.set('dino.colecao', ovos); if (!choca) ovo();
+  for (const o of document.querySelectorAll('.ovo-topo')) { o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme') }
+  return choca;
+};
 const acertou = () => {
   livre = false; const minha = vez, palavra = atual.t.toLowerCase();
   if (erros === 0 && nivel < 3 && ++sobe >= UP) { nivel++; sobe = 0; ls.set('dino.nivel', nivel) }
   ls.set('dino.sobe', sobe);
-  const choca = racha + 1 >= STEPS; racha = (racha + 1) % STEPS; if (choca) ovos++; // salva antes da festa
-  ls.set('dino.racha', racha); ls.set('dino.colecao', ovos);
+  const choca = quebra();
   snd.yay(); setTimeout(() => { if (minha === vez) speak(palavra) }, 350);
-  if (!choca) ovo(); const o = $('#ovo'); o.classList.remove('treme'); void o.offsetWidth; o.classList.add('treme');
   setTimeout(() => { if (minha !== vez) return; choca ? nasceu(proxima) : proxima() }, 2000);
 };
 let depois = null;
@@ -898,7 +922,7 @@ const nasceu = f => {
   $('#nasceu').hidden = false; snd.yay(); speak('Nasceu! ' + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { abre, mix, twin, nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { abre, mix, twin, ovo, quebra, nasceu: f => nasceu(f), nivel: () => nivel, ganhou: f => { ovos++; ls.set('dino.colecao', ovos); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
@@ -1030,6 +1054,85 @@ Dino.start = async () => {
   const t = ls.get('dino.tela'); if (t === 'memoria') return abre('memoria'); if (t !== 'mesa-mem') return;
   try { const m = JSON.parse(ls.get('dino.mem.mesa')); modo = m.modo; cartas = m.cartas; cartas.forEach(cara); if (cartas.length) return mostra(false) } catch {}
   abre('memoria');
+};
+}
+
+{
+const $ = s => document.querySelector(s), { ls, snd, speak, abre, mix } = Dino;
+const ATE = [5, 10, 20], SOBE = 10; // tamanho dos resultados; acertos de primeira para aumentar
+const OPS = { mais: ['+', 'mais'], menos: ['−', 'menos'], vezes: ['×', 'vezes'] };
+const COXINHA = st(pt('M128 128L162 160C156 178 178 192 184 176C200 168 186 148 170 152L138 118Z', '#fff6dc') + pt('M24 62C36 14 104 10 134 52C158 88 150 126 126 134C84 146 10 122 24 62Z', '#c9703a') + pt('M50 62Q64 38 92 42', 'none'));
+let nv = Math.min(2, Math.max(0, parseInt(ls.get('dino.conta.nv'), 10) || 0)), certos = parseInt(ls.get('dino.conta.ok'), 10) || 0;
+let jogo = 'mais', q = null, erros = 0, livre = false, contados = 0, ultima = '', tempos = [];
+const sorte = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const depois = (f, ms) => tempos.push(setTimeout(f, ms));
+const para = () => { tempos.forEach(clearTimeout); tempos = [] };
+
+/* ---------- menu ---------- */
+const O1 = PICS.ovo, pinta = (k, h) => { $(`${k} span`).innerHTML = `<div class="soma">${h}</div>` };
+pinta('[data-go=contas]', `${O1}+${O1}`); pinta('[data-conta=mais]', `${O1}+${O1}`); pinta('[data-conta=menos]', `${COXINHA}−`); pinta('[data-conta=vezes]', `2×${PICS.ninho}`); pinta('[data-conta=tudo]', '+ − ×');
+const menu = () => { $('#ate').innerHTML = ATE.map((n, i) => `<button data-i="${i}" aria-pressed="${i === nv}" aria-label="Contas até ${n}">${n}</button>`).join('') };
+$('#ate').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nv = +b.dataset.i; certos = 0; ls.set('dino.conta.nv', nv); ls.set('dino.conta.ok', 0); snd.tap(); menu() });
+document.querySelectorAll('[data-conta]').forEach(b => b.addEventListener('click', () => { snd.tap(); joga(b.dataset.conta) }));
+$('#sair-conta').addEventListener('click', () => { snd.tap(); abre('contas') });
+const antes = Dino.aoAbrir; Dino.aoAbrir = v => { antes?.(v); para(); if (v === 'contas') menu() };
+const joga = o => { jogo = o; abre('conta'); ls.set('dino.tela', 'conta:' + o); nova() };
+
+/* ---------- inventar a conta ---------- */
+const inventa = op => {
+  if (op === 'mais') { const r = [() => sorte(2, 5), () => sorte(4, 10), () => sorte(9, 20)][nv](), a = sorte(Math.max(1, r - 10), Math.min(10, r - 1)); return { op, a, b: r - a, r } }
+  if (op === 'menos') { const a = [() => sorte(2, 5), () => sorte(5, 10), () => sorte(10, 20)][nv](), b = sorte(1, Math.min(a - (nv ? 0 : 1), 10)); return { op, a, b, r: a - b } }
+  const max = [6, 10, 20][nv], pares = []; for (let a = 2; a <= 5; a++) for (let b = nv ? 2 : 1; b <= 5; b++) if (a * b <= max && a * b >= [2, 4, 8][nv]) pares.push([a, b]);
+  const [a, b] = pares[sorte(0, pares.length - 1)]; return { op, a, b, r: a * b };
+};
+const item = (svg, k = '') => `<button class="item ${k}" aria-label="Contar">${svg}</button>`;
+const grupo = (n, svg, k, larg) => `<div class="grupo ${k}" style="--c:${Math.min(n, larg || (n === 4 ? 2 : n < 4 ? n : n < 7 ? 3 : n < 9 ? 4 : 5))}">${item(svg).repeat(n)}</div>`;
+const cabe = () => { // os maiores desenhos que cabem na tela
+  const g = $('#grupos'); if (!g.clientHeight) return;
+  for (let i = 120; i >= 22; i -= 3) { g.style.setProperty('--i', i + 'px'); const f = g.getBoundingClientRect(), k = [...g.children].map(x => x.getBoundingClientRect()); if (k.every(r => r.top >= f.top && r.bottom <= f.bottom && r.left >= f.left && r.right <= f.right)) break }
+};
+const roConta = new ResizeObserver(cabe); roConta.observe($('#grupos'));
+
+/* ---------- rodada ---------- */
+const pergunta = () => speak(`Quanto é ${q.a} ${OPS[q.op][1]} ${q.b}?`);
+const nova = () => {
+  para(); const op = jogo === 'tudo' ? Object.keys(OPS)[sorte(0, 2)] : jogo;
+  let k, voltas = 0; do { q = inventa(op); k = op + q.a + '.' + q.b } while (k === ultima && ++voltas < 20); ultima = k;
+  erros = 0; contados = 0; livre = false; Dino.ovo();
+  const g = $('#grupos');
+  if (op === 'mais') g.innerHTML = grupo(q.a, PICS.ovo, '') + '<b class="sinal">+</b>' + grupo(q.b, PICS.ovo, 'chega');
+  else if (op === 'vezes') g.innerHTML = grupo(q.b, PICS.ovo, '').repeat(q.a);
+  else g.innerHTML = grupo(q.a, COXINHA, 'prato', innerWidth > innerHeight && q.a > 10 ? 7 : 5) + `<div class="guloso">${perto(only(DINOS[0]), '110 60 1280 1050', 18)}</div>`;
+  $('#formula').innerHTML = `${q.a} ${OPS[op][0]} ${q.b} = <i>?</i>`;
+  const ops = new Set([q.r]); let d = 1; while (ops.size < (nv > 1 ? 4 : 3)) { const v = q.r + (Math.random() < .5 ? -1 : 1) * (d > 12 ? d - 11 : sorte(1, 3)); if (v >= 0) ops.add(v); d++ }
+  $('#respostas').innerHTML = mix([...ops]).map(n => `<button data-r="${n}">${n}</button>`).join('');
+  cabe(); depois(pergunta, 300);
+  if (op === 'menos') depois(() => { // o T-Rex come os últimos
+    [...g.querySelectorAll('.item')].slice(-q.b).forEach((n, i) => { n.style.animationDelay = i * .08 + 's'; n.classList.add('ido'); n.querySelector('b')?.remove(); n.disabled = true });
+    contados = 0; g.querySelectorAll('.item b').forEach(b => b.remove()); g.querySelector('.guloso').classList.add('nhac'); snd.boing(); livre = true;
+  }, 1500); else livre = true;
+};
+const marca = n => { if (n.querySelector('b')) return; n.insertAdjacentHTML('beforeend', `<b>${++contados}</b>`); n.classList.add('conta'); snd.tap(); speak(String(contados)) };
+$('#grupos').addEventListener('click', e => { const n = e.target.closest('.item'); if (n && livre && !n.disabled) marca(n) }); // contar com o dedo
+$('#ouvir-conta').addEventListener('click', pergunta);
+const ajuda = () => { // depois de dois erros, conta junto com ele
+  contados = 0; const l = [...document.querySelectorAll('#grupos .item:not(.ido)')]; l.forEach(n => { n.querySelector('b')?.remove(); n.classList.remove('conta') });
+  l.forEach((n, i) => depois(() => { if (livre) marca(n) }, 500 + i * 750));
+};
+$('#respostas').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !livre || b.classList.contains('nao')) return;
+  if (+b.dataset.r !== q.r) { b.classList.add('nao'); erros++; snd.undo(); if (erros === 2) ajuda(); return }
+  livre = false; para(); b.classList.add('sim'); const i = $('#formula i'); i.textContent = q.r; i.classList.add('sim');
+  if (!erros && nv < ATE.length - 1 && ++certos >= SOBE) { nv++; certos = 0; ls.set('dino.conta.nv', nv) } ls.set('dino.conta.ok', certos);
+  const choca = Dino.quebra(); snd.yay(); depois(() => speak(`${q.a} ${OPS[q.op][1]} ${q.b} é igual a ${q.r}`), 350);
+  depois(() => choca ? Dino.nasceu(nova) : nova(), 3000);
+});
+
+/* ---------- reabrir onde estava ---------- */
+const comeca = Dino.start;
+Dino.start = async () => {
+  await comeca(); if (document.body.dataset.view !== 'inicio') return;
+  let t = ls.get('dino.tela') || ''; if (t === 'contas') abre('contas'); else if (t.startsWith('conta:') && (t = t.slice(6)) in { ...OPS, tudo: 1 }) joga(t);
 };
 }
 
