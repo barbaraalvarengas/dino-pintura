@@ -5,6 +5,7 @@ const IW = 1600, IH = 1200, FIGURAS = PAGINAS.filter(d => d.foto); // tamanho in
 const imagem = id => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = `img/${id}-cor.webp` });
 const lista = k => { try { return JSON.parse(ls.get(k)) || [] } catch { return [] } };
 let nv = Math.min(NIVEIS.length - 1, Math.max(0, parseInt(ls.get('dino.q.nv'), 10) || 0));
+const POR_OVO = 2; // quebra-cabeças montados para ganhar um ovo
 let mesa = null, pecas = [], pega = null, vez = 0, relogio, geo = null;
 
 /* ---------- recorte das peças ---------- */
@@ -111,11 +112,12 @@ const fim = () => {
   const todas = nova && FIGURAS.every(d => f.includes(d.id + ':' + mesa.nv)), subiu = todas && mesa.nv < NIVEIS.length - 1; // montou todas: passa de nível, e lá começam todas clarinhas
   if (subiu) { nv = mesa.nv + 1; ls.set('dino.q.nv', nv) }
   ls.set('dino.q.mesa', null); $('#quadro').classList.remove('ver'); $('#quadro').classList.add('pronto');
-  const festa = Dino.ganhou(() => {
+  const feitos = (parseInt(ls.get('dino.q.ovo'), 10) || 0) + 1, temOvo = feitos >= POR_OVO; if (!Dino.infinito) ls.set('dino.q.ovo', temOvo ? 0 : feitos);
+  const segue = () => {
     abre('quebra'); if (!todas) return; const [c, r] = NIVEIS[nv]; snd.premio(); $('#quebra').scrollTop = 0;
     if (subiu) $('#pecas [aria-pressed=true]').classList.add('subiu');
     speak(subiu ? `Uau! Você montou todos! Agora são ${c * r} peças!` : 'Uau! Você montou todos os quebra-cabeças!');
-  }); snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
+  }, festa = temOvo ? Dino.ganhou(segue) : segue; snd.yay(); speak(d.fala); relogio = setTimeout(festa, 2800);
 };
 
 /* ---------- reabrir a mesma mesa ---------- */

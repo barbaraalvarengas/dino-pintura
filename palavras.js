@@ -11,12 +11,27 @@ const chave = d => d.base || d.id;
 let itens; try { itens = JSON.parse(ls.get('dino.itens')) } catch {}
 if (!Array.isArray(itens)) itens = Array.from({ length: Math.min(num('dino.colecao', 0), 48) }, (_, n) => `${chave(DINOS[n % 12])}:${Math.floor(n / 12)}`);
 let ultimo = itens.at(-1);
+// dinos raros: 7 desenhos especiais, bem difíceis de achar. Pelo menos RARO.antes ovos comuns entre um e outro; depois, uma chance em RARO.sorte por ovo; e no ovo RARO.certo ele vem com certeza
+const RARO = { antes: 8, sorte: 12, certo: 25 };
+const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão']];
+let raros; try { raros = JSON.parse(ls.get('dino.raros')) } catch {}
+if (!Array.isArray(raros)) raros = [];
+let espera = num('dino.espera', 0); // ovos comuns desde o último raro
+const raro = k => { const [id, nome, fala] = RAROS.find(r => r[0] === k); return { nome, fala, raro: true, svg: `<img class="bicho" alt="" src="img/raro-${id}.webp">` } };
+const nasceRaro = () => { // sorteia; se vier, já guarda
+  const faltam = RAROS.map(r => r[0]).filter(k => !raros.includes(k)); if (!faltam.length) return false;
+  espera++; const vem = espera >= RARO.certo || (espera > RARO.antes && Math.random() * RARO.sorte < 1);
+  if (vem) { const k = mix(faltam)[0]; raros.push(k); ultimo = 'raro:' + k; espera = 0; ls.set('dino.raros', JSON.stringify(raros)) }
+  ls.set('dino.espera', espera); return vem;
+};
 const nasceNovo = () => { // primeiro as espécies que ele ainda não tem, depois as outras cores
+  if (Dino.infinito) { ultimo = `${chave(mix(DINOS)[0])}:0`; return } // teste do adulto: não gasta os ovos da criança
+  if (nasceRaro()) return;
   let k; for (let c = 0; c < 4 && !k; c++) k = DINOS.map(d => `${chave(d)}:${c}`).find(x => !itens.includes(x));
   if (k) itens.push(k); ultimo = k || itens[Math.floor(Math.random() * itens.length)];
   ls.set('dino.itens', JSON.stringify(itens)); ls.set('dino.colecao', itens.length);
 };
-const nasc = k => { const [e, c] = k.split(':'), d = DINOS.find(d => chave(d) === e) || DINOS[0]; return { nome: d.nome, fala: d.fala, svg: only(d, +c ? `filter:hue-rotate(${c * 80}deg)` : '') } };
+const nasc = k => { const [e, c] = k.split(':'); if (e === 'raro') return raro(c); const d = DINOS.find(d => chave(d) === e) || DINOS[0]; return { nome: d.nome, fala: d.fala, svg: only(d, +c ? `filter:hue-rotate(${c * 80}deg)` : '') } };
 
 /* ---------- menus ---------- */
 const tiles = t => [...t].map(c => `<i class="letra" style="font-style:normal">${c}</i>`).join('');
@@ -29,7 +44,8 @@ const menu = () => {
 };
 const colecao = () => {
   const total = itens.length;
-  $('#quantos').textContent = `${total} de ${COLLECT}`; $('#ovinhos b').textContent = total || '';
+  $('#raros').innerHTML = RAROS.map(([k]) => raros.includes(k) ? `<button class="tem" data-raro="${k}" aria-label="${raro(k).fala}">${raro(k).svg}</button>` : `<div>${raro(k).svg}<b>?</b></div>`).join('');
+  $('#quantos').textContent = `${total} de ${COLLECT}`; $('#ovinhos b').textContent = total + raros.length || '';
   $('#colecao').innerHTML = Array.from({ length: Math.max(total, COLLECT) }, (_, i) => i < total ? `<button class="tem" data-i="${i}" aria-label="${nasc(itens[i]).fala}">${nasc(itens[i]).svg}</button>` : `<div>${PICS.ovo.replace('<svg ', '<svg style="opacity:.35" ')}</div>`).join('');
 };
 // todos os lugares de uma vez, do maior tamanho que couber sem rolar a tela
@@ -41,17 +57,18 @@ const cabeColecao = () => {
 };
 new ResizeObserver(cabeColecao).observe($('#colecao')); window.addEventListener('resize', cabeColecao);
 const abre = v => { vez++; tiraLadrao(); chutes = 0; if (v === 'palavras') menu(); if (v === 'inicio' || v === 'ovos') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'ovos' || v === 'quadros' ? null : v); go(v) };
-$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); abre(b.dataset.go) });
+$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); b.dataset.go === 'memoria' ? Dino.memoria() : abre(b.dataset.go) });
 $('#ovinhos i').innerHTML = PICS.ovo; $('#ovinhos').addEventListener('click', () => { snd.tap(); speak('meus ovos'); abre('ovos') });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
 $('#colecao').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(nasc(itens[+b.dataset.i]).fala) } });
+$('#raros').addEventListener('click', e => { const b = e.target.closest('.tem'); if (b) { snd.boing(); speak(raro(b.dataset.raro).fala) } else if (e.target.closest('#raros>div')) { snd.tap(); speak('Dino raro! Continue jogando para achar.') } });
 document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => { snd.tap(); joga(b.dataset.modo) }));
 $('#sair').addEventListener('click', () => { snd.tap(); abre('palavras') });
 $('#ouvir').addEventListener('click', () => { if (atual) speak(atual.t.toLowerCase()) });
 
 /* ---------- moedinhas: ganha nos jogos, gasta com o Meu Dino ---------- */
-const MOEDA = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#ffc93c" stroke="#2b2230" stroke-width="6"/><circle cx="50" cy="50" r="32" fill="#ffe08a" stroke="#d9971e" stroke-width="4"/><g fill="#d9971e"><ellipse cx="50" cy="60" rx="13" ry="10"/><circle cx="33" cy="47" r="6"/><circle cx="44" cy="37" r="6.500"/><circle cx="57" cy="37" r="6.500"/><circle cx="68" cy="47" r="6"/></g></svg>`;
+const MOEDA = emSvg('moeda', 2, 2, 196, 196);
 let moedas = Math.max(0, num('dino.moedas', 5)); // começa com 5 de presente
 const ganha = n => { // Dino.infinito: teste do adulto, não mexe no que é da criança
   if (!Dino.infinito) { moedas += n; ls.set('dino.moedas', moedas) }
@@ -111,7 +128,7 @@ const acertou = () => {
 let depois = null, especial = null; // especial: quem nasce, quando não é da coleção (Meu Dino)
 /* o ovo gigante: ele bate com o martelinho até abrir */
 const GOLPES = 5, FENDAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84M131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M88 72L96 50L84 32', 'M109 98L122 122L106 142L120 166M96 50L116 40M58 122L38 130M122 122L146 130'];
-const MARTELO = '<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M74 88L88 74L184 170Q188 184 170 184Z" fill="#c98a4b"/><path d="M14 78L78 14Q86 8 94 16L112 34Q118 42 112 50L50 112Q42 118 34 112L16 94Q8 86 14 78Z" fill="#ff6a4d"/><path d="M30 62L66 98M62 30L98 66" fill="none"/></svg>';
+const MARTELO = emSvg('martelo', 14, 0, 185, 200);
 let golpes = 0, bateuEm = 0;
 const cascao = n => { // o ovo com n golpes
   const ovo = PICS.ovo.replace('</svg>', FENDAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="13" stroke-linecap="butt"/>`).join('') + FENDAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="5"/>`).join('') + '</svg>');
@@ -122,7 +139,7 @@ $('#nasceu').addEventListener('pointerdown', e => { // vale tocar em qualquer lu
   const tela = $('#nasceu'), agora = performance.now(); if (!tela.classList.contains('fechado') || agora - bateuEm < 130) return;
   bateuEm = agora; const o = $('#ovao'), r = o.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
   if (Math.hypot(x - 50, y - 52) > 42) { x = 50; y = 45 }
-  golpes++; const m = $('#martelo'); m.classList.remove('espera'); m.style.left = x - 7 + '%'; m.style.top = y - 7 + '%'; // a cabeça do martelo cai no lugar do toque
+  golpes++; const m = $('#martelo'); m.classList.remove('espera'); m.style.left = x - 12 + '%'; m.style.top = y - 12 + '%'; // a cabeça do martelo cai no lugar do toque
   anda(m, [{ transform: 'rotate(48deg)' }, { transform: 'rotate(-6deg)', offset: .35 }, { transform: 'rotate(26deg)' }], 230); m.style.transform = 'rotate(26deg)';
   const f = 4 + golpes * 2; for (const n of o.querySelectorAll('.metade')) anda(n, [0, -1, 1, -.7, .7, -.3, 0].map(k => ({ transform: `translateX(${k * f}px) rotate(${k * f / 3}deg)` })), 320);
   for (let i = 0; i < 6; i++) { const c = document.createElement('i'), a = Math.random() * 6.3, d = 60 + Math.random() * 90; c.className = 'casquinha'; c.style.left = x - 3 + '%'; c.style.top = y - 3 + '%'; o.append(c); anda(c, [{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 40}px) rotate(200deg)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(a) * d * 1.5}px,${Math.sin(a) * d + 170}px) rotate(420deg) scale(.5)`, opacity: 0 }], 700); setTimeout(() => c.remove(), 680) }
@@ -136,18 +153,18 @@ const choca = () => { // as duas metades voam e o dinossauro aparece
   setTimeout(() => t.classList.remove('abrindo'), 1700); // só então aparece a seta: quem está martelando rápido não pula a festa
 };
 const nasceu = (f, quem = null) => {
-  depois = f; especial = quem; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado');
+  depois = f; especial = quem; golpes = 0; const t = $('#nasceu'); t.classList.remove('abrindo'); t.classList.add('fechado'); const ouro = !!(quem || nasc(ultimo)).raro; t.classList.toggle('raro', ouro);
   $('#ovao').innerHTML = `<div class="metade baixo"></div><div class="metade cima"></div><div id="martelo" class="espera">${MARTELO}</div>`; cascao(0);
-  $('#brilho').innerHTML = ''; t.hidden = false; snd.boing(); speak('Bata no ovo!');
+  $('#brilho').innerHTML = ''; t.hidden = false; snd.boing(); speak(ouro ? 'Uau! Um ovo dourado! Bata no ovo!' : 'Bata no ovo!');
 };
 const festeja = n => {
   const cores = ['#ffd23f', '#6cc24a', '#5bb8e8', '#fff', '#a484e0'];
   $('#bebe').innerHTML = n.svg; $('#nome').textContent = n.nome;
   $('#brilho').innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cores[i % 5]};animation-delay:${Math.random() * 1.2}s"></i>`).join('');
-  snd.yay(); speak('Nasceu! ' + n.fala);
+  snd.yay(); speak((n.raro ? 'Uau! Um dino raro! ' : 'Nasceu! ') + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => Dino.infinito ? Infinity : moedas, comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => Dino.infinito ? Infinity : moedas, comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), mostraRaro: () => nasceu(null, raro(mix(RAROS)[0][0])), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
 const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */

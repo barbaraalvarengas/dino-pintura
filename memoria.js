@@ -1,6 +1,7 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, speak, abre, mix, twin } = Dino;
 const PARES = [2, 3, 4, 6, 8, 10]; // tamanhos do jogo: começa sempre no menor e muda conforme ele acerta ou erra
+const COM_OVO = 8; // só as mesas avançadas (8 e 10 pares) dão ovo; as outras dão só as moedinhas
 let tam = 0, erros = 0, vista = ''; // vista: a última tela aberta
 let modo = 'dinos', cartas = [], abertas = [], relogio, livre = false;
 const acha = id => DINOS.find(d => d.id === id || d.base === id);
@@ -10,6 +11,11 @@ const VERSO = PICS.pata;
 const cara = c => c.t === 'dino' ? dino(c.p) : c.t === 'fig' ? PICS[c.p] : WORDS.find(w => w.k === c.p).t;
 const nome = p => modo === 'dinos' ? acha(p).fala : WORDS.find(w => w.k === p).t.toLowerCase();
 
+// vai direto para os dinos: as palavras ainda são difíceis para ele. Para voltar o menu (palavras e número de pares), troque para () => true
+const comMenu = () => ls.get('dino.mem.menu') === '1';
+const entra = () => { if (comMenu()) return abre('memoria'); modo = 'dinos'; tam = 0; nova() };
+Dino.memoria = () => entra();
+
 /* ---------- menu ---------- */
 $('[data-go=memoria] span').innerHTML = `<div class="duas"><i class="carta fechada">${VERSO}</i><i class="carta">${dino('rex2')}</i></div>`;
 $('[data-mem=dinos] span').innerHTML = `<div class="duas">${['braquio2', 'braquio2'].map(d => `<i class="carta">${dino(d)}</i>`).join('')}</div>`;
@@ -18,7 +24,7 @@ const menu = () => { $('#pares').innerHTML = PARES.map((n, i) => `<button data-i
 const guarda = () => ls.set('dino.mem.mesa', JSON.stringify({ modo, cartas, tam, t: Date.now() }));
 $('#pares').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tam = +b.dataset.i; snd.tap(); menu() });
 document.querySelectorAll('[data-mem]').forEach(b => b.addEventListener('click', () => { snd.tap(); modo = b.dataset.mem; nova() }));
-$('#sair-mem').addEventListener('click', () => { snd.tap(); abre('memoria') });
+$('#sair-mem').addEventListener('click', () => { snd.tap(); abre(comMenu() ? 'memoria' : 'inicio') });
 Dino.aoAbrir = v => { clearTimeout(relogio); if (v === 'memoria') { if (vista !== 'mesa-mem') tam = 0; menu() } vista = v };
 
 /* ---------- mesa ---------- */
@@ -35,7 +41,7 @@ const vira = (i, on) => {
   b.style.fontSize = c.t === 'txt' ? `calc(var(--s) * ${Math.min(.34, 1.12 / cara(c).length).toFixed(3)})` : '';
   b.setAttribute('aria-label', on ? nome(c.p) : 'Carta fechada');
 };
-const placar = () => { const t = cartas.length / 2, ja = cartas.filter(c => c.ok).length / 2; $('#achados').innerHTML = Array.from({ length: t }, (_, i) => STICKERS.ovo.replace('<svg ', `<svg class="${i < ja ? 'ja' : ''}" `)).join('') };
+const placar = () => { const t = cartas.length / 2, ja = cartas.filter(c => c.ok).length / 2; $('#achados').innerHTML = Array.from({ length: t }, (_, i) => PICS.ovo.replace('<svg ', `<svg class="${i < ja ? 'ja' : ''}" `)).join('') };
 const cabe = () => { // escolhe as colunas que deixam as cartas maiores
   const m = $('#cartas'), w = m.clientWidth, h = m.clientHeight, n = cartas.length, g = 12; if (!w || !h || !n) return;
   let melhor = [0, 1]; for (let c = 2; c <= n; c++) { const l = Math.ceil(n / c), s = Math.min((w - g * (c - 1)) / c, (h - 8 - g * (l - 1)) / l, 250); if (n % c === 0 ? s > melhor[0] : s > melhor[0] * 1.15) melhor = [s, c] }
@@ -69,7 +75,7 @@ const fim = () => {
   livre = false; ls.set('dino.mem.mesa', null);
   const n = cartas.length / 2; Dino.ganha(Math.ceil(n / 2));
   if (erros <= n) tam = Math.min(PARES.length - 1, tam + 1); else if (erros > n * 3) tam = Math.max(0, tam - 1); // foi bem: aumenta; sofreu: diminui
-  const festa = n > 2 ? Dino.ganhou(nova) : nova; // a mesa de aquecimento dá só a moedinha
+  const festa = n >= COM_OVO ? Dino.ganhou(nova) : nova;
   setTimeout(() => snd.yay(), 300); relogio = setTimeout(festa, 1900);
 };
 
@@ -77,8 +83,8 @@ const fim = () => {
 const comeca = Dino.start;
 Dino.start = async () => {
   await comeca(); if (document.body.dataset.view !== 'inicio') return;
-  const t = ls.get('dino.tela'); if (t === 'memoria') return abre('memoria'); if (t !== 'mesa-mem') return;
-  try { const m = JSON.parse(ls.get('dino.mem.mesa')); modo = m.modo; cartas = m.cartas; cartas.forEach(cara); if (cartas.length && (Date.now() - m.t < 6e5 || cartas.length <= 6)) { tam = Math.max(0, PARES.indexOf(cartas.length / 2)); erros = cartas.length / 2 + 1 } else throw 0; if (cartas.length) return mostra(false) } catch {}
-  abre('memoria');
+  const t = ls.get('dino.tela'); if (t === 'memoria') return entra(); if (t !== 'mesa-mem') return;
+  try { const m = JSON.parse(ls.get('dino.mem.mesa')); if (m.modo !== 'dinos' && !comMenu()) throw 0; modo = m.modo; cartas = m.cartas; cartas.forEach(cara); if (cartas.length && (Date.now() - m.t < 6e5 || cartas.length <= 6)) { tam = Math.max(0, PARES.indexOf(cartas.length / 2)); erros = cartas.length / 2 + 1 } else throw 0; if (cartas.length) return mostra(false) } catch {}
+  entra();
 };
 }

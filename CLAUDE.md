@@ -30,7 +30,11 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 - iPad não vibra.
 - Quebra-cabeça: o fundo NÃO mostra o desenho nem o formato das peças (já foi testado: ele só procurava o encaixe). Só quadradinhos retos, iguais.
 - Memória: começa sempre com 2 pares ao entrar e sobe ou desce conforme os erros; nas mesas pequenas a voz explica.
-- Ovo de Palavrinhas e Continhas: choca a cada 7 acertos (`STEPS`), pedido dos pais; uma rachadura por acerto. Memória e Quebra-cabeça dão um ovo por partida.
+- Ovo de Palavrinhas e Continhas: choca a cada 7 acertos (`STEPS`), pedido dos pais; uma rachadura por acerto. A Memória abre direto nos dinos (o menu com palavras e pares está guardado atrás de `comMenu()`, pedido dos pais). Memória só dá ovo nas mesas de 8 e 10 pares (`COM_OVO`); Quebra-cabeça, um ovo a cada 2 montados (`POR_OVO`, `dino.q.ovo`).
+- Dinos raros (`RAROS`, `RARO` em `palavras.js`): 7, em `dino.raros`; sorteio em `nasceRaro()` (pelo menos 8 ovos comuns entre um e outro, depois 1 em 12, garantido no 25º; `dino.espera` conta). Desenhos `raro-*.webp` e o ícone (tricerátops) saem de `desenhos/ferramentas/raros.py`. O teste do adulto (2580) não gasta ovos e tem o botão de ver um raro.
+- O ícone novo só aparece em instalações novas: o iPad não troca o de quem já instalou.
+- Dormir recarrega em 40 s (`NAMAO` em `bicho.js`), pedido dos pais.
+- Fichas: 10 minutos cada (`VALE` em `maquina.js`), pedido dos pais. Ovo, ninho, martelo, moeda e fichas são imagens dentro de um svg (`emSvg` em `palavras-novas.js`); o adesivo de ovo da Pintura continua desenhado.
 - Ladrão de ovos (`rouba`, em `palavras.js`): só para quem chuta rápido (3 erros com menos de 1,8 s cada). Tira só as rachaduras do ovo, nunca a coleção. Quando houver o desenho do Oviraptor, ele é o ladrão ideal: acrescentar em `LADROES`.
 
 ## Testes

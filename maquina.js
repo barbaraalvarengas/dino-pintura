@@ -1,15 +1,13 @@
 {
-/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 20 minutos ---------- */
+/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 10 minutos ---------- */
 const $ = s => document.querySelector(s), { ls, snd, speak } = Dino;
-const VALE = 20 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
+const VALE = 10 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
 const CODIGO = '2580'; // para o adulto testar sem gastar o tempo da criança
-const FICHAS = {
-  cafe: ['TOMOU CAFÉ', '#a5673f', '<path fill="#fff" d="M30 42h34v18q0 14-14 14h-6q-14 0-14-14z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M64 47h5q7 0 7 7t-7 7h-6M40 35q-4-5 0-10M53 35q-4-5 0-10"/>', 'Tomou café da manhã!'],
-  bem: ['SE COMPORTOU', '#ff6a4d', '<path fill="#fff" d="M50 76C10 50 22 24 38 26q9 1 12 10 3-9 12-10c16-2 28 24-12 50z"/>', 'Se comportou bem!'],
-  port: ['PORTUGUÊS', '#3fa9f5', '<text x="50" y="62">ABC</text>', 'Fez a tarefa de português!'],
-  mat: ['MATEMÁTICA', '#58b947', '<text x="50" y="62">1+2</text>', 'Fez a tarefa de matemática!'],
+const FICHAS = { // nome e o que a voz diz; a figura é img/loja-ficha-<nome>.webp
+  cafe: ['TOMOU CAFÉ', 'Tomou café da manhã!'], bem: ['SE COMPORTOU', 'Se comportou bem!'],
+  port: ['PORTUGUÊS', 'Fez a tarefa de português!'], mat: ['MATEMÁTICA', 'Fez a tarefa de matemática!'],
 };
-const moeda = k => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffc93c" stroke="#2b2230" stroke-width="5"/><circle cx="50" cy="50" r="35" fill="${FICHAS[k][1]}" stroke="#2b2230" stroke-width="4"/>${FICHAS[k][2]}</svg>`;
+const moeda = k => emSvg('ficha-' + k, 2, 2, 196, 196);
 const t = $('#maquina'), caixa = $('#maquina-caixa'), hoje = () => new Date().toDateString();
 let resta = Math.max(0, parseFloat(ls.get('dino.tempo')) || 0); // segundos; 0: acabou
 let teste = !!navigator.webdriver, digitos = '', manha = false; // modo de teste: não conta tempo e acaba ao fechar o jogo (os testes automáticos já abrem nele); manha: primeira vez do dia
@@ -24,6 +22,7 @@ const mostra = tela => {
   if (tela === 'adulto') caixa.innerHTML = `<h2>Dar fichas</h2><p>Cada ficha vale ${VALE / 60} minutos</p><div class="dar">${Object.keys(FICHAS).map(k => `<button data-dar="${k}">${moeda(k)}<b>${FICHAS[k][0]}</b><i>${fichas.filter(f => f === k).length || ''}</i></button>`).join('')}</div>
     <button class="grande" data-faz="pronto">Pronto</button><div class="outros"><button data-faz="zera">Zerar tempo e fichas</button></div>`;
   else if (tela === 'codigo') caixa.innerHTML = `<h2>Código</h2><div class="pontos">${'<i></i>'.repeat(CODIGO.length)}</div><div class="teclas">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div><div class="outros"><button data-faz="pronto">Voltar</button></div>`;
+  else if (tela === 'testando') caixa.innerHTML = `<h2>Modo de teste</h2><p>Moedinhas infinitas e tempo parado. As moedas, os ovos e os dinos da criança não mudam.</p><button class="grande" data-faz="jogar">Testar o jogo</button><div class="outros"><button data-faz="raro">Ver um dino raro</button><button data-faz="sair">Sair do teste</button></div>`;
   else caixa.innerHTML = `<h2>${resta === 0 || manha ? fichas.length ? 'Coloque suas fichas!' : manha ? 'Vamos ganhar fichas?' : 'Os ovinhos foram dormir!' : 'Maquininha do tempo'}</h2>
     <div class="maqui"><div class="visor">${minutos()}</div><div class="janela">${PICS.ninho}${resta === 0 ? '<span class="zzz"><i>z</i><i>z</i><i>Z</i></span>' : ''}</div><div class="fenda"><i></i></div></div>
     <div class="bandeja">${fichas.map((k, i) => `<button class="ficha" data-i="${i}" aria-label="${FICHAS[k][0]}">${moeda(k)}<b>${FICHAS[k][0]}</b></button>`).join('')}</div>
@@ -57,7 +56,7 @@ const coloca = n => {
       if (m < ate) { m++; const v = $('#maquina .visor'); if (v) v.textContent = m + ' min'; snd.sobe(1 - (ate - m) / (ate - de)); setTimeout(sobe, 75); return }
       pondo = false; snd.premio(); relogio();
       if (!t.hidden && t.className === 'maquina') { mostra('maquina'); $('#maquina .maqui').classList.add('ganhou') }
-      setTimeout(() => { if (!pondo) speak(`${FICHAS[k][3]} Mais ${VALE / 60} minutos!`) }, 1200);
+      setTimeout(() => { if (!pondo) speak(`${FICHAS[k][1]} Mais ${VALE / 60} minutos!`) }, 1200);
     }, 550);
   }, 620);
 };
@@ -72,18 +71,22 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e =
   larga(); if (!mao || e.pointerId !== mao.id) return;
   const { n } = mao; mao = null; n.classList.remove('mao'); if (ev === 'pointerup' && n.isConnected) coloca(n); else n.style.transform = '';
 });
-$('#relogio').addEventListener('click', () => { teste = false; Dino.testa?.(false); snd.tap(); mostra('maquina') });
+const sai = () => { teste = false; Dino.testa?.(false); mostra('maquina') };
+$('#relogio').addEventListener('click', () => { snd.tap(); if (Dino.infinito) mostra('testando'); else sai() });
 caixa.addEventListener('click', e => {
   const b = e.target.closest('[data-dar],[data-faz],[data-n]'); if (!b || pondo) return; const f = b.dataset.faz;
   if (b.dataset.dar) { if (fichas.length >= MAX) return; fichas.push(b.dataset.dar); snd.pop(); guarda(); mostra('adulto'); return }
   if (b.dataset.n) {
     digitos += b.dataset.n; snd.tap(); const p = $('#maquina .pontos'); [...p.children].forEach((n, i) => n.classList.toggle('on', i < digitos.length));
     if (digitos.length < CODIGO.length) return;
-    const certo = digitos === CODIGO; digitos = ''; if (certo) { teste = true; Dino.testa?.(true); relogio(); snd.pop(); fecha() } else { snd.undo(); mostra('codigo') }
+    const certo = digitos === CODIGO; digitos = ''; if (certo) { teste = true; Dino.testa?.(true); snd.pop(); mostra('testando') } else { snd.undo(); mostra('codigo') }
     return;
   }
   snd.tap();
   if (f === 'pronto') mostra('maquina');
+  else if (f === 'jogar') fecha();
+  else if (f === 'raro') { fecha(); Dino.mostraRaro() }
+  else if (f === 'sair') sai();
   else if (f === 'zera') { fichas = []; resta = 0; guarda(); mostra('adulto') }
   else if (f === 'codigo') { digitos = ''; mostra('codigo') }
   else fecha();

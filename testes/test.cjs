@@ -1,10 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),assert=require('assert');
 const D=process.env.DINO+'/docs/',T={html:'text/html',js:'text/javascript',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'};
 (async()=>{const b=await chromium.launch();
-// ícones
-{const p=await b.newPage({viewport:{width:512,height:512}});await p.setContent('<body style="margin:0;background:#ffc93c"></body>');
-await p.addScriptTag({content:fs.readFileSync(D+'../art.js','utf8')+';document.body.innerHTML=dinoSVG({shapes:REX},true).replace(/width="1600" height="1200" viewBox="[^"]*"/,`width="512" height="512" viewBox="470 30 940 940" style="display:block"`)'});
-const big=(await p.screenshot()).toString('base64');for(const s of [512,192,180]){await p.setViewportSize({width:s,height:s});await p.setContent(`<body style="margin:0"><img style="display:block;width:${s}px" src="data:image/png;base64,${big}">`);await p.screenshot({path:D+`icon-${s}.png`})}}
 const srv=http.createServer((q,r)=>{let f=q.url.split('?')[0].replace('/app/','')||'index.html';try{const d=fs.readFileSync(D+f);r.writeHead(200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(d)}catch{r.writeHead(404);r.end()}}).listen(8123);
 const c=await b.newContext({viewport:{width:1180,height:790},hasTouch:true}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()=='error'&&errs.push(m.text()));
 const shot=n=>p.screenshot({path:__dirname+'/'+n+'.png'});

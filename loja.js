@@ -1,6 +1,6 @@
 /* ---------- lojinha do Meu Dino: o que se vende, quanto custa e onde cada coisa fica no corpo de cada dinossauro ---------- */
-const XAROPE = st(pt('M70 14H122V46H70Z', '#fff') + pt('M76 46H116V62Q144 70 144 96V172Q144 188 128 188H64Q48 188 48 172V96Q48 70 76 62Z', '#c4683a') + pt('M48 98H144V156H48Z', '#fff') + `<path d="M96 108V146M77 127H115" stroke="#ff4b4b" stroke-width="15"/>` + pt('M158 116Q144 92 158 72Q172 60 184 74Q194 96 174 114L176 180Q168 190 162 180Z', '#c9c4d8') + pt(el(170, 90, 10, 14), '#ff5d9a'));
-const TERMOMETRO = st('<g transform="rotate(-62 100 100)">' + pt('M86 24Q86 8 100 8T114 24V128Q130 138 130 158A30 30 0 0 1 70 158Q70 138 86 128Z', '#fff') + pt(el(100, 158, 15), '#ff4b4b') + '<path d="M100 150V56" stroke="#ff4b4b" stroke-width="11"/></g>');
+const XAROPE = '<img alt="" draggable="false" src="img/loja-xarope.webp">';
+const TERMOMETRO = '<img alt="" draggable="false" src="img/loja-termometro.webp">';
 const LOJA = (() => {
   const L = { ABAS: { comida: 'COMIDAS', cabeca: 'CHAPÉUS', enfeite: 'ENFEITES', brinca: 'BRINQUEDOS', quintal: 'QUINTAL', cenario: 'PASSEIOS', remedio: 'REMÉDIO' }, ITENS: {} };
   const poe = (aba, l) => l.forEach(([id, nome, preco, o]) => L.ITENS[id] = { id, aba, nome, preco, fig: `<img alt="" draggable="false" src="img/loja-${id}.webp">`, ...o });

@@ -12,25 +12,15 @@ const TIPOS = {
   alossauro: { boca: [15, 32], olho: [20.7, 15], r: 3.6, come: ['carne'] },
 };
 const ELES = DINOS.filter(d => TIPOS[d.id]);
-const COMIDAS = {
-  carne: ['carne', st(pt('M128 128L162 160C156 178 178 192 184 176C200 168 186 148 170 152L138 118Z', '#fff6dc') + pt('M24 62C36 14 104 10 134 52C158 88 150 126 126 134C84 146 10 122 24 62Z', '#c4683a') + pt('M48 62C60 40 88 38 104 54', 'none'))],
-  peixe: ['peixe', PICS.peixe], folha: ['folhas', STICKERS.folha],
-  fruta: ['fruta', st(pt('M100 66C60 40 18 66 26 118C34 170 74 192 100 178C126 192 166 170 174 118C182 66 140 40 100 66Z', '#ff4b4b') + pt('M100 66Q98 40 112 22', 'none') + pt('M110 42Q136 12 160 30Q144 58 110 42Z', '#6cc24a'))],
-};
 const SETA = l => `<svg class="seta" viewBox="0 0 20 20"><path d="${l < 0 ? 'M15 3V17L4 10Z' : 'M5 3V17L16 10Z'}" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`; // desenhada: o iPad troca o caractere da setinha por um emoji azul
-const figura = n => `<img alt="" draggable="false" src="img/loja-${n}.webp">`, ESPONJA = figura('esponja'), CHUVEIRO = figura('chuveiro');
-const BOLA = st(pt(el(100, 100, 78), '#ff4b4b') + pt('M100 22C62 62 62 138 100 178C138 138 138 62 100 22Z', '#fff') + pt(el(100, 100, 17), '#ffd23f'));
-const ESTRELINHA = st(pt('M100 20L122 78L180 100L122 122L100 180L78 122L20 100L78 78Z', '#ffd23f'));
-const TENDA = st(pt('M34 90H166V178H34Z', '#fff') + pt('M92 116H146V178H92Z', '#9a5f35') + pt('M46 112H80V146H46Z', '#8fd0f2') + pt('M34 26H166L188 78Q188 102 166 102T144 80Q144 102 122 102T100 80Q100 102 78 102T56 80Q56 102 34 102T12 78Z', '#ff5a5a') + pt('M70 26H100V80Q100 102 78 102T56 80ZM132 26H166L188 78Q188 102 166 102T144 80Z', '#fff'));
-const CASINHA = st(pt('M20 104L100 26L180 104', 'none') + pt('M44 92V178H156V92L100 40Z', '#ffd23f') + pt('M82 178V124H118V178Z', '#9a5f35'));
-const LUA = st(pt('M128 24C70 34 40 92 64 140C88 188 150 190 178 150C130 158 92 110 128 24Z', '#ffd23f') + pt('M158 40l6 14 14 6-14 6-6 14-6-14-14-6 14-6z', '#fff'));
-const CORACAO = st(pt('M100 172C20 116 24 40 70 40Q92 40 100 64Q108 40 130 40C176 40 180 116 100 172Z', '#ff5d7d'));
+const figura = n => `<img alt="" draggable="false" src="img/loja-${n}.webp">`, ESPONJA = figura('esponja'), CHUVEIRO = figura('chuveiro'), BOLA = figura('bola'), LUA = figura('lua'), ESTRELINHA = figura('brilho'), TENDA = figura('lojinha'), CASINHA = figura('casa'), CORACAO = figura('coracao');
+const COMIDAS = { carne: ['carne', figura('carne')], peixe: ['peixe', figura('peixe')], folha: ['folhas', figura('folhas')], fruta: ['fruta', figura('maca')] };
 // cada cuidado: nome, figura, cor do medidor, em quantas horas o medidor esvazia, o que ele diz
 const CUIDA = {
   fome: ['COMIDA', COMIDAS.carne[1], '#ff8a2b', 9, 'está com fome!'], banho: ['BANHO', ESPONJA, '#4aaee8', 22, 'quer tomar banho!'],
   sono: ['DORMIR', LUA, '#8d5fd3', 16, 'está com sono!'], alegria: ['BRINCAR', BOLA, '#58b947', 11, 'quer brincar!'],
 };
-const QUER = .5, CRESCE = 24, NAMAO = 20; // abaixo disto ele pede; cuidados até ficar grande; segundos para dormir tudo
+const QUER = .5, CRESCE = 24, NAMAO = 40; // abaixo disto ele pede; cuidados até ficar grande; segundos para dormir tudo
 const Nome = () => m.nome[0] + m.nome.slice(1).toLowerCase(), anda = (n, q, ms, o = {}) => n.animate?.(q, { duration: ms, easing: 'ease-out', ...o });
 const TURMA = 3; let outros = [], retratos = {}; // até 3 dinos: m é o que está na tela, outros esperam descansando (dino.outros); cada um tem a sua pintura (obra) e a sua roupa (usa)
 let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null; try { outros = JSON.parse(ls.get('dino.outros')) || [] } catch { outros = [] } outros = outros.filter(o => TIPOS[o?.dino]) }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
