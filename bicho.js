@@ -37,7 +37,7 @@ let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('din
 const I = LOJA.ITENS, DOENTE = 2.5; // doces seguidos (menos o que o tempo já apagou) que dão dor de barriga
 let L = null; const leLoja = () => { L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L } }; leLoja(); // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
 const guardaL = () => Dino.infinito || ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
-let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
+let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, escovaEm = null, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
 const obraDe = o => o.obra || 'bicho', guardaOutros = () => Dino.infinito || ls.set('dino.outros', JSON.stringify(outros));
 const corpo = $('#b-corpo'), guarda = () => { salvo = performance.now(); if (m && !Dino.infinito) ls.set('dino.bicho', JSON.stringify(m)) };
 const passaTempo = () => { // também conta o tempo com o jogo fechado, mas nunca abaixo de zero
@@ -219,11 +219,12 @@ const esfrega = (px, py) => {
 };
 
 /* dentes: na pia do banheiro, é de graça */
-const dentes = () => { vez++; $('.balao')?.remove(); modo = 'dentes'; escovou = 0; $('.b-tray').innerHTML = `<button class="b-item" data-escova="1" aria-label="Escova de dentes">${figura('escova')}</button>`; bandeja(); snd.agua(); speak('Vamos escovar os dentes!') };
+const dentes = () => { vez++; $('.balao')?.remove(); modo = 'dentes'; escovou = 0; escovaEm = null; $('.b-tray').innerHTML = `<button class="b-item" data-escova="1" aria-label="Escova de dentes">${figura('escova')}</button>`; bandeja(); snd.agua(); speak('Vamos escovar os dentes!') };
 const escova = (px, py) => {
   if (modo !== 'dentes') return; const [bx, by] = ponto('boca'), [x, y] = local({ clientX: px, clientY: py }); if (Math.hypot(x - bx, y - by) > Math.max(70, $('#pet').offsetWidth * .2)) return;
-  if (++escovou % 5 === 0) { snd.bolha(); const b = document.createElement('div'), r = TIPOS[m.dino].boca; b.className = 'espuma'; b.style.cssText = `left:${r[0] + (escovou * 7 % 13) - 6}%;top:${r[1] + (escovou * 5 % 11) - 5}%;width:${5 + escovou % 4}%`; $('#pet .corpo').append(b) }
-  if (escovou < 60) return; solta(); document.querySelectorAll('.espuma').forEach(n => n.remove()); $('.b-tray').innerHTML = ''; for (let i = 0; i < 5; i++) setTimeout(() => { if ($('#quintal')) voa(ESTRELINHA, bx + (i - 2) * 26, by - 10) }, i * 90);
+  const anda1 = escovaEm ? Math.min(60, Math.hypot(x - escovaEm[0], y - escovaEm[1])) : 0, n = Math.floor(escovou / 40); escovaEm = [x, y]; escovou += anda1; // conta a distância escovada, não os sinais do dedo
+  if (Math.floor(escovou / 40) > n) { snd.bolha(); const b = document.createElement('div'), r = TIPOS[m.dino].boca; b.className = 'espuma'; b.style.cssText = `left:${r[0] + (n * 35 % 13) - 6}%;top:${r[1] + (n * 25 % 11) - 5}%;width:${5 + n % 4}%`; $('#pet .corpo').append(b) }
+  if (escovou < 480) return; solta(); document.querySelectorAll('.espuma').forEach(n => n.remove()); $('.b-tray').innerHTML = ''; for (let i = 0; i < 5; i++) setTimeout(() => { if ($('#quintal')) voa(ESTRELINHA, bx + (i - 2) * 26, by - 10) }, i * 90);
   m.alegria = Math.min(1, m.alegria + .05); guarda(); medidores(); snd.yay(); pose('pula', 560); speak('Dentes limpinhos!'); termina();
 };
 

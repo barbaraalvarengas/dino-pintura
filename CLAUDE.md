@@ -66,3 +66,6 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 - Teste: `loja:largura:altura:dino:parte` (a: comprar, vestir, comer, adoecer; b: brinquedos, quintal, cenário).
 - Barra de cuidados: modelo D (barra branca, figura solta e risquinho colorido), escolhido entre quatro.
 - Faltam chegar, para trocar os desenhos atuais: banheira vazia, comidas simples (coxa de carne, peixe, folhas, maçã, banana, suco) e figuras dos botões.
+
+## Menu inicial
+- Modelo B ("placas do parque"), escolhido entre quatro: `#inicio` com seis placas de madeira (`.placas`) sobre `cena-parque`, sem rolar; figuras medidas em `cqh`/`cqw`. A coleção fica na tela `ovos` (botão `#ovinhos`, com a contagem). Teste: `casa`.
