@@ -34,6 +34,7 @@ const fecha = () => { t.hidden = true; caixa.innerHTML = ''; document.body.class
 const ocupado = () => !$('#nasceu').hidden || $('.ladrao') || Dino.tracando(); // deixa terminar o que é só um instante
 const passa = () => {
   const agora = performance.now(), d = Math.min(2, (agora - antes) / 1000); antes = agora; // iPad dormindo ou fora do jogo não gasta o tempo
+  if (!teste && !document.hidden && !pondo && !mao && ls.get('dino.dia') !== hoje() && !ocupado()) return abriu(); // virou o dia com o jogo aberto
   if (teste || !resta || document.hidden || !t.hidden) return;
   manha = false; resta = Math.max(.01, resta - d); relogio(); if (agora - salvo > 5000) { salvo = agora; guarda() }
   if (resta <= .02) { if (ocupado()) return; resta = 0; guarda(); mostra('maquina'); speak('Acabou o tempo! Os ovinhos foram dormir.'); return }
@@ -91,9 +92,9 @@ caixa.addEventListener('click', e => {
   else if (f === 'codigo') { digitos = ''; mostra('codigo') }
   else fecha();
 });
-const abriu = () => { // sem tempo, ou na primeira vez do dia, o jogo abre na maquininha; o tempo que sobrou continua valendo
+const abriu = () => { // sem tempo, ou na primeira vez do dia, o jogo abre na maquininha. À meia-noite zera tudo: o tempo e as fichas não passam de um dia para o outro
   if (teste) return;
-  if (ls.get('dino.dia') !== hoje()) { ls.set('dino.dia', hoje()); manha = true; if (t.hidden || t.className === 'maquina') mostra('maquina') } else if (resta === 0 && t.hidden) mostra('maquina');
+  if (ls.get('dino.dia') !== hoje()) { ls.set('dino.dia', hoje()); manha = true; resta = 0; fichas = []; guarda(); mostra(t.className === 'adulto' && !t.hidden ? 'adulto' : 'maquina') } else if (resta === 0 && t.hidden) mostra('maquina');
 };
 relogio(); abriu();
 }
