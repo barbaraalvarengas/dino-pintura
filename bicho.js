@@ -79,14 +79,26 @@ const medalha = () => {
   const estrela = Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? .27 : .6, t = Math.PI * (i / 5 - .5); return `${f(X + R * q * Math.cos(t))} ${f(cy + R * q * Math.sin(t))}` }).join(' ');
   return `<div class="roupa p-pescoco" style="inset:0"><svg viewBox="0 0 ${f(100 * a)} 100" style="width:100%;height:100%;overflow:visible" fill="none" stroke-linejoin="round" stroke-linecap="round">${fita(ax, ay)}${fita(bx, by)}<g stroke="#111" stroke-width="${f(R * .19)}"><rect x="${f(X - R * .4)}" y="${f(topo - R * .22)}" width="${f(R * .8)}" height="${f(R * .5)}" rx="${f(R * .18)}" fill="#ffd400"/><circle cx="${f(X)}" cy="${f(cy)}" r="${f(R)}" fill="#ffe000"/><polygon points="${estrela}" fill="#fff27a" stroke-width="${f(R * .1)}"/></g></svg></div>`;
 };
+// óculos: o dino está de lado, então aparece uma lente, no olho, e a haste até atrás da cabeça
+const oculos = p => {
+  const a = foto.w / foto.h, T = TIPOS[m.dino], d = T.boca[0] > T.olho[0] ? 1 : -1, [x, y] = T.olho, R = T.r * a, f = n => n.toFixed(2), D = `M${f((x - d * T.r * 1.25) * a)} ${f(y)}L${f(LOJA.HASTE[m.dino] * a)} ${f(y - R * .15)}`;
+  return `<div class="roupa p-olho" style="inset:0"><svg viewBox="0 0 ${f(100 * a)} 100" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible" fill="none" stroke-linecap="round"><path d="${D}" stroke="#111" stroke-width="${f(R * .62)}"/><path d="${D}" stroke="${p.cor}" stroke-width="${f(R * .28)}"/></svg><div style="position:absolute;left:${x}%;top:${y}%;width:${T.r * 5.4}%;transform:translate(${d > 0 ? -25 : -75}%,-50%);clip-path:inset(0 ${d > 0 ? '53% 0 0' : '0 0 53%'})">${p.fig}</div></div>`;
+};
+// cachecol: enrolado no pescoço, nos mesmos pontos da fita da medalha
+const cachecol = () => {
+  const a = foto.w / foto.h, [ax, ay, bx, by, , , r] = LOJA.MEDALHA[m.dino], f = n => n.toFixed(2), p = [ax * a, ay], q = [bx * a, by], d = Math.hypot(p[0] - q[0], p[1] - q[1]), e = Math.max(r * a * 1.9, d * .32), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + d * .34 + e * .3], k = [(p[0] + 2 * c[0] + q[0]) / 4, (p[1] + 2 * c[1] + q[1]) / 4], s = p[0] < q[0] ? 1 : -1, n = [k[0] + s * e * .25, k[1]], fim = [n[0] + s * e * .3, n[1] + e * 1.75];
+  const faixa = (D, L) => [['#111', L * 1.2], ['#ffe000', L], ['#1e90ff', L]].map(([cor, l], i) => `<path d="${D}" stroke="${cor}" stroke-width="${f(l)}"${i === 2 ? ` stroke-dasharray="${f(L * .5)} ${f(L * .5)}" stroke-dashoffset="${f(L * .25)}"` : ''}/>`).join('');
+  const franja = [-.36, -.12, .12, .36].map(t => `<path d="M${f(fim[0] + t * e * .85)} ${f(fim[1])}v${f(e * .3)}" stroke="#111" stroke-width="${f(e * .3)}" stroke-linecap="round"/><path d="M${f(fim[0] + t * e * .85)} ${f(fim[1] - e * .1)}v${f(e * .4)}" stroke="#ffe000" stroke-width="${f(e * .15)}" stroke-linecap="round"/>`).join('');
+  return `<div class="roupa p-pescoco" style="inset:0"><svg viewBox="0 0 ${f(100 * a)} 100" style="width:100%;height:100%;overflow:visible" fill="none">${franja}${faixa(`M${f(n[0])} ${f(n[1])}L${f(fim[0])} ${f(fim[1])}`, e * .8)}<path d="M${f(p[0])} ${f(p[1])}Q${f(c[0])} ${f(c[1])} ${f(q[0])} ${f(q[1])}" stroke="#111" stroke-width="${f(e * 1.2)}" stroke-linecap="round"/><path d="M${f(p[0])} ${f(p[1])}Q${f(c[0])} ${f(c[1])} ${f(q[0])} ${f(q[1])}" stroke="#ffe000" stroke-width="${f(e)}" stroke-linecap="round"/><path d="M${f(p[0])} ${f(p[1])}Q${f(c[0])} ${f(c[1])} ${f(q[0])} ${f(q[1])}" stroke="#1e90ff" stroke-width="${f(e)}" stroke-dasharray="${f(e * .5)} ${f(e * .5)}" stroke-dashoffset="${f(e * .25)}"/></svg></div>`;
+};
 const veste = u => ['pescoco', 'olho', 'cabeca'].map(k => {
   const p = I[u[k]]; if (!p) return ''; let x, y, w, g = 0, ax = .5, ay = .5, e = p.escala || 1;
-  if (p.id === 'medalha') return medalha();
-  if (p.id === 'astronauta') { [x, y, w] = LOJA.CAPACETE[m.dino]; ay = .51; e = 1 } else if (k === 'cabeca') { [x, y, w, g] = LOJA.TOPO[m.dino]; ay = .86 }
-  else if (k === 'pescoco') { [x, y, w, g] = LOJA.PESCOCO[m.dino]; ay = p.meio } else { const T = TIPOS[m.dino]; [x, y] = T.olho; w = T.r * 5.4; ax = T.boca[0] > T.olho[0] ? .25 : .75 }
+  if (p.id === 'medalha') return medalha(); if (p.id === 'cachecol') return cachecol(); if (k === 'olho') return oculos(p);
+  if (p.id === 'astronauta') { [x, y, w] = LOJA.CAPACETE[m.dino]; ay = .51; e = 1 } else if (k === 'cabeca') { [x, y, w, g] = LOJA.TOPO[m.dino]; ay = p.base || .82 }
+  else { [x, y, w, g] = LOJA.PESCOCO[m.dino]; ay = p.meio }
   return `<div class="roupa p-${k}" style="left:${x}%;top:${y}%;width:${w * e}%;transform-origin:${ax * 100}% ${ay * 100}%;transform:translate(${-ax * 100}%,${-ay * 100}%) rotate(${g}deg)">${p.fig}</div>`;
 }).join('');
-const sobra = u => { const p = I[u.cabeca], a = foto.w / foto.h; if (!p) return 0; const [x, y, w] = p.id === 'astronauta' ? LOJA.CAPACETE[m.dino] : LOJA.TOPO[m.dino]; return Math.max(0, w / 100 * (p.id === 'astronauta' ? 1 : p.escala || 1) * a * p.r * (p.id === 'astronauta' ? .51 : .86) - y / 100) }; // quanto o chapéu passa do alto do desenho
+const sobra = u => { const p = I[u.cabeca], a = foto.w / foto.h; if (!p) return 0; const [x, y, w] = p.id === 'astronauta' ? LOJA.CAPACETE[m.dino] : LOJA.TOPO[m.dino]; return Math.max(0, w / 100 * (p.id === 'astronauta' ? 1 : p.escala || 1) * a * p.r * (p.id === 'astronauta' ? .51 : p.base || .82) - y / 100) }; // quanto o chapéu passa do alto do desenho
 const cofre = () => { $('#b-moedas').innerHTML = `${Dino.MOEDA}<b>${Dino.infinito ? '∞' : Dino.moedas()}</b>`; $('#b-moedas').hidden = false };
 const semMoeda = () => { $('.b-tray').innerHTML = `<button class="b-ok" data-ir="1">${Dino.MOEDA} GANHAR MOEDINHAS</button>`; speak('Acabaram as moedinhas! Vamos jogar para ganhar mais?') };
 const medidores = () => { for (const k in CUIDA) $(`#cuidados [data-c=${k}] i`)?.style.setProperty('--v', m[k].toFixed(3)) };

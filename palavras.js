@@ -1,6 +1,6 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, speak, palm, go } = Dino;
-const STEPS = 3, UP = 8, COLLECT = DINOS.length * 4; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
+const STEPS = 7, UP = 8, COLLECT = DINOS.length * 4; // acertos por ovo, acertos de primeira para subir de nível, tamanho da coleção
 const num = (k, d) => { const n = parseInt(ls.get(k), 10); return Number.isFinite(n) ? n : d };
 let nivel = Math.min(3, Math.max(1, num('dino.nivel', 1))), sobe = num('dino.sobe', 0), racha = num('dino.racha', 0) % STEPS;
 let modo = 'ler', atual, recentes = [], erros = 0, livre = false, vez = 0;
@@ -60,7 +60,7 @@ const ganha = n => { // Dino.infinito: teste do adulto, não mexe no que é da c
 const gasta = n => { if (Dino.infinito) return true; if (moedas < n) return false; moedas -= n; ls.set('dino.moedas', moedas); return true };
 
 /* ---------- ovo que vai rachando ---------- */
-const RACHAS = ['M36 84L50 74L66 96L88 72L109 98L131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160M109 98L122 122L106 142L120 166M88 72L96 50L84 32'];
+const RACHAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84', 'M131 76L149 96L162 86', 'M66 96L58 122L78 138L70 160', 'M109 98L122 122L106 142L120 166', 'M88 72L96 50L84 32M149 96L142 118L154 134']; // uma por acerto; no sétimo ele choca
 const rachado = n => PICS.ovo.replace('</svg>', RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="14" stroke-linecap="butt"/>`).join('') + RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="6"/>`).join('') + '</svg>');
 const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = rachado(racha) };
 

@@ -30,6 +30,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 - iPad não vibra.
 - Quebra-cabeça: o fundo NÃO mostra o desenho nem o formato das peças (já foi testado: ele só procurava o encaixe). Só quadradinhos retos, iguais.
 - Memória: começa sempre com 2 pares ao entrar e sobe ou desce conforme os erros; nas mesas pequenas a voz explica.
+- Ovo de Palavrinhas e Continhas: choca a cada 7 acertos (`STEPS`), pedido dos pais; uma rachadura por acerto. Memória e Quebra-cabeça dão um ovo por partida.
 - Ladrão de ovos (`rouba`, em `palavras.js`): só para quem chuta rápido (3 erros com menos de 1,8 s cada). Tira só as rachaduras do ovo, nunca a coleção. Quando houver o desenho do Oviraptor, ele é o ladrão ideal: acrescentar em `LADROES`.
 
 ## Testes
@@ -58,6 +59,7 @@ Corrida: dois dinossauros diferentes correndo lado a lado em uma pista, um Veloc
 - A casa tem cômodos no estilo do Pou (`LOJA.COMODOS`, imagens `cena-*.webp`): cozinha, banheiro, sala (principal), quarto e quintal (a selva, só lá aparecem os móveis comprados). Cada cuidado leva ao seu cômodo; `toque` são as partes do desenho que respondem ao dedo (o guarda-roupa abre só o que já é dele). Fora de casa são **passeios**, com o botão CASA. Cenário novo: salve a imagem 4:3 em `docs/img/cena-<nome>.webp` e acrescente em `poe('cenario', ...)`. Prontos: praia 20, parque, neve e cachoeira 25, vulcão 30. Sugeridos, ainda sem imagem: fundo do mar 30, espaço 40.
 - Com o código de teste da maquininha, `Dino.infinito`: moedinhas infinitas e nada do Meu Dino é guardado (ao tocar no relógio ou fechar, volta o que era da criança).
 - Banho: esponja, sabonete ou xampu; chuveiro; toalha. Tocar na pia do banheiro: escovar os dentes.
+- Os dinos estão de lado: óculos (`oculos()`, haste em `LOJA.HASTE`) mostram uma lente só; o cachecol (`cachecol()`) é desenhado enrolado, nos pontos da medalha; `base` do chapéu é a altura dele que encosta na cabeça.
 - A medalha é desenhada sob medida (`medalha()` em `bicho.js`, pontos em `LOJA.MEDALHA`): a fita dá a volta no pescoço de cada dino. Dino novo precisa de uma linha lá.
 - Até 3 dinos: `m` (`dino.bicho`) é o da tela; os outros ficam em `dino.outros`, cada um com a sua `obra` (pintura: bicho, bicho2, bicho3) e `usa` (roupa). Quem espera não passa fome. Moedinhas, compras e casa são de todos. No teste do adulto não se cria dino.
 - Nada de setinhas ◀ ▶ em texto: o iPad troca por emoji azul; usar `SETA(-1)`, `SETA(1)`.
