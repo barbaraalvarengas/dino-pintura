@@ -8,9 +8,11 @@ PALAVRAS = '''cat frog duck bear fish pig cow mouse lion bee rabbit snake turtle
 red blue green yellow orange pink purple black white brown
 one two three four five six seven eight nine ten
 apple banana cake milk egg bread cheese carrot strawberry grapes watermelon corn pear pineapple popcorn ice_cream lollipop coconut
-ball car house book bed star sun moon key flower tree hat sock boat train bus door chair table box balloon kite robot clock airplane crown'''.split()
+ball car house book bed star sun moon key flower tree hat sock boat train bus door chair table box balloon kite robot clock airplane crown
+dinosaur snail crocodile ladybug seal cup pencil window gift bell candle fork plate sofa scissors hammer ladder map suitcase castle cloud fire leaf rock ice bone volcano island mushroom planet nest
+rocket motorcycle wheel spaceship hand foot eye mouth tooth heart shirt boot glove ring sunglasses'''.split()
 FRASES = ['Very good!', 'Good job!', 'Great!', 'Well done!']
-IGUAIS = {'bear': 'bare', 'pear': 'pair pare', 'two': 'to too 2', 'four': 'for 4', 'eight': 'ate 8', 'one': 'won 1', 'sun': 'son', 'blue': 'blew', 'red': 'read', 'bee': 'be b', 'whale': 'wail', 'flower': 'flour', 'three': '3', 'five': '5', 'six': '6', 'seven': '7', 'nine': '9', 'ten': '10', 'bread': 'bred', 'key': 'ki', 'icecream': 'icecream', 'airplane': 'airplane'}
+IGUAIS = {'bear': 'bare', 'pear': 'pair pare', 'two': 'to too 2', 'four': 'for 4', 'eight': 'ate 8', 'one': 'won 1', 'sun': 'son', 'blue': 'blew', 'red': 'read', 'bee': 'be b', 'whale': 'wail', 'flower': 'flour', 'three': '3', 'five': '5', 'six': '6', 'seven': '7', 'nine': '9', 'ten': '10', 'bread': 'bred', 'key': 'ki', 'icecream': 'icecream', 'airplane': 'airplane', 'eye': 'i aye', 'ring': 'wring', 'leaf': 'leif', 'seal': 'ceil'}
 VOZES = [1, 3, 0, 4]; # Bella, Sarah, ...
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(kokoro=so.OfflineTtsKokoroModelConfig(model=K + 'model.onnx', voices=K + 'voices.bin', tokens=K + 'tokens.txt', data_dir=K + 'espeak-ng-data'), num_threads=3)))
 asr = so.OfflineRecognizer.from_whisper(encoder=W + 'encoder.int8.onnx', decoder=W + 'decoder.int8.onnx', tokens=W + 'tokens.txt', language='en', num_threads=3)

@@ -2,11 +2,14 @@
 {
 const $ = s => document.querySelector(s), { ls, snd, abre, mix } = Dino;
 const TEMAS = { // palavra em inglês : figura
-  animais: 'cat:gato frog:sapo duck:pato bear:urso fish:peixe pig:porco cow:vaca mouse:rato lion:leao bee:abelha rabbit:coelho snake:cobra turtle:tartaruga sheep:ovelha zebra:zebra panda:panda elephant:elefante giraffe:girafa butterfly:borboleta penguin:pinguim whale:baleia octopus:polvo',
+  animais: 'cat:gato frog:sapo duck:pato bear:urso fish:peixe pig:porco cow:vaca mouse:rato lion:leao bee:abelha rabbit:coelho snake:cobra turtle:tartaruga sheep:ovelha zebra:zebra panda:panda elephant:elefante giraffe:girafa butterfly:borboleta penguin:pinguim whale:baleia octopus:polvo dinosaur:dino snail:caracol crocodile:jacare ladybug:joaninha seal:foca',
   cores: 'red blue green yellow orange pink purple black white brown',
   numeros: 'one two three four five six seven eight nine ten',
   comidas: 'apple:maca banana:banana cake:bolo milk:leite egg:ovo bread:pao cheese:queijo carrot:cenoura strawberry:morango grapes:uva watermelon:melancia corn:milho pear:pera pineapple:abacaxi popcorn:pipoca ice_cream:sorvete lollipop:pirulito coconut:coco',
-  coisas: 'ball:bola car:carro house:casa book:livro bed:cama star:estrela sun:sol moon:lua key:chave flower:flor tree:arvore hat:chapeu sock:meia boat:barco train:trem bus:onibus door:porta chair:cadeira table:mesa box:caixa balloon:balao kite:pipa robot:robo clock:relogio airplane:aviao crown:coroa',
+  casa: 'ball:bola house:casa book:livro bed:cama key:chave door:porta chair:cadeira table:mesa box:caixa cup:copo clock:relogio pencil:lapis window:janela robot:robo kite:pipa balloon:balao gift:presente bell:sino candle:vela fork:garfo plate:prato sofa:sofa scissors:tesoura hammer:martelo ladder:escada map:mapa suitcase:mala castle:castelo',
+  natureza: 'sun:sol moon:lua star:estrela flower:flor tree:arvore cloud:nuvem fire:fogo leaf:folha rock:pedra ice:gelo bone:osso volcano:vulcao island:ilha mushroom:cogumelo planet:planeta nest:ninho',
+  transporte: 'car:carro bus:onibus boat:barco train:trem airplane:aviao rocket:foguete motorcycle:moto wheel:roda spaceship:nave',
+  corpo: 'hand:mao foot:pe eye:olho mouth:boca tooth:dente heart:coracao hat:chapeu sock:meia shirt:blusa boot:bota glove:luva crown:coroa ring:anel sunglasses:oculos',
 };
 const CORES = ['#ee2f2a', '#2f7fe0', '#3faa3c', '#ffd51f', '#ff8a1a', '#ff86c0', '#8d4fd0', '#1d1b22', '#ffffff', '#8a5530']; // na ordem de TEMAS.cores
 const tinta = c => `<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path fill="${c}" d="M22 62C14 34 44 22 62 32C74 8 112 8 122 28C146 12 182 28 176 56C192 66 190 92 176 98V132Q176 145 164 145T152 132V116Q152 106 143 106T134 116V172Q134 187 120 187T106 172V122Q106 112 97 112T88 122V142Q88 154 77 154T66 142V114Q66 105 57 105T48 112V118Q47 128 37 127T27 116V98C8 92 8 70 22 62Z"/><path d="M44 62Q48 46 64 46" fill="none" stroke="#fff" stroke-width="9" opacity="${c === '#ffffff' ? 0 : .75}"/></svg>`; // tinta derramando
@@ -36,8 +39,8 @@ $('#devagar-en').addEventListener('click', () => { if (atual) diz(atual.en + '~'
 $('#figs-en').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !livre || b.classList.contains('nao')) return;
   if (b.dataset.w !== atual.en) {
-    b.classList.add('nao'); snd.undo(); para(); if (!erros++) volta.push({ w: atual, tema, falta: 3 }); // aqui não há castigo: ele ainda está aprendendo
-    depois(() => diz(atual.en + '~'), 350); if (erros === 2) $(`#figs-en [data-w="${atual.en}"]`).classList.add('mexe'); return;
+    b.classList.add('nao'); b.insertAdjacentHTML('beforeend', `<em>${b.dataset.w.toUpperCase()}</em>`); snd.undo(); para(); if (!erros++) volta.push({ w: atual, tema, falta: 3 }); // aqui não há castigo: ele ainda está aprendendo
+    depois(() => diz(b.dataset.w, 450, atual.en + '~'), 350); if (erros === 2) $(`#figs-en [data-w="${atual.en}"]`).classList.add('mexe'); return;
   }
   livre = false; para(); b.classList.remove('mexe'); b.classList.add('sim'); if (!erros) { certas++; if (!Dino.infinito) ls.set('dino.en', certas) }
   const choca = Dino.quebra(); snd.yay(); $('#palavra-en').hidden = false; // a palavra escrita só aparece depois de acertar

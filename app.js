@@ -83,7 +83,8 @@ const voz = async nomes => {
     speechSynthesis?.cancel(); ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
     if (navigator.audioSession) navigator.audioSession.type = 'playback'; // a voz sai mesmo com o iPad no silencioso
     const g = await carregaVoz();
-    for (const n of nomes) {
+    for (const n of nomes) { // número: pausa em ms
+      if (n > 0) { await new Promise(ok => setTimeout(ok, n)); if (eu !== filaVoz) return; continue }
       if (!g[n]) continue; const som = prontas[n] ||= await ac.decodeAudioData(Uint8Array.from(atob(g[n]), c => c.charCodeAt(0)).buffer); if (eu !== filaVoz || mute) return;
       await new Promise(ok => { const s = ac.createBufferSource(); s.buffer = som; s.connect(ac.destination); s.onended = ok; s.start(); tocando = s; (window.__voz ||= []).push(n); if (window.__voz.length > 40) window.__voz.shift() }); if (eu !== filaVoz) return;
       await new Promise(ok => setTimeout(ok, 220)); if (eu !== filaVoz) return;

@@ -108,6 +108,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 [data-go=contas] span,[data-conta=mais] span{background:#c9f2b4}[data-conta=menos] span{background:#ffd9c9}[data-conta=vezes] span{background:#ffe9a8}[data-conta=tudo] span{background:#dccff7}
 .soma{display:flex;align-items:center;justify-content:center;gap:4%;width:100%;height:100%;font-size:min(6vw,64px);line-height:1}.soma svg{flex:0 1 38%;height:auto;max-height:80%}
 #escuta{flex-direction:column;background:#cfe6ff}#escuta header{flex:none}#alto-en{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,30px)}#fala-en,#devagar-en{display:grid;place-items:center;flex:none;width:clamp(110px,22vh,190px);aspect-ratio:1;background:#fff;border:6px solid var(--ink);border-radius:50%;box-shadow:0 8px 0 var(--ink);padding:0}#fala-en svg{width:62%;height:62%;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#devagar-en{width:clamp(76px,13vh,112px)}#devagar-en svg{width:70%;height:70%}#fala-en:active,#devagar-en:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ink)}#alto-en .palavra{font-size:min(15vh,calc(44vw/var(--n)),120px);white-space:nowrap}#alto-en .palavra[hidden]{display:none}#figs-en{flex:1.35;min-height:0;align-items:center}#figs-en button{display:grid;place-items:center}#figs-en button>*{max-width:100%;max-height:100%;width:100%;height:100%;min-height:0;object-fit:contain}.mexe{animation:treme .5s .5s 3}
+#figs-en button{position:relative}#figs-en .nao{opacity:1;background:#e3e9f2;border-color:#8b8796;box-shadow:0 8px 0 #8b8796}#figs-en .nao>:first-child{opacity:.45}#figs-en em{position:absolute;left:50%;bottom:5%;width:auto;height:auto;transform:translateX(-50%);font-style:normal;font-size:clamp(17px,2.5vw,30px);line-height:1.3;white-space:nowrap;background:#fff;border:4px solid var(--ink);border-radius:12px;padding:.1em .45em 0}
 .numero{color:#ffc93c;display:grid;place-items:center;font-size:min(21vh,17vw,170px);line-height:1;padding-top:.12em;box-sizing:border-box;-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill}
 @media(orientation:portrait){#alto-en{flex-wrap:wrap;align-content:center}}
 .moedona{position:absolute;left:50%;top:40%;width:min(44vh,60vw);aspect-ratio:1;margin:calc(min(44vh,60vw)/-2) 0 0 calc(min(44vh,60vw)/-2)}.moedona>*{position:absolute;inset:0;width:100%;height:100%}.moedona>i{inset:46%;width:22px;height:22px;background:#ffc93c;border:4px solid var(--ink);border-radius:5px}.racha{opacity:0}.rachou .racha{opacity:1}.pegou .racha{display:none}
@@ -692,7 +693,8 @@ const voz = async nomes => {
     speechSynthesis?.cancel(); ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
     if (navigator.audioSession) navigator.audioSession.type = 'playback'; // a voz sai mesmo com o iPad no silencioso
     const g = await carregaVoz();
-    for (const n of nomes) {
+    for (const n of nomes) { // número: pausa em ms
+      if (n > 0) { await new Promise(ok => setTimeout(ok, n)); if (eu !== filaVoz) return; continue }
       if (!g[n]) continue; const som = prontas[n] ||= await ac.decodeAudioData(Uint8Array.from(atob(g[n]), c => c.charCodeAt(0)).buffer); if (eu !== filaVoz || mute) return;
       await new Promise(ok => { const s = ac.createBufferSource(); s.buffer = som; s.connect(ac.destination); s.onended = ok; s.start(); tocando = s; (window.__voz ||= []).push(n); if (window.__voz.length > 40) window.__voz.shift() }); if (eu !== filaVoz) return;
       await new Promise(ok => setTimeout(ok, 220)); if (eu !== filaVoz) return;
@@ -1617,11 +1619,14 @@ Dino.start = async () => {
 {
 const $ = s => document.querySelector(s), { ls, snd, abre, mix } = Dino;
 const TEMAS = { // palavra em inglês : figura
-  animais: 'cat:gato frog:sapo duck:pato bear:urso fish:peixe pig:porco cow:vaca mouse:rato lion:leao bee:abelha rabbit:coelho snake:cobra turtle:tartaruga sheep:ovelha zebra:zebra panda:panda elephant:elefante giraffe:girafa butterfly:borboleta penguin:pinguim whale:baleia octopus:polvo',
+  animais: 'cat:gato frog:sapo duck:pato bear:urso fish:peixe pig:porco cow:vaca mouse:rato lion:leao bee:abelha rabbit:coelho snake:cobra turtle:tartaruga sheep:ovelha zebra:zebra panda:panda elephant:elefante giraffe:girafa butterfly:borboleta penguin:pinguim whale:baleia octopus:polvo dinosaur:dino snail:caracol crocodile:jacare ladybug:joaninha seal:foca',
   cores: 'red blue green yellow orange pink purple black white brown',
   numeros: 'one two three four five six seven eight nine ten',
   comidas: 'apple:maca banana:banana cake:bolo milk:leite egg:ovo bread:pao cheese:queijo carrot:cenoura strawberry:morango grapes:uva watermelon:melancia corn:milho pear:pera pineapple:abacaxi popcorn:pipoca ice_cream:sorvete lollipop:pirulito coconut:coco',
-  coisas: 'ball:bola car:carro house:casa book:livro bed:cama star:estrela sun:sol moon:lua key:chave flower:flor tree:arvore hat:chapeu sock:meia boat:barco train:trem bus:onibus door:porta chair:cadeira table:mesa box:caixa balloon:balao kite:pipa robot:robo clock:relogio airplane:aviao crown:coroa',
+  casa: 'ball:bola house:casa book:livro bed:cama key:chave door:porta chair:cadeira table:mesa box:caixa cup:copo clock:relogio pencil:lapis window:janela robot:robo kite:pipa balloon:balao gift:presente bell:sino candle:vela fork:garfo plate:prato sofa:sofa scissors:tesoura hammer:martelo ladder:escada map:mapa suitcase:mala castle:castelo',
+  natureza: 'sun:sol moon:lua star:estrela flower:flor tree:arvore cloud:nuvem fire:fogo leaf:folha rock:pedra ice:gelo bone:osso volcano:vulcao island:ilha mushroom:cogumelo planet:planeta nest:ninho',
+  transporte: 'car:carro bus:onibus boat:barco train:trem airplane:aviao rocket:foguete motorcycle:moto wheel:roda spaceship:nave',
+  corpo: 'hand:mao foot:pe eye:olho mouth:boca tooth:dente heart:coracao hat:chapeu sock:meia shirt:blusa boot:bota glove:luva crown:coroa ring:anel sunglasses:oculos',
 };
 const CORES = ['#ee2f2a', '#2f7fe0', '#3faa3c', '#ffd51f', '#ff8a1a', '#ff86c0', '#8d4fd0', '#1d1b22', '#ffffff', '#8a5530']; // na ordem de TEMAS.cores
 const tinta = c => `<svg viewBox="0 0 200 200" stroke="#2b2230" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path fill="${c}" d="M22 62C14 34 44 22 62 32C74 8 112 8 122 28C146 12 182 28 176 56C192 66 190 92 176 98V132Q176 145 164 145T152 132V116Q152 106 143 106T134 116V172Q134 187 120 187T106 172V122Q106 112 97 112T88 122V142Q88 154 77 154T66 142V114Q66 105 57 105T48 112V118Q47 128 37 127T27 116V98C8 92 8 70 22 62Z"/><path d="M44 62Q48 46 64 46" fill="none" stroke="#fff" stroke-width="9" opacity="${c === '#ffffff' ? 0 : .75}"/></svg>`; // tinta derramando
@@ -1651,8 +1656,8 @@ $('#devagar-en').addEventListener('click', () => { if (atual) diz(atual.en + '~'
 $('#figs-en').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !livre || b.classList.contains('nao')) return;
   if (b.dataset.w !== atual.en) {
-    b.classList.add('nao'); snd.undo(); para(); if (!erros++) volta.push({ w: atual, tema, falta: 3 }); // aqui não há castigo: ele ainda está aprendendo
-    depois(() => diz(atual.en + '~'), 350); if (erros === 2) $(`#figs-en [data-w="${atual.en}"]`).classList.add('mexe'); return;
+    b.classList.add('nao'); b.insertAdjacentHTML('beforeend', `<em>${b.dataset.w.toUpperCase()}</em>`); snd.undo(); para(); if (!erros++) volta.push({ w: atual, tema, falta: 3 }); // aqui não há castigo: ele ainda está aprendendo
+    depois(() => diz(b.dataset.w, 450, atual.en + '~'), 350); if (erros === 2) $(`#figs-en [data-w="${atual.en}"]`).classList.add('mexe'); return;
   }
   livre = false; para(); b.classList.remove('mexe'); b.classList.add('sim'); if (!erros) { certas++; if (!Dino.infinito) ls.set('dino.en', certas) }
   const choca = Dino.quebra(); snd.yay(); $('#palavra-en').hidden = false; // a palavra escrita só aparece depois de acertar
