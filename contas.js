@@ -62,7 +62,7 @@ const ajuda = () => { // depois de dois erros, conta junto com ele
 };
 $('#respostas').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !livre || b.classList.contains('nao')) return;
-  if (+b.dataset.r !== q.r) { b.classList.add('nao'); erros++; snd.undo(); if (Dino.chutou()) { livre = false; para(); Dino.rouba(nova); return } if (erros === 2) ajuda(); return }
+  if (+b.dataset.r !== q.r) { b.classList.add('nao'); erros++; snd.undo(); if (Dino.chutou()) { livre = false; para(); Dino.castiga(nova); return } if (erros === 2) ajuda(); return }
   if (!erros) Dino.pensou(); livre = false; para(); b.classList.add('sim'); const i = $('#formula i'); i.textContent = q.r; i.classList.add('sim');
   if (!erros && nv < ATE.length - 1 && ++certos >= SOBE) { nv++; certos = 0; ls.set('dino.conta.nivel', nv) } ls.set('dino.conta.ok', certos);
   const choca = Dino.quebra(); snd.yay(); depois(() => speak(`${q.a} ${OPS[q.op][1]} ${q.b} é igual a ${q.r}`), 350);

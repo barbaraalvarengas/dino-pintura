@@ -74,7 +74,25 @@ const snd = {
   sobe: p => { tone(420 + p * 700, 470 + p * 760, .055, 'square'); tone(1500, 900, .02, 'triangle', .035) }, // um minuto a mais (p de 0 a 1)
   premio: () => { [784, 988, 1175, 1568, 1175, 1568, 1976].forEach((f, i) => tone(f, f, .16, 'triangle', i * .085)); for (let i = 0; i < 9; i++) tone(2200 + (i % 3) * 380, 2100 + (i % 3) * 380, .1, 'triangle', .62 + i * .06) }, // sininhos e moedinhas
   toc: n => { tone(210 + n * 45, 80, .1, 'square'); tone(900 + n * 120, 300, .05, 'triangle', .01) }, crac: () => { for (let i = 0; i < 5; i++) tone(500 + Math.random() * 900, 120, .06, 'square', i * .035) }, pop: () => tone(320, 760, .13), tap: () => tone(520, 620, .07), boing: () => tone(200, 540, .22, 'triangle'), undo: () => tone(600, 260, .15), yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .2, 'triangle', i * .1)) };
+/* voz gravada (inglês): toca uma lista de gravações, uma depois da outra */
+let gravadas = null, tocando = null, filaVoz = 0; const prontas = {};
+const carregaVoz = () => gravadas ||= fetch('img/ingles.json').then(r => r.json()).catch(() => { gravadas = null; return {} });
+const voz = async nomes => {
+  const eu = ++filaVoz; try { tocando?.stop() } catch {} tocando = null; if (mute || !nomes.length) return;
+  try {
+    speechSynthesis?.cancel(); ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // a voz sai mesmo com o iPad no silencioso
+    const g = await carregaVoz();
+    for (const n of nomes) {
+      if (!g[n]) continue; const som = prontas[n] ||= await ac.decodeAudioData(Uint8Array.from(atob(g[n]), c => c.charCodeAt(0)).buffer); if (eu !== filaVoz || mute) return;
+      await new Promise(ok => { const s = ac.createBufferSource(); s.buffer = som; s.connect(ac.destination); s.onended = ok; s.start(); tocando = s; (window.__voz ||= []).push(n); if (window.__voz.length > 40) window.__voz.shift() }); if (eu !== filaVoz) return;
+      await new Promise(ok => setTimeout(ok, 220)); if (eu !== filaVoz) return;
+    }
+  } catch {}
+};
+voz.carrega = carregaVoz;
 const speak = t => {
+  voz([]);
   if (mute || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = .85;
@@ -83,7 +101,7 @@ const speak = t => {
   } catch {}
 };
 
-Object.assign(Dino, { ls, snd, speak, palm: e => palm(e), tracando: () => !!stroke });
+Object.assign(Dino, { ls, snd, speak, voz, palm: e => palm(e), tracando: () => !!stroke });
 
 /* ---------- estado ---------- */
 let cur = null, tool = 'balde', color = COLORS[3], size = SIZES[1], stickers = [], sel = -1, undo = [], wall = null, dirty = false, timer, chain = Promise.resolve();
@@ -386,7 +404,7 @@ foto.addEventListener('click', () => compose(W, H).toBlob(async b => {
 
 /* ---------- som, tamanho, gestos ---------- */
 const sons = document.querySelectorAll('.som'), drawMute = () => { sons.forEach(b => b.setAttribute('aria-pressed', !mute)); document.body.classList.toggle('mudo', mute) }; // o mesmo botão em todas as telas
-sons.forEach(b => b.addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) try { speechSynthesis.cancel() } catch {} drawMute(); snd.tap() })); drawMute();
+sons.forEach(b => b.addEventListener('click', () => { mute = !mute; ls.set('dino.mudo', mute ? '1' : '0'); if (mute) { voz([]); try { speechSynthesis.cancel() } catch {} } drawMute(); snd.tap() })); drawMute();
 const fit = () => { const m = $('#mesa'), w = m.clientWidth - 12, h = m.clientHeight - 12, k = Math.min(w / W, h / H); paper.style.width = Math.floor(W * k) + 'px'; paper.style.height = Math.floor(H * k) + 'px' };
 const ro = new ResizeObserver(fit); ro.observe($('#mesa'));
 // nos botões não: a Apple Pencil treme um pouquinho a cada toque, e segurar esse movimento cancelava o clique

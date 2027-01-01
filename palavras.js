@@ -57,7 +57,7 @@ const cabeColecao = () => {
 };
 new ResizeObserver(cabeColecao).observe($('#colecao')); window.addEventListener('resize', cabeColecao);
 const abre = v => { vez++; tiraLadrao(); chutes = 0; if (v === 'palavras') menu(); if (v === 'inicio' || v === 'ovos') colecao(); Dino.aoAbrir?.(v); ls.set('dino.tela', v === 'inicio' || v === 'ovos' || v === 'quadros' ? null : v); go(v) };
-$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); b.dataset.go === 'memoria' ? Dino.memoria() : abre(b.dataset.go) });
+$('#jogos').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; snd.tap(); speak(b.querySelector(':scope>b').textContent.toLowerCase()); b.dataset.go === 'memoria' ? Dino.memoria() : b.dataset.go === 'ingles' ? Dino.ingles() : abre(b.dataset.go) });
 $('#ovinhos i').innerHTML = PICS.ovo; $('#ovinhos').addEventListener('click', () => { snd.tap(); speak('meus ovos'); abre('ovos') });
 document.querySelectorAll('.volta').forEach(b => b.addEventListener('click', () => { snd.tap(); abre('inicio') }));
 $('#niveis').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nivel = +b.dataset.n; sobe = 0; ls.set('dino.nivel', nivel); ls.set('dino.sobe', 0); snd.tap(); menu() });
@@ -81,13 +81,28 @@ const RACHAS = ['M88 72L109 98L131 76', 'M88 72L66 96L50 74L36 84', 'M131 76L149
 const rachado = n => PICS.ovo.replace('</svg>', RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke="#fdeec0" stroke-width="14" stroke-linecap="butt"/>`).join('') + RACHAS.slice(0, n).map(d => `<path d="${d}" fill="none" stroke-width="6"/>`).join('') + '</svg>');
 const ovo = () => { for (const o of document.querySelectorAll('.ovo-topo')) o.innerHTML = rachado(racha) };
 
-/* ---------- ladrão de ovos: só para quem fica chutando rápido, nunca para quem erra pensando ---------- */
-const RAPIDO = 1800, CHUTES = 3; // erro em menos tempo que isto (ms) desde a pergunta ou o erro anterior é chute; quantos chutes chamam o ladrão
+/* ---------- quem fica só chutando rápido quebra uma moedinha e, se continuar, chama o ladrão de ovos. Nunca quem erra pensando ---------- */
+const RAPIDO = 1800, CHUTES = 2, AVISOS = 2; // erro em menos tempo que isto (ms) desde a pergunta ou o erro anterior é chute; quantos chutes quebram uma moedinha; quantas moedinhas antes do ladrão
 const LADROES = [['raptor', 13, 28, 1], ['alossauro', 13, 32, 1], ['rex', 80, 37, -1]]; // quem, onde fica a boca (%), de que lado entra (1 = direita)
-let chutes = 0, marco = 0;
+let chutes = 0, marco = 0, avisos = 0;
 const comecou = () => { marco = performance.now() }; // a pergunta apareceu
-const chutou = () => { const t = performance.now(), rapido = t - marco < RAPIDO; marco = t; if (rapido) chutes++; return chutes >= CHUTES };
-const pensou = () => { if (performance.now() - marco >= RAPIDO) chutes = 0 }; // acertou de primeira e com calma: esquece os chutes
+const chutou = (limite = CHUTES) => { const t = performance.now(), rapido = t - marco < RAPIDO; marco = t; if (rapido) chutes++; return chutes >= limite };
+const pensou = () => { if (performance.now() - marco >= RAPIDO) chutes = avisos = 0 }; // acertou de primeira e com calma: esquece os chutes
+const castiga = volta => { if (++avisos > AVISOS) { avisos = 0; rouba(volta) } else parteMoeda(volta) };
+const parteMoeda = volta => { // a moedinha racha, parte ao meio e cai; depois vem outra pergunta
+  const eu = ++vez, n = document.createElement('div'), tinha = moedas > 0, espera = (f, ms) => setTimeout(() => { if (eu === vez) f() }, ms); chutes = 0; if (tinha) gasta(1);
+  const metade = (l, c) => `<div class="metade ${l}" style="clip-path:polygon(${c})">${MOEDA}</div>`;
+  n.className = 'ladrao quebrou'; n.innerHTML = `<div class="moedona">${metade('esq', '0 0,54% 0,43% 22%,57% 42%,42% 62%,55% 80%,47% 100%,0 100%')}${metade('dir', '54% 0,100% 0,100% 100%,47% 100%,55% 80%,42% 62%,57% 42%,43% 22%')}<svg class="racha" viewBox="0 0 100 100"><path d="M54 2L43 22L57 42L42 62L55 80L47 98" fill="none" stroke="#2b2230" stroke-width="4" stroke-linejoin="round" pathLength="1"/></svg></div><b>A MOEDINHA<br>QUEBROU!</b>`;
+  document.body.append(n); const m = n.querySelector('.moedona');
+  anda(m, [{ transform: 'translateY(-60vh) rotate(-200deg)' }, { transform: 'none', offset: .6 }, { transform: 'translateY(-34px)', offset: .8 }, { transform: 'none' }], 700); snd.boing();
+  espera(() => { m.classList.add('rachou'); snd.toc(3); anda(m, [0, -1, 1, -1, 1, -.5, 0].map(k => ({ transform: `translateX(${k * 9}px) rotate(${k * 4}deg)` })), 500) }, 850);
+  espera(() => {
+    n.classList.add('pegou'); snd.crac(); speak('Ops! A moedinha quebrou. Olhe com calma, sem pressa!');
+    for (const [q, s] of [['.esq', -1], ['.dir', 1]]) anda(n.querySelector(q), [{ transform: 'none' }, { transform: `translate(${s * 34}%,-16%) rotate(${s * 22}deg)`, offset: .3 }, { transform: `translate(${s * 62}%,75vh) rotate(${s * 80}deg)` }], 1500, { easing: 'ease-in', fill: 'forwards' });
+    for (let i = 0; i < 12; i++) { const c = document.createElement('i'), a = Math.random() * 6.3, d = 90 + Math.random() * 130; m.append(c); anda(c, [{ transform: 'none' }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 50}px)`, offset: .5 }, { transform: `translate(${Math.cos(a) * d * 1.4}px,${Math.sin(a) * d + 260}px) rotate(300deg)`, opacity: 0 }], 1000, { fill: 'forwards' }) }
+  }, 1400);
+  espera(() => { tiraLadrao(); volta() }, 4800);
+};
 const rouba = volta => {
   const eu = ++vez, acha = id => DINOS.find(d => d.id.startsWith(id)), [id, bx, by, s] = mix(LADROES)[0], d = acha(id), w = innerWidth, n = document.createElement('div');
   chutes = 0; racha = 0; ls.set('dino.racha', 0); // perde só as rachaduras deste ovo; a coleção não muda
@@ -164,8 +179,8 @@ const festeja = n => {
   snd.yay(); speak((n.raro ? 'Uau! Um dino raro! ' : 'Nasceu! ') + n.fala);
 };
 $('#segue').addEventListener('click', () => { snd.tap(); $('#nasceu').hidden = true; depois?.() });
-Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => Dino.infinito ? Infinity : moedas, comecou, chutou, pensou, rouba, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), mostraRaro: () => nasceu(null, raro(mix(RAROS)[0][0])), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
-const errou = () => { erros++; snd.undo(); if (chutou()) { livre = false; rouba(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
+Object.assign(Dino, { MOEDA, ganha, gasta, moedas: () => Dino.infinito ? Infinity : moedas, comecou, chutou, pensou, castiga, abre, mix, twin, ovo, quebra, nasceu: (f, quem) => nasceu(f, quem), mostraRaro: () => nasceu(null, raro(mix(RAROS)[0][0])), nivel: () => nivel, ganhou: f => { nasceNovo(); return () => nasceu(f) } }); // salva já; a festa vem depois
+const errou = () => { erros++; snd.undo(); if (chutou(modo === 'montar' ? 3 : CHUTES)) { livre = false; castiga(proxima); return } if (erros === 2) speak(atual.t.toLowerCase()) }; // na segunda, a voz ajuda
 
 /* ---------- ler: palavra -> figura ---------- */
 const ler = () => {
