@@ -1,4 +1,4 @@
-# Pinta os 7 dinos raros a partir dos desenhos já prontos (docs/img/*-so.webp -> docs/img/raro-*.webp) e faz o ícone.
+# Pinta os 8 dinos raros a partir dos desenhos já prontos (docs/img/*-so.webp -> docs/img/raro-*.webp) e faz o ícone.
 # Cada região lisa do desenho ganha uma pintura nova; traço preto, olho, boca, dentes e unhas ficam como estão.
 import numpy as np
 from PIL import Image, ImageDraw
@@ -40,6 +40,16 @@ def faixas(s, y, x):
 def ouro(s, y, x): return rampa(np.abs(((x * 1.1 + y * .9) * 2.6) % 2 - 1) ** 1.6, [(247, 178, 18), (255, 200, 30), (255, 214, 60), (255, 246, 170)])
 def espaco(s, y, x): return rampa(nuvem(s, 38) * .85 + y * .15, [(40, 60, 170), (60, 90, 225), (84, 70, 210), (150, 74, 215), (225, 90, 200)])
 def fogo(s, y, x): return rampa(y * 1.25 - .1 + (nuvem(s, 13) - .5) * .8, [(255, 236, 90), (255, 190, 30), (255, 120, 20), (232, 40, 30)])
+def granulado(im, mask, n, cores):  # confeitos coloridos (já no dobro do tamanho)
+    ok = nd.distance_transform_edt(mask); d = ImageDraw.Draw(im); usados = []
+    for k in range(9000):
+        if n <= 0: break
+        y, x = R.integers(0, mask.shape[0]), R.integers(0, mask.shape[1]); a = R.uniform(0, np.pi); e, g = 13, 5.5
+        if ok[y, x] < 22 or any(np.hypot(y - p, x - q) < 54 for p, q in usados): continue
+        p, q = (x - e * np.cos(a), y - e * np.sin(a)), (x + e * np.cos(a), y + e * np.sin(a)); c = cores[n % len(cores)] + (255,)
+        d.line([p, q], fill=c, width=int(g * 2)); [d.ellipse([w[0] - g, w[1] - g, w[0] + g, w[1] + g], fill=c) for w in (p, q)]; usados.append((y, x)); n -= 1
+def pirulito(s, y, x):
+    t = ((x * 1.0 + y * .55) * 13) % 1; b = np.clip((np.abs(t - .5) - .25) / .03 + .5, 0, 1)[..., None]; return b * cor(255, 255, 255) + (1 - b) * cor(240, 40, 70)
 # dino: referências de cor [região: cor no desenho], pinturas por região, enfeites
 CREME, BRANCO, PRETO = (250, 235, 195), (250, 250, 250), (16, 16, 16)
 FIXO = {'dente': CREME, 'branco': BRANCO}
@@ -58,6 +68,8 @@ DINOS = {
    lambda im, m: None),
  'espino3': ({'corpo': (142, 208, 40), 'vela': (255, 112, 8), 'mancha': (32, 135, 55), 'barriga': (252, 226, 135), 'lingua': (250, 145, 150)}, {'corpo': lambda s, y, x: rampa(y, [(50, 160, 255), (40, 120, 245), (50, 90, 220)]), 'vela': lambda s, y, x: rampa(nuvem(s, 18), [(70, 70, 120), (98, 98, 160), (135, 135, 195)]), 'mancha': lisa(255, 222, 40), 'barriga': lisa(215, 240, 255)},
    lambda im, m: raio(im, m['vela'], 4, 22, (255, 226, 40))),
+ 'parassauro3': ({'corpo': (148, 212, 4), 'crista': (254, 122, 6), 'barriga': (255, 228, 36), 'lingua': (252, 140, 165)}, {'corpo': lambda s, y, x: rampa(nuvem(s, 26), [(255, 150, 205), (255, 172, 218), (255, 192, 228)]), 'crista': pirulito, 'barriga': lisa(190, 246, 226)},
+   lambda im, m: granulado(im, m['corpo'], 70, [(255, 255, 255), (255, 214, 50), (70, 190, 255), (150, 90, 235), (80, 205, 120)])),
 }
 def pinta(k):
     refs, tinta, enfeite = DINOS[k]; im = Image.open(f'{D}/img/{k}-so.webp').convert('RGBA'); a = np.asarray(im).astype(float); s = a.shape[:2]; rgb, al = a[..., :3], a[..., 3]

@@ -26,6 +26,12 @@ const TURMA = 3; let outros = [], retratos = {}; // até 3 dinos: m é o que est
 let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null; try { outros = JSON.parse(ls.get('dino.outros')) || [] } catch { outros = [] } outros = outros.filter(o => TIPOS[o?.dino]) }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
 const I = LOJA.ITENS, DOENTE = 2.5; // doces seguidos (menos o que o tempo já apagou) que dão dor de barriga
 let L = null; const leLoja = () => { L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L } }; leLoja(); // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
+const tenho = i => i.usa ? !!m?.roupa?.includes(i.id) : L.tem.includes(i.id); // acessório é de cada dino (m.roupa), para comprar de novo; brinquedo, passeio e quintal são da turma (L.tem)
+const separaRoupa = () => { // compras antigas, quando os acessórios eram de todos: ficam com quem está usando; os que ninguém usa, com o dino da tela
+  const velhos = L.tem.filter(k => I[k]?.usa); if (!m || !velhos.length) return;
+  for (const k of velhos) { const veste = [[m, L.usa], ...outros.map(o => [o, o.usa || {}])].filter(([, u]) => u[I[k].usa] === k).map(([o]) => o); for (const o of veste.length ? veste : [m]) o.roupa = [...new Set([...(o.roupa || []), k])] }
+  L.tem = L.tem.filter(k => !velhos.includes(k)); ls.set('dino.outros', JSON.stringify(outros)); ls.set('dino.bicho', JSON.stringify(m)); ls.set('dino.loja', JSON.stringify(L));
+}; separaRoupa();
 const guardaL = () => Dino.infinito || ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
 let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, escovaEm = null, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
 const obraDe = o => o.obra || 'bicho', guardaOutros = () => Dino.infinito || ls.set('dino.outros', JSON.stringify(outros));
@@ -203,15 +209,22 @@ const termina = () => { const eu = vez; setTimeout(() => { if (eu === vez && mod
 /* banho: esfregar tudo e depois enxaguar */
 const NX = 9, NY = 7; // o corpo dividido em quadradinhos
 const preparaEspuma = () => { espuma = new Map(); for (const i of dentro) espuma.set(i, null) };
+let caixa = null, caixaEm = -1e9, gotas = [], gotaEm = 0, gotaN = 0, somEm = 0;
+const chove = (px, py) => { // as mesmas 18 gotas, sempre reaproveitadas e movidas só por transform: criar gotas novas a cada movimento travava o banho
+  const t = performance.now(); if (t - gotaEm < 32) return; gotaEm = t; const q = $('#quintal');
+  if (gotas[0]?.parentNode !== q) { gotas = Array.from({ length: 18 }, () => { const g = document.createElement('div'); g.className = 'gota chuva'; return g }); q.append(...gotas) }
+  for (let i = 0; i < 2; i++) { const g = gotas[gotaN++ % gotas.length], x = px + (Math.random() - .5) * 60, y = py + 20; anda(g, [{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x}px,${y + 110}px)`, opacity: 0 }], 260) }
+};
 const esfrega = (px, py) => {
-  if (!espuma || ocupado) return; const p = $('#pet'), r = p.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
+  if (!espuma || ocupado) return; const t = performance.now(); if (t - caixaEm > 120 || !caixa) { const q = $('#quintal'), f = q.getBoundingClientRect(); caixa = { r: $('#pet').getBoundingClientRect(), x: f.left + q.clientLeft, y: f.top + q.clientTop }; caixaEm = t } // medir a tela é caro: no máximo 8 vezes por segundo
+  const r = caixa.r, x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
   for (const [i, n] of espuma) {
     const cx = (i % NX + .5) / NX, cy = (Math.floor(i / NX) + .5) / NY; if (Math.hypot(cx - x, (cy - y) / a) > perto) continue;
     if (!enxagua && !seca && !n) { const b = document.createElement('div'); b.className = 'espuma'; b.style.cssText = `left:${cx * 100}%;top:${cy * 100}%;width:${15 + (i * 7 % 5)}%`; $('#pet .corpo').append(b); anda(b, [{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%)' }], 200); espuma.set(i, b); mudou = true }
     else if ((enxagua || seca) && n) { n.remove(); espuma.delete(i); mudou = true }
   }
-  if (enxagua) { const [lx, ly] = local({ clientX: px, clientY: py }); for (let i = 0; i < 2; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${lx + (Math.random() - .5) * 60}px;top:${ly + 20}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: 'translateY(110px)', opacity: 0 }], 420); setTimeout(() => g.remove(), 400) } }
-  if (!mudou) return; enxagua ? snd.agua() : snd.bolha();
+  if (enxagua) chove(px - caixa.x, py - caixa.y);
+  if (!mudou) return; if (t - somEm > 90) { somEm = t; enxagua ? snd.agua() : snd.bolha() }
   if (!enxagua && !seca && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; Dino.gasta(1); cofre(); for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
   else if (enxagua && espuma.size <= 1) { // limpo: falta secar
     for (const n of espuma.values()) n?.remove(); enxagua = false; seca = true; banhoAntes = m.banho; m.banho = Math.max(m.banho, .92); guarda(); medidores(); solta(); espuma = new Map();
@@ -288,8 +301,8 @@ const manequim = () => { // o provador: mostra como fica antes de comprar
 };
 const vitrine = () => {
   document.querySelectorAll('.loja nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); cofre();
-  $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && L.tem.includes(i.id) : i.aba === aba).map(i => {
-    const meu = !i.preco || L.tem.includes(i.id), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
+  $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && tenho(i) : i.aba === aba).map(i => {
+    const meu = !i.preco || tenho(i), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
     const placa = eca(i) ? 'NÃO COME' : meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id || !i.preco && emCasa() ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
     return `<button data-item="${i.id}" class="${eca(i) ? 'eca' : meu ? 'meu' : falta > 0 ? 'caro' : ''}${quer === i.id ? ' quer' : ''}">${i.fig}<span>${i.nome}</span>${i.alegra ? `<em>${CORACAO.repeat(Math.max(1, Math.round(i.alegra * 6.7)))}</em>` : ''}<b>${placa}</b>${n ? `<u>${n}</u>` : ''}</button>`;
   }).join(''); manequim();
@@ -299,12 +312,12 @@ const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
   corpo.innerHTML = `<div class="loja"><div class="provador cena"><div class="manequim"></div><button class="b-ok" data-volta="1">${SETA(-1)}VOLTAR</button></div><div class="balcao"><nav>${Object.entries(LOJA.ABAS).map(([k, n]) => `<button data-aba="${k}">${Object.values(I).find(i => i.aba === k).fig}<span>${n}</span></button>`).join('')}</nav><div class="prateleira"></div></div></div>`;
   vitrine(); speak(fala);
 };
-const abreArmario = () => { if (!L.tem.some(i => I[i]?.usa)) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
+const abreArmario = () => { if (!m.roupa?.length) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
 const vai = k => { muda(k); pediuEm = performance.now(); speak(k === LOJA.LAR ? 'Lar, doce lar!' : `Oba! ${Nome()} foi passear ${I[k].la}!`) };
 const eca = i => !!i.come && !TIPOS[m.dino].come.includes(i.come); // comida que a espécie dele não come
 const escolheItem = k => {
   const i = I[k], nome = i.fala || i.nome.toLowerCase();
-  if (!i.preco || L.tem.includes(k)) {
+  if (!i.preco || tenho(i)) {
     quer = null; snd.tap(); if (i.aba === 'cenario') { vai(k); return } if (i.usa) { if (L.usa[i.usa] === k) delete L.usa[i.usa]; else { L.usa[i.usa] = k; speak('Que lindo!') } } else if (i.aba === 'quintal') { if (L.quintal[k]) { delete L.quintal[k]; speak('Guardei!') } else { L.quintal[k] = [...i.lugar]; L.cenario = 'selva'; speak('Coloquei no quintal!') } } else speak(`${nome}! Já é seu!`);
     guardaL(); vitrine(); return;
   }
@@ -315,7 +328,7 @@ const escolheItem = k => {
   if (falta > 0) { snd.undo(); speak(`${falta > 1 ? `Faltam ${falta} moedinhas` : 'Falta uma moedinha'}! Vamos jogar para ganhar mais?`); return }
   if (performance.now() - querEm < 700 || !Dino.gasta(i.preco)) return; // toque duplo sem querer não compra
   quer = null; snd.premio();
-  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else { L.tem.push(k); if (i.usa) L.usa[i.usa] = k; if (i.aba === 'quintal') { L.quintal[k] = [...i.lugar]; L.cenario = 'selva' } }
+  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else if (i.usa) { m.roupa = [...(m.roupa || []), k]; L.usa[i.usa] = k; guarda() } else { L.tem.push(k); if (i.aba === 'quintal') { L.quintal[k] = [...i.lugar]; L.cenario = 'selva' } }
   guardaL(); vitrine(); if (i.aba === 'cenario') { vai(k); return } if (k === 'xarope') { const eu = vez; speak('Remédio de verdade, só um adulto pode dar!'); setTimeout(() => { if (eu === vez) { casa(); escolheModo('remedio') } }, 3200) } else speak(i.aba === 'comida' ? `Oba! Guardei para ${Nome()} comer!` : `Oba! ${nome}! É seu!`);
 };
 

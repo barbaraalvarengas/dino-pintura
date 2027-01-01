@@ -1,7 +1,7 @@
 {
-/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 10 minutos ---------- */
+/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 5 minutos ---------- */
 const $ = s => document.querySelector(s), { ls, snd, speak } = Dino;
-const VALE = 10 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
+const VALE = 5 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
 const CODIGO = '2580'; // para o adulto testar sem gastar o tempo da criança
 const FICHAS = { // nome e o que a voz diz; a figura é img/loja-ficha-<nome>.webp
   cafe: ['TOMOU CAFÉ', 'Tomou café da manhã!'], bem: ['SE COMPORTOU', 'Se comportou bem!'],

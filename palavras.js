@@ -11,9 +11,9 @@ const chave = d => d.base || d.id;
 let itens; try { itens = JSON.parse(ls.get('dino.itens')) } catch {}
 if (!Array.isArray(itens)) itens = Array.from({ length: Math.min(num('dino.colecao', 0), 48) }, (_, n) => `${chave(DINOS[n % 12])}:${Math.floor(n / 12)}`);
 let ultimo = itens.at(-1);
-// dinos raros: 7 desenhos especiais, bem difíceis de achar. Pelo menos RARO.antes ovos comuns entre um e outro; depois, uma chance em RARO.sorte por ovo; e no ovo RARO.certo ele vem com certeza
+// dinos raros: 8 desenhos especiais, bem difíceis de achar. Pelo menos RARO.antes ovos comuns entre um e outro; depois, uma chance em RARO.sorte por ovo; e no ovo RARO.certo ele vem com certeza
 const RARO = { antes: 8, sorte: 12, certo: 25 };
-const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão']];
+const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão'], ['parassauro3', 'PARASSAUROLOFO DE DOCE', 'Parassaurolofo de doce']];
 let raros; try { raros = JSON.parse(ls.get('dino.raros')) } catch {}
 if (!Array.isArray(raros)) raros = [];
 // uma vez só, a pedido dos pais: o raro que um adulto achou sem querer volta para o ovo e é o próximo a nascer

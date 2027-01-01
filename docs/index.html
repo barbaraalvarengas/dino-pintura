@@ -84,7 +84,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 #jogos [data-go=bicho]{grid-column:span 2}#jogos [data-go=ingles] span{background:#cfe6ff}.ola{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;width:100%;height:100%}.ola>svg{height:62%;width:auto;min-height:0}.ola .letra.letra.letra{font-style:normal;width:auto;height:auto;padding:0 .35em;font-size:min(20cqh,17cqw);line-height:1.35}#jogos [data-go=palavras] span{background:#ffd9cf}#jogos [data-go=memoria] span{background:#dccff7}#jogos [data-go=contas] span{background:#c9f2b4}#jogos [data-go=quebra] span{background:#ffe28a}#jogos [data-go=bicho] span{background:#ffd0e6}
 #inicio #aviso{flex:none;margin:0 auto;font-size:15px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}#aviso:empty{display:none}#quantos{color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;font-size:clamp(20px,3vw,32px);white-space:nowrap}
 @media(orientation:portrait){.jogos.placas{grid-template:repeat(4,minmax(0,1fr))/repeat(2,minmax(0,1fr));padding-inline:clamp(2px,2vw,20px)}.placas button>b{font-size:clamp(14px,3.9vw,34px)}#ovinhos{padding:4px 8px}#ovinhos span{display:none}#inicio h1{font-size:clamp(20px,5.6vw,50px)}}
-#raros{margin-top:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px;background:#ffd23f;border:4px solid var(--ink);border-radius:18px;max-width:900px;width:100%;margin-inline:auto;box-sizing:border-box}#raros>*{position:relative;aspect-ratio:4/3;border-radius:11px;padding:3px;border:3px solid var(--ink);background:#fff6cf;width:100%;box-sizing:border-box;min-width:0}#raros img{width:100%;height:100%;object-fit:contain;display:block}#raros>div img{filter:brightness(0);opacity:.28}#raros>div b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,4vw,44px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+#raros{margin-top:10px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;padding:7px;background:#ffd23f;border:4px solid var(--ink);border-radius:18px;max-width:900px;width:100%;margin-inline:auto;box-sizing:border-box}#raros>*{position:relative;aspect-ratio:4/3;border-radius:11px;padding:3px;border:3px solid var(--ink);background:#fff6cf;width:100%;box-sizing:border-box;min-width:0}#raros img{width:100%;height:100%;object-fit:contain;display:block}#raros>div img{filter:brightness(0);opacity:.28}#raros>div b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,4vw,44px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
 #nasceu.raro{background:radial-gradient(circle,#fff3b0,#ffc21a 45%,#f08a00)}#nasceu.raro #ovao .metade svg{filter:sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.05)}#nasceu.raro #ovao{filter:drop-shadow(0 0 28px #fff)}#nasceu.raro #nome{color:var(--ink);font-size:clamp(28px,5.6vw,66px);text-align:center;padding:0 12px}#nasceu.raro:not(.fechado) #nome::before{content:'★ DINO RARO! ★';display:block;font-size:.62em;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;margin-bottom:.25em}body[data-view]:has(#nasceu.raro:not([hidden])){background:#f08a00!important}
 #colecao{margin-top:12px;display:grid;grid-template-columns:repeat(var(--k,14),minmax(0,1fr));gap:7px}#colecao>*{aspect-ratio:4/3;border-radius:11px;padding:3px;background:#ffffff40}#colecao .tem{background:#fff;border:3px solid var(--ink);width:100%}
 #jogo{flex-direction:column;background:#ffe9a8}#jogo header{flex:none}.ovo-topo{width:74px;height:74px}.ovo-topo.treme{animation:treme .5s}
@@ -165,7 +165,7 @@ h1{font-size:clamp(36px,6vw,56px);line-height:1.05;margin:0}h2{font-size:26px;ma
 @keyframes respira{50%{transform:scale(1.015,.975)}}#pet.come .corpo{animation:mastiga .3s 4}@keyframes mastiga{50%{transform:rotate(-2.5deg) scale(1.02,.97)}}#pet.nao .corpo{animation:treme .5s}#pet.pula .corpo{animation:salta .55s}@keyframes salta{40%{transform:translateY(-13%) scale(.98,1.03)}80%{transform:scale(1.04,.95)}}#pet.dorme .corpo{animation-duration:4.5s}
 .lama{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;background:radial-gradient(ellipse 7% 9% at 30% 45%,#8a5a34 96%,#0000),radial-gradient(ellipse 9% 7% at 55% 62%,#8a5a34 96%,#0000),radial-gradient(ellipse 5% 7% at 42% 80%,#8a5a34 96%,#0000),radial-gradient(ellipse 6% 6% at 74% 66%,#8a5a34 96%,#0000),radial-gradient(ellipse 4% 5% at 22% 22%,#8a5a34 96%,#0000),radial-gradient(ellipse 5% 5% at 63% 84%,#8a5a34 96%,#0000)}
 .olho-fechado{position:absolute;overflow:visible;transform:translate(-50%,-50%);pointer-events:none}.espuma{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 24%,#e9f7ff 60%,#b9e2f5);border:2px solid #8cc8e4;box-sizing:border-box;pointer-events:none}
-.voa{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;width:44px;height:44px}.voa svg{width:100%;height:100%}.gota{position:absolute;width:8px;height:18px;border-radius:50%;background:#4aaee8;pointer-events:none}
+.voa{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;width:44px;height:44px}.voa svg{width:100%;height:100%}.gota.chuva{left:0;top:0;opacity:0;will-change:transform,opacity;z-index:5}.gota{position:absolute;width:8px;height:18px;border-radius:50%;background:#4aaee8;pointer-events:none}
 .balao{position:absolute;z-index:4;width:clamp(70px,11vw,104px);aspect-ratio:1;background:#fff;border:4px solid var(--ink);border-radius:50%;padding:12px;box-sizing:border-box;transform:translate(-50%,-50%);animation:pula .6s}.balao :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}.balao::after{content:"";position:absolute;bottom:-14px;left:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
 .b-tray{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,34px);height:19%;pointer-events:none}.b-item{pointer-events:auto;height:100%;aspect-ratio:1;box-sizing:border-box;background:#fff;border:4px solid var(--ink);border-radius:50%;padding:min(2vh,14px);touch-action:none;box-shadow:0 4px 0 var(--ink)}.b-item svg{width:100%;height:100%;pointer-events:none}.b-item.mao{background:none;border-color:#0000;box-shadow:none;position:relative;z-index:7;scale:1.15}
 #pet{transform-origin:50% 100%;transition:width .8s,height .8s,left .8s,bottom .8s}#pet.indo,#pet.na-cama{z-index:2}#pet.doente img{filter:hue-rotate(35deg) saturate(.55) brightness(1.04)}#pet.doente .roupa img{filter:none}.termometro{position:absolute;width:24%;aspect-ratio:1;z-index:2;pointer-events:none}.termometro img{display:block;width:100%;height:100%;object-fit:contain;transform:rotate(-62deg)}#pet.dorme .termometro{display:none}
@@ -1215,9 +1215,9 @@ const chave = d => d.base || d.id;
 let itens; try { itens = JSON.parse(ls.get('dino.itens')) } catch {}
 if (!Array.isArray(itens)) itens = Array.from({ length: Math.min(num('dino.colecao', 0), 48) }, (_, n) => `${chave(DINOS[n % 12])}:${Math.floor(n / 12)}`);
 let ultimo = itens.at(-1);
-// dinos raros: 7 desenhos especiais, bem difíceis de achar. Pelo menos RARO.antes ovos comuns entre um e outro; depois, uma chance em RARO.sorte por ovo; e no ovo RARO.certo ele vem com certeza
+// dinos raros: 8 desenhos especiais, bem difíceis de achar. Pelo menos RARO.antes ovos comuns entre um e outro; depois, uma chance em RARO.sorte por ovo; e no ovo RARO.certo ele vem com certeza
 const RARO = { antes: 8, sorte: 12, certo: 25 };
-const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão']];
+const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão'], ['parassauro3', 'PARASSAUROLOFO DE DOCE', 'Parassaurolofo de doce']];
 let raros; try { raros = JSON.parse(ls.get('dino.raros')) } catch {}
 if (!Array.isArray(raros)) raros = [];
 // uma vez só, a pedido dos pais: o raro que um adulto achou sem querer volta para o ovo e é o próximo a nascer
@@ -1864,6 +1864,12 @@ const TURMA = 3; let outros = [], retratos = {}; // até 3 dinos: m é o que est
 let m = null; const leBicho = () => { m = null; try { m = JSON.parse(ls.get('dino.bicho')) } catch {} if (!m || !TIPOS[m.dino]) m = null; try { outros = JSON.parse(ls.get('dino.outros')) || [] } catch { outros = [] } outros = outros.filter(o => TIPOS[o?.dino]) }; leBicho(); // { dino, nome, xp, fome, banho, sono, alegria (0 a 1), t, dorme }
 const I = LOJA.ITENS, DOENTE = 2.5; // doces seguidos (menos o que o tempo já apagou) que dão dor de barriga
 let L = null; const leLoja = () => { L = null; try { L = JSON.parse(ls.get('dino.loja')) } catch {} L = { cenario: LOJA.LAR, tem: [], usa: {}, quintal: {}, despensa: {}, ...L } }; leLoja(); // { tem: [], usa: { cabeca, olho, pescoco }, quintal: { id: [x, y] }, despensa: { id: quantos } }
+const tenho = i => i.usa ? !!m?.roupa?.includes(i.id) : L.tem.includes(i.id); // acessório é de cada dino (m.roupa), para comprar de novo; brinquedo, passeio e quintal são da turma (L.tem)
+const separaRoupa = () => { // compras antigas, quando os acessórios eram de todos: ficam com quem está usando; os que ninguém usa, com o dino da tela
+  const velhos = L.tem.filter(k => I[k]?.usa); if (!m || !velhos.length) return;
+  for (const k of velhos) { const veste = [[m, L.usa], ...outros.map(o => [o, o.usa || {}])].filter(([, u]) => u[I[k].usa] === k).map(([o]) => o); for (const o of veste.length ? veste : [m]) o.roupa = [...new Set([...(o.roupa || []), k])] }
+  L.tem = L.tem.filter(k => !velhos.includes(k)); ls.set('dino.outros', JSON.stringify(outros)); ls.set('dino.bicho', JSON.stringify(m)); ls.set('dino.loja', JSON.stringify(L));
+}; separaRoupa();
 const guardaL = () => Dino.infinito || ls.set('dino.loja', JSON.stringify(L)), naDespensa = () => Object.keys(L.despensa).filter(k => L.despensa[k] > 0 && I[k]?.aba === 'comida');
 let leva = null, foto = null, modo = null, mao = null, vez = 0, pele = '#fff', dentro = [], espuma = null, enxagua = false, seca = false, banhoAntes = 1, escovou = 0, escovaEm = null, pediu = null, pediuEm = 0, salvo = 0, ocupado = false, carinho = null;
 const obraDe = o => o.obra || 'bicho', guardaOutros = () => Dino.infinito || ls.set('dino.outros', JSON.stringify(outros));
@@ -2041,15 +2047,22 @@ const termina = () => { const eu = vez; setTimeout(() => { if (eu === vez && mod
 /* banho: esfregar tudo e depois enxaguar */
 const NX = 9, NY = 7; // o corpo dividido em quadradinhos
 const preparaEspuma = () => { espuma = new Map(); for (const i of dentro) espuma.set(i, null) };
+let caixa = null, caixaEm = -1e9, gotas = [], gotaEm = 0, gotaN = 0, somEm = 0;
+const chove = (px, py) => { // as mesmas 18 gotas, sempre reaproveitadas e movidas só por transform: criar gotas novas a cada movimento travava o banho
+  const t = performance.now(); if (t - gotaEm < 32) return; gotaEm = t; const q = $('#quintal');
+  if (gotas[0]?.parentNode !== q) { gotas = Array.from({ length: 18 }, () => { const g = document.createElement('div'); g.className = 'gota chuva'; return g }); q.append(...gotas) }
+  for (let i = 0; i < 2; i++) { const g = gotas[gotaN++ % gotas.length], x = px + (Math.random() - .5) * 60, y = py + 20; anda(g, [{ transform: `translate(${x}px,${y}px)`, opacity: 1 }, { transform: `translate(${x}px,${y + 110}px)`, opacity: 0 }], 260) }
+};
 const esfrega = (px, py) => {
-  if (!espuma || ocupado) return; const p = $('#pet'), r = p.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
+  if (!espuma || ocupado) return; const t = performance.now(); if (t - caixaEm > 120 || !caixa) { const q = $('#quintal'), f = q.getBoundingClientRect(); caixa = { r: $('#pet').getBoundingClientRect(), x: f.left + q.clientLeft, y: f.top + q.clientTop }; caixaEm = t } // medir a tela é caro: no máximo 8 vezes por segundo
+  const r = caixa.r, x = (px - r.left) / r.width, y = (py - r.top) / r.height, perto = Math.max(.13, 46 / r.width), a = r.width / r.height; let mudou = false;
   for (const [i, n] of espuma) {
     const cx = (i % NX + .5) / NX, cy = (Math.floor(i / NX) + .5) / NY; if (Math.hypot(cx - x, (cy - y) / a) > perto) continue;
     if (!enxagua && !seca && !n) { const b = document.createElement('div'); b.className = 'espuma'; b.style.cssText = `left:${cx * 100}%;top:${cy * 100}%;width:${15 + (i * 7 % 5)}%`; $('#pet .corpo').append(b); anda(b, [{ transform: 'translate(-50%,-50%) scale(.2)' }, { transform: 'translate(-50%,-50%)' }], 200); espuma.set(i, b); mudou = true }
     else if ((enxagua || seca) && n) { n.remove(); espuma.delete(i); mudou = true }
   }
-  if (enxagua) { const [lx, ly] = local({ clientX: px, clientY: py }); for (let i = 0; i < 2; i++) { const g = document.createElement('div'); g.className = 'gota'; g.style.cssText = `left:${lx + (Math.random() - .5) * 60}px;top:${ly + 20}px`; $('#quintal').append(g); anda(g, [{ transform: 'none' }, { transform: 'translateY(110px)', opacity: 0 }], 420); setTimeout(() => g.remove(), 400) } }
-  if (!mudou) return; enxagua ? snd.agua() : snd.bolha();
+  if (enxagua) chove(px - caixa.x, py - caixa.y);
+  if (!mudou) return; if (t - somEm > 90) { somEm = t; enxagua ? snd.agua() : snd.bolha() }
   if (!enxagua && !seca && [...espuma.values()].filter(Boolean).length >= espuma.size * .85) { enxagua = true; Dino.gasta(1); cofre(); for (const [i, n] of espuma) if (!n) espuma.delete(i); $('.lama').style.opacity = 0; solta(); $('.b-tray').innerHTML = `<button class="b-item" data-banho="1" aria-label="Chuveiro">${CHUVEIRO}</button>`; snd.pop(); speak('Agora a água!') }
   else if (enxagua && espuma.size <= 1) { // limpo: falta secar
     for (const n of espuma.values()) n?.remove(); enxagua = false; seca = true; banhoAntes = m.banho; m.banho = Math.max(m.banho, .92); guarda(); medidores(); solta(); espuma = new Map();
@@ -2126,8 +2139,8 @@ const manequim = () => { // o provador: mostra como fica antes de comprar
 };
 const vitrine = () => {
   document.querySelectorAll('.loja nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.aba === aba)); cofre();
-  $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && L.tem.includes(i.id) : i.aba === aba).map(i => {
-    const meu = !i.preco || L.tem.includes(i.id), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
+  $('.prateleira').innerHTML = Object.values(I).filter(i => aba === 'armario' ? i.usa && tenho(i) : i.aba === aba).map(i => {
+    const meu = !i.preco || tenho(i), falta = i.preco - Dino.moedas(), n = L.despensa[i.id] || 0, preco = `${Dino.MOEDA}${i.preco}`;
     const placa = eca(i) ? 'NÃO COME' : meu ? (i.usa ? (L.usa[i.usa] === i.id ? 'TIRAR' : 'USAR') : i.aba === 'cenario' ? (L.cenario === i.id || !i.preco && emCasa() ? 'AQUI!' : i.preco ? 'PASSEAR' : 'VOLTAR') : i.aba === 'quintal' ? (L.quintal[i.id] ? 'GUARDAR' : 'COLOCAR') : 'É SEU!') : quer !== i.id ? preco : falta > 0 ? `FALTA${falta > 1 ? 'M' : ''} ${falta}` : `COMPRAR ${preco}`;
     return `<button data-item="${i.id}" class="${eca(i) ? 'eca' : meu ? 'meu' : falta > 0 ? 'caro' : ''}${quer === i.id ? ' quer' : ''}">${i.fig}<span>${i.nome}</span>${i.alegra ? `<em>${CORACAO.repeat(Math.max(1, Math.round(i.alegra * 6.7)))}</em>` : ''}<b>${placa}</b>${n ? `<u>${n}</u>` : ''}</button>`;
   }).join(''); manequim();
@@ -2137,12 +2150,12 @@ const abreLoja = (a = 'comida', fala = 'Bem-vindo à lojinha!') => {
   corpo.innerHTML = `<div class="loja"><div class="provador cena"><div class="manequim"></div><button class="b-ok" data-volta="1">${SETA(-1)}VOLTAR</button></div><div class="balcao"><nav>${Object.entries(LOJA.ABAS).map(([k, n]) => `<button data-aba="${k}">${Object.values(I).find(i => i.aba === k).fig}<span>${n}</span></button>`).join('')}</nav><div class="prateleira"></div></div></div>`;
   vitrine(); speak(fala);
 };
-const abreArmario = () => { if (!L.tem.some(i => I[i]?.usa)) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
+const abreArmario = () => { if (!m.roupa?.length) return abreLoja('cabeca', 'O guarda-roupa está vazio! Vamos comprar um chapéu?'); abreLoja('armario', `O que ${Nome()} vai vestir?`); $('#b-nome').textContent = 'GUARDA-ROUPA'; $('.loja nav').hidden = true }; // só o que já é dele
 const vai = k => { muda(k); pediuEm = performance.now(); speak(k === LOJA.LAR ? 'Lar, doce lar!' : `Oba! ${Nome()} foi passear ${I[k].la}!`) };
 const eca = i => !!i.come && !TIPOS[m.dino].come.includes(i.come); // comida que a espécie dele não come
 const escolheItem = k => {
   const i = I[k], nome = i.fala || i.nome.toLowerCase();
-  if (!i.preco || L.tem.includes(k)) {
+  if (!i.preco || tenho(i)) {
     quer = null; snd.tap(); if (i.aba === 'cenario') { vai(k); return } if (i.usa) { if (L.usa[i.usa] === k) delete L.usa[i.usa]; else { L.usa[i.usa] = k; speak('Que lindo!') } } else if (i.aba === 'quintal') { if (L.quintal[k]) { delete L.quintal[k]; speak('Guardei!') } else { L.quintal[k] = [...i.lugar]; L.cenario = 'selva'; speak('Coloquei no quintal!') } } else speak(`${nome}! Já é seu!`);
     guardaL(); vitrine(); return;
   }
@@ -2153,7 +2166,7 @@ const escolheItem = k => {
   if (falta > 0) { snd.undo(); speak(`${falta > 1 ? `Faltam ${falta} moedinhas` : 'Falta uma moedinha'}! Vamos jogar para ganhar mais?`); return }
   if (performance.now() - querEm < 700 || !Dino.gasta(i.preco)) return; // toque duplo sem querer não compra
   quer = null; snd.premio();
-  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else { L.tem.push(k); if (i.usa) L.usa[i.usa] = k; if (i.aba === 'quintal') { L.quintal[k] = [...i.lugar]; L.cenario = 'selva' } }
+  if (i.aba === 'comida' || i.aba === 'remedio') L.despensa[k] = (L.despensa[k] || 0) + 1; else if (i.usa) { m.roupa = [...(m.roupa || []), k]; L.usa[i.usa] = k; guarda() } else { L.tem.push(k); if (i.aba === 'quintal') { L.quintal[k] = [...i.lugar]; L.cenario = 'selva' } }
   guardaL(); vitrine(); if (i.aba === 'cenario') { vai(k); return } if (k === 'xarope') { const eu = vez; speak('Remédio de verdade, só um adulto pode dar!'); setTimeout(() => { if (eu === vez) { casa(); escolheModo('remedio') } }, 3200) } else speak(i.aba === 'comida' ? `Oba! Guardei para ${Nome()} comer!` : `Oba! ${nome}! É seu!`);
 };
 
@@ -2234,9 +2247,9 @@ Dino.start = async () => { await leFoto().catch(() => {}); await comeca(); carta
 }
 
 {
-/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 10 minutos ---------- */
+/* ---------- maquininha de fichas: o adulto dá as fichas, a criança coloca, cada uma vale 5 minutos ---------- */
 const $ = s => document.querySelector(s), { ls, snd, speak } = Dino;
-const VALE = 10 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
+const VALE = 5 * 60, SEGURA = 2500, AVISO = 120, MAX = 9; // segundos por ficha; ms segurando; segundos que faltam no aviso; fichas esperando
 const CODIGO = '2580'; // para o adulto testar sem gastar o tempo da criança
 const FICHAS = { // nome e o que a voz diz; a figura é img/loja-ficha-<nome>.webp
   cafe: ['TOMOU CAFÉ', 'Tomou café da manhã!'], bem: ['SE COMPORTOU', 'Se comportou bem!'],
