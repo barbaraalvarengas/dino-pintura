@@ -109,7 +109,7 @@ $('#espia').addEventListener('click', () => { const q = $('#quadro'); if (!q || 
 /* ---------- terminou ---------- */
 const fim = () => {
   const d = FIGURAS.find(d => d.id === mesa.id), k = mesa.id + ':' + mesa.nv, f = lista('dino.q.feitos'), nova = !f.includes(k); if (nova) { f.push(k); ls.set('dino.q.feitos', JSON.stringify(f)) }
-  Dino.ganha(Math.round(mesa.ok.length / 4)); // 2, 3, 5 ou 8 moedinhas
+  Dino.ganha(Math.round(mesa.ok.length / 2)); // 4, 6, 10 ou 15 moedinhas
   const todas = nova && FIGURAS.every(d => f.includes(d.id + ':' + mesa.nv)), subiu = todas && mesa.nv < NIVEIS.length - 1; // montou todas: passa de nível, e lá começam todas clarinhas
   if (subiu) { nv = mesa.nv + 1; ls.set('dino.q.nv', nv) }
   ls.set('dino.q.mesa', null); $('#quadro').classList.remove('ver'); $('#quadro').classList.add('pronto');
