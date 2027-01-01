@@ -16,12 +16,15 @@ const RARO = { antes: 8, sorte: 12, certo: 25 };
 const RAROS = [['rex3', 'T-REX DOURADO', 'T-Rex dourado'], ['trice3', 'TRICERÁTOPS ARCO-ÍRIS', 'Tricerátops arco-íris'], ['braquio3', 'BRAQUIOSSAURO GALÁXIA', 'Braquiossauro galáxia'], ['estego3', 'ESTEGOSSAURO DE CRISTAL', 'Estegossauro de cristal'], ['ptero3', 'PTERODÁCTILO DE FOGO', 'Pterodáctilo de fogo'], ['raptor3', 'VELOCIRAPTOR NEON', 'Velociraptor neon'], ['espino3', 'ESPINOSSAURO TROVÃO', 'Espinossauro trovão']];
 let raros; try { raros = JSON.parse(ls.get('dino.raros')) } catch {}
 if (!Array.isArray(raros)) raros = [];
+// uma vez só, a pedido dos pais: o raro que um adulto achou sem querer volta para o ovo e é o próximo a nascer
+if (!ls.get('dino.devolveu')) { ls.set('dino.devolveu', '1'); if (raros.length) { ls.set('dino.reservado', raros.pop()); ls.set('dino.raros', JSON.stringify(raros)) } }
 let espera = num('dino.espera', 0); // ovos comuns desde o último raro
 const raro = k => { const [id, nome, fala] = RAROS.find(r => r[0] === k); return { nome, fala, raro: true, svg: `<img class="bicho" alt="" src="img/raro-${id}.webp">` } };
 const nasceRaro = () => { // sorteia; se vier, já guarda
   const faltam = RAROS.map(r => r[0]).filter(k => !raros.includes(k)); if (!faltam.length) return false;
-  espera++; const vem = espera >= RARO.certo || (espera > RARO.antes && Math.random() * RARO.sorte < 1);
-  if (vem) { const k = mix(faltam)[0]; raros.push(k); ultimo = 'raro:' + k; espera = 0; ls.set('dino.raros', JSON.stringify(raros)) }
+  const reservado = ls.get('dino.reservado'); ls.set('dino.reservado', null);
+  espera++; const vem = faltam.includes(reservado) || espera >= RARO.certo || (espera > RARO.antes && Math.random() * RARO.sorte < 1);
+  if (vem) { const k = faltam.includes(reservado) ? reservado : mix(faltam)[0]; raros.push(k); ultimo = 'raro:' + k; espera = 0; ls.set('dino.raros', JSON.stringify(raros)) }
   ls.set('dino.espera', espera); return vem;
 };
 const nasceNovo = () => { // primeiro as espécies que ele ainda não tem, depois as outras cores
