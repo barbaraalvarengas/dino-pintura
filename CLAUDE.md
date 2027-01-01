@@ -35,6 +35,7 @@ O repositório é público: nada de nomes, e-mails ou dados pessoais aqui.
 - O ícone novo só aparece em instalações novas: o iPad não troca o de quem já instalou.
 - Dormir recarrega em 40 s (`NAMAO` em `bicho.js`), pedido dos pais.
 - Fichas: 10 minutos cada (`VALE` em `maquina.js`); à meia-noite zeram o tempo e as fichas que sobraram (`abriu()`), pedido dos pais. Ovo, ninho, martelo, moeda e fichas são imagens dentro de um svg (`emSvg` em `palavras-novas.js`); o adesivo de ovo da Pintura continua desenhado.
+- O jogo começa sempre na tela inicial: ao abrir, depois do BRINCAR da maquininha e ao voltar após 1 minuto fora (`Dino.paraCasa`). Reabrir onde estava só vale nos testes automáticos (`navigator.webdriver`). Quebra-cabeça pela metade continua ao escolher a mesma figura.
 - Ladrão de ovos (`rouba`, em `palavras.js`): só para quem chuta rápido (3 erros com menos de 1,8 s cada). Tira só as rachaduras do ovo, nunca a coleção. Quando houver o desenho do Oviraptor, ele é o ladrão ideal: acrescentar em `LADROES`.
 
 ## Testes

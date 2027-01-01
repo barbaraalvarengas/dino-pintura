@@ -41,7 +41,11 @@ const passa = () => {
   if (!avisou && resta <= AVISO) { avisou = true; const a = $('#falta'); a.hidden = false; snd.boing(); if (!ocupado()) speak('Faltam dois minutos!'); setTimeout(() => { a.hidden = true }, 6000) }
 };
 setInterval(passa, 1000);
-document.addEventListener('visibilitychange', () => { antes = performance.now(); if (document.hidden) guarda(); else abriu() });
+const LONGE = 60e3; let saiu = 0; // mais de um minuto longe (iPad bloqueado, outro aplicativo): volta na tela inicial
+document.addEventListener('visibilitychange', () => {
+  antes = performance.now(); if (document.hidden) { saiu = Date.now(); guarda(); return }
+  if (saiu && Date.now() - saiu > LONGE && $('#nasceu').hidden && document.body.dataset.view !== 'inicio') Dino.paraCasa(); saiu = 0; abriu();
+});
 window.addEventListener('pagehide', guarda);
 
 /* ---------- colocar a ficha: arrastar ou só tocar ---------- */
@@ -85,16 +89,17 @@ caixa.addEventListener('click', e => {
   }
   snd.tap();
   if (f === 'pronto') mostra('maquina');
-  else if (f === 'jogar') fecha();
+  else if (f === 'jogar') { fecha(); Dino.paraCasa() }
   else if (f === 'raro') { fecha(); Dino.mostraRaro() }
   else if (f === 'sair') sai();
   else if (f === 'zera') { fichas = []; resta = 0; guarda(); mostra('adulto') }
   else if (f === 'codigo') { digitos = ''; mostra('codigo') }
-  else fecha();
+  else { fecha(); Dino.paraCasa() } // BRINCAR: sempre a partir da tela inicial
 });
 const abriu = () => { // sem tempo, ou na primeira vez do dia, o jogo abre na maquininha. À meia-noite zera tudo: o tempo e as fichas não passam de um dia para o outro
   if (teste) return;
   if (ls.get('dino.dia') !== hoje()) { ls.set('dino.dia', hoje()); manha = true; resta = 0; fichas = []; guarda(); mostra(t.className === 'adulto' && !t.hidden ? 'adulto' : 'maquina') } else if (resta === 0 && t.hidden) mostra('maquina');
 };
 relogio(); abriu();
+if (!navigator.webdriver) { ls.set('dino.tela', null); ls.set('dino.aberta', null) } // ao abrir, começa sempre na tela inicial (só os testes automáticos reabrem onde estavam)
 }

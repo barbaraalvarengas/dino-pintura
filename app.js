@@ -416,5 +416,8 @@ if (!embedded && 'serviceWorker' in navigator && location.protocol.startsWith('h
 
 /* ---------- começar: volta para a pintura que estava aberta ---------- */
 const c0 = ls.get('dino.cor'); if (COLORS.includes(c0)) color = c0;
+Dino.paraCasa = async () => { // volta à tela inicial de qualquer lugar; a pintura aberta fica salva
+  if (stroke) endStroke(); if (cur) { await save(); cur = null; ls.set('dino.aberta', null); await gallery() } Dino.abre('inicio');
+};
 Dino.start = async () => { const id = ls.get('dino.aberta'), r = id && await store.get(id).catch(() => null); if (r) await open(r); else { await gallery(); Dino.go('inicio') } };
 }

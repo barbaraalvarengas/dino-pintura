@@ -50,6 +50,7 @@ const menu = () => {
 $('#pecas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nv = +b.dataset.i; ls.set('dino.q.nv', nv); snd.tap(); menu() });
 $('#figuras').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = FIGURAS.find(d => d.id === b.dataset.d), [c, r] = NIVEIS[nv]; snd.tap(); speak(d.fala);
+  try { const q = JSON.parse(ls.get('dino.q.mesa')); if (q?.id === d.id && q.nv === nv && q.ok.length && q.ok.length < c * r) return monta(q) } catch {} // ficou pela metade: continua
   monta({ id: d.id, nv, s: Math.floor(Math.random() * 1e9), ordem: mix([...Array(c * r).keys()]), ok: [] });
 });
 $('#sair-q').addEventListener('click', () => { snd.tap(); abre('quebra') });
